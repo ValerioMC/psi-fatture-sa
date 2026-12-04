@@ -307,4 +307,9 @@ const CEILING_FILL = {
   background: linear-gradient(180deg, var(--surface-raised), color-mix(in srgb, var(--surface-raised) 60%, var(--surface)));
   box-shadow: var(--sheet-highlight);
 }
+
+/* In a short window the five places matter more than the ceiling, which the dashboard shows. */
+@media (max-height: 43.75rem) {
+  .ceiling-card { display: none; }
+}
 </style>

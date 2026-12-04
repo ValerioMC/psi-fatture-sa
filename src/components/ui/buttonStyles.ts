@@ -13,7 +13,7 @@ export const BUTTON_VARIANT: Readonly<Record<ButtonVariant, string>> = {
   secondary:
     'bg-surface-raised text-text border border-border-strong hover:bg-surface-hover shadow-[0_1px_1px_rgb(var(--shade)/0.04)]',
   ghost: 'text-text-muted hover:text-text hover:bg-surface-hover',
-  danger: 'bg-danger text-white hover:brightness-110',
+  danger: 'bg-danger text-danger-ink hover:brightness-110',
   'danger-quiet': 'text-text-subtle hover:text-danger hover:bg-danger-soft',
 }
 

@@ -50,18 +50,38 @@ export const useToastStore = defineStore('toast', () => {
   const timers = new Map<number, ReturnType<typeof setTimeout>>()
   let nextId = 1
 
-  function dismiss(id: number): void {
+  function stopTimer(id: number): void {
     const timer = timers.get(id)
     if (timer !== undefined) clearTimeout(timer)
     timers.delete(id)
+  }
+
+  function startTimer(toast: Toast): void {
+    stopTimer(toast.id)
+    timers.set(toast.id, setTimeout(() => dismiss(toast.id), toastDuration(toast.kind, toast.action !== undefined)))
+  }
+
+  function dismiss(id: number): void {
+    stopTimer(id)
     toasts.value = toasts.value.filter((toast) => toast.id !== id)
   }
 
+  /** Keeps a toast on screen while the pointer or keyboard focus is on it. */
+  function hold(id: number): void {
+    stopTimer(id)
+  }
+
+  /** Gives a held toast its full time again, once the pointer or focus has left. */
+  function release(id: number): void {
+    const toast = toasts.value.find((candidate) => candidate.id === id)
+    if (toast !== undefined) startTimer(toast)
+  }
+
   function push(kind: ToastKind, message: string, action?: ToastAction): number {
-    const id = nextId++
-    toasts.value = [...toasts.value, { id, kind, message, action }].slice(-MAX_VISIBLE)
-    timers.set(id, setTimeout(() => dismiss(id), toastDuration(kind, action !== undefined)))
-    return id
+    const toast: Toast = { id: nextId++, kind, message, action }
+    toasts.value = [...toasts.value, toast].slice(-MAX_VISIBLE)
+    startTimer(toast)
+    return toast.id
   }
 
   function notify(message: string, action?: ToastAction): number {
@@ -86,5 +106,5 @@ export const useToastStore = defineStore('toast', () => {
     }
   }
 
-  return { toasts, notify, notifyInfo, notifyError, dismiss, runAction }
+  return { toasts, notify, notifyInfo, notifyError, dismiss, hold, release, runAction }
 })

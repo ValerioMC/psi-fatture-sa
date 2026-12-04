@@ -10,6 +10,15 @@ export interface SegmentOption<V> {
   count?: number
 }
 
+/** One figure of a SummaryStrip. */
+export interface SummaryFigure {
+  label: string
+  value: string
+  hint?: string
+  /** Colours the hint when it reports a state: `danger` for late, `safe` for done. */
+  tone?: Tone
+}
+
 /** One option of a ComboBox. */
 export interface ComboOption {
   value: number

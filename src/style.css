@@ -44,6 +44,7 @@
   --safe: #1f7350;            /* paid, completed */
   --warn: #9e5708;            /* issued and waiting for money */
   --danger: #b4372a;          /* overdue, destructive */
+  --danger-ink: #ffffff;      /* text on a filled danger surface, 6.0:1 */
 
   /* Monogram tints for patient avatars: cool and muted, never louder than the accent. */
   --tint-1: #5b4fb0;
@@ -107,6 +108,7 @@
   --safe: #5fc795;
   --warn: #e6a94f;
   --danger: #f0826f;
+  --danger-ink: #2b0d09;      /* 7.0:1 on danger */
 
   --tint-1: #aaa2f0;
   --tint-2: #7cc2c0;
@@ -150,6 +152,7 @@
   --color-safe: var(--safe);
   --color-warn: var(--warn);
   --color-danger: var(--danger);
+  --color-danger-ink: var(--danger-ink);
 
   /*
    * Every semantic colour has a -soft wash (backgrounds) and a -line (hairlines,
@@ -467,6 +470,33 @@ input[type='checkbox']:disabled { opacity: 0.45; cursor: not-allowed; }
 .data-table tbody tr:last-child td { border-bottom: 0; }
 .data-table tbody tr[data-row]:hover { background: var(--surface-hover); box-shadow: inset 2px 0 0 var(--accent); }
 .data-table tbody tr[data-selected='true'] { background: var(--color-accent-soft); box-shadow: inset 2px 0 0 var(--accent); }
+/* Neighbouring cells never touch, whatever the column widths: a view widens its outer cells with `pl-*`/`pr-*`. */
+.data-table th, .data-table td { padding-inline: 0.75rem; }
+
+/*
+ * Row actions (edit, delete) rest hidden and appear with the row's hover, with keyboard
+ * focus inside it, or once it is selected. They keep their space, so nothing shifts.
+ */
+.data-table .row-actions { opacity: 0; transition: opacity 120ms ease; }
+.data-table tbody tr:hover .row-actions,
+.data-table tbody tr:focus-within .row-actions,
+.data-table tbody tr[data-selected='true'] .row-actions { opacity: 1; }
+@media (hover: none) { .data-table .row-actions { opacity: 1; } }
+
+/*
+ * Narrow tables keep their key columns and never clip an action. A column marked
+ * `col-secondary` leaves when the pane is under 64rem, `col-tertiary` until it is 80rem;
+ * `col-folded` is the same value moved under the row's main cell, shown only when
+ * `col-secondary` is gone. The pane's width counts, not the window's.
+ */
+.data-table .col-folded { display: none; }
+@container pane (max-width: 63.999rem) {
+  .data-table .col-secondary { display: none; }
+  .data-table .col-folded { display: block; }
+}
+@container pane (max-width: 79.999rem) {
+  .data-table .col-tertiary { display: none; }
+}
 
 /* ── Keycap ──────────────────────────────────────────────────────────────── */
 .keycap {

@@ -174,6 +174,14 @@ width of the content area, not the window: container queries on `pane`, `setting
 side column drops below before the main fields narrow. One row height for lists (44px) and one control
 height (36px, 30px small). Window minimum: 900x600.
 
+**Sidebar at narrow widths (decided).** At 248px it takes 27% of a 900px window and truncates
+patient names in the lists beside it. Below a window width of 1100px the sidebar becomes a 72px icon
+rail: each place is its icon with its name as accessible name and tooltip, a count badge becomes a dot
+on the icon, search and "Nuova fattura" become icon buttons, the profile is its avatar. The sidebar
+width is the `--spacing-sidebar` token, so everything positioned against it (the bulk bar) follows.
+Not built yet: the Adapt step builds it. Already in place: in a window under 700px tall the
+threshold card is hidden, so the five places are never covered; the dashboard shows the threshold.
+
 ## Elevation & Depth
 
 A hybrid: sheets rest on the canvas with a hairline and a faint shadow, and gain depth by state.
@@ -201,7 +209,7 @@ fully round. Fields are recessed (hairline plus a faint inner shadow); sheets ar
 - **Shape:** 9px radius, 36px high (30px small), 14px side padding, weight 500.
 - **Primary:** Plate Indigo with a faint top-lit gradient; hover deepens to Deep Plate; pressed moves 1px.
 - **Secondary:** Sheet White, Control Edge border. **Ghost:** muted text, wash on hover.
-- **Danger:** Overdue Red fill; **danger-quiet** is text that turns red on hover.
+- **Danger:** Overdue Red fill with `danger-ink` text (white on light, deep red-black on dark, as the lifted red is too pale for white); **danger-quiet** is text that turns red on hover.
 - **Outcome buttons** (`ActionButton`) show their result in the button: paper plane out, three dots, a
   drawn check.
 
@@ -214,6 +222,10 @@ fully round. Fields are recessed (hairline plus a faint inner shadow); sheets ar
 - **Focus:** the border takes 62% of the accent and a 3px 16% halo opens; never a second outline.
 - **Error:** the tint switches to Overdue Red and the message replaces the hint (one line of help at a time).
 
+### Notifications
+- Toasts stack bottom-right and leave by themselves (3.2s success, 4s info, 7s error; an action adds 3s).
+  One under the pointer or holding keyboard focus stays until it is left, then gets its full time again.
+
 ### Navigation
 - Sidebar on Pane: search with ⌘K, a primary "Nuova fattura" button, grouped items with count badges,
   a threshold meter and the profile at the foot. The active item is a Sheet White chip with an accent bar.
@@ -221,6 +233,25 @@ fully round. Fields are recessed (hairline plus a faint inner shadow); sheets ar
 ### Tables
 - Header on the sunken tone, 12px chrome-ink labels, hairline rows of 44px. The hovered row gets a
   hover wash and a 2px accent edge at its start; a selected row takes the accent wash.
+- Every cell has 0.75rem of side padding, so neighbours never touch; a view widens its outer cells
+  with `pl-*` / `pr-*`.
+- **Row actions** (edit, delete): put them in an element with `.row-actions`. They are invisible at
+  rest and appear on row hover, on keyboard focus inside the row, or when the row is selected. They
+  keep their space, so nothing shifts. Where there is no hover (touch), they are always shown.
+- **Narrow tables keep the key columns and never clip an action.** Which columns are key is the
+  view's decision; the rest are marked and the pane's width, not the window's, hides them:
+  `.col-secondary` leaves when the pane is under 64rem, `.col-tertiary` until it is 80rem (a 1200px
+  window has a 59rem pane, a 1600px one 84rem). `.col-folded` is the secondary value moved under the
+  row's main cell (the issue date under the patient's name), shown only while `.col-secondary` is gone.
+  A table that still does not fit drops another column; it is never allowed to scroll sideways or cut
+  off its last column.
+
+### Summary strip
+- `SummaryStrip`: the figures that sum up a list (invoices, patients, Sistema TS) in one sheet divided
+  by hairlines, label above value above one hint line. Two columns in a pane under 44rem, one row
+  above. It replaces rows of `StatTile`s on list pages so the list starts in the first screen.
+  The hint takes a tone only to report a state ("2 fatture scadute" in red). No sparklines or bars
+  inside it: a figure that needs an instrument belongs on the dashboard.
 
 ### Signature components
 - **Invoice seal:** a drawn mark for draft, issued (an arc towards the due date), paid, overdue,

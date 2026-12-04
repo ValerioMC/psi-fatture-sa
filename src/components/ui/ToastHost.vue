@@ -1,7 +1,8 @@
 <script setup lang="ts">
 /**
  * Where toasts appear: bottom-right, stacked, announced politely. Successes
- * leave on their own; errors stay longer and can be dismissed by hand.
+ * leave on their own; errors stay longer and can be dismissed by hand. A toast
+ * under the pointer or holding keyboard focus stays until it is left.
  * Never printed: the print view shares this webview, so a lingering toast
  * would land on the invoice.
  */
@@ -30,6 +31,10 @@ const ICON_CLASS: Record<ToastKind, string> = {
         :key="toast.id"
         :role="toast.kind === 'error' ? 'alert' : 'status'"
         class="pointer-events-auto flex w-full items-start gap-3 rounded-card border border-border bg-surface-raised px-4 py-3 shadow-modal"
+        @pointerenter="toastStore.hold(toast.id)"
+        @pointerleave="toastStore.release(toast.id)"
+        @focusin="toastStore.hold(toast.id)"
+        @focusout="toastStore.release(toast.id)"
       >
         <component :is="ICON[toast.kind]" :size="18" :stroke-width="1.8" class="mt-px shrink-0" :class="ICON_CLASS[toast.kind]" aria-hidden="true" />
         <p class="min-w-0 flex-1 text-base text-text">{{ toast.message }}</p>
