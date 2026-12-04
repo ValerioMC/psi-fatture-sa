@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-04T10:00:00Z",
+  "title": "Design System: PSI Fatture",
+  "extensions": {
+    "colorMeta": {
+      "accent": { "role": "primary", "displayName": "Plate Indigo", "canonical": "#4540b8", "tonalRamp": ["#17133f", "#2c238c", "#3a34a3", "#4540b8", "#7771d0", "#aeaaff", "#d4d1fb", "#ecebfd"] },
+      "accent-strong": { "role": "primary", "displayName": "Deep Plate", "canonical": "#2c238c", "tonalRamp": ["#100d33", "#1b1560", "#2c238c", "#4540b8", "#6b66cf", "#a19dea", "#cbc8ff", "#e8e7fe"] },
+      "canvas": { "role": "neutral", "displayName": "Lavender Mist", "canonical": "#f3f2fa", "tonalRamp": ["#100f1c", "#1c1a30", "#4a4669", "#8d89ad", "#c7c3e3", "#e0ddf0", "#f3f2fa", "#ffffff"] },
+      "safe": { "role": "status", "displayName": "Paid Green", "canonical": "#1f7350", "tonalRamp": ["#0b3324", "#145239", "#1f7350", "#3d9a74", "#5fc795", "#9adbbb", "#cdeedd", "#eaf8f1"] },
+      "warn": { "role": "status", "displayName": "Waiting Amber", "canonical": "#9e5708", "tonalRamp": ["#4a2803", "#753f05", "#9e5708", "#c4781f", "#e6a94f", "#f0c888", "#f8e3c1", "#fdf4e4"] },
+      "danger": { "role": "status", "displayName": "Overdue Red", "canonical": "#b4372a", "tonalRamp": ["#4f1610", "#7f2419", "#b4372a", "#d1604f", "#f0826f", "#f6aca0", "#fbd5cf", "#fdeeeb"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Page and dialog titles, the patient's name on an invoice." },
+      "figure": { "displayName": "Figure", "purpose": "Numbers that decide something: totals, threshold, revenue. Tabular." },
+      "mono": { "displayName": "Mono", "purpose": "Fiscal codes, file names, server addresses." }
+    },
+    "shadows": [
+      { "name": "rest", "value": "inset 0 1px 0 rgb(255 255 255 / 0.9), 0 1px 1px rgb(34 28 110 / 0.04), 0 2px 8px -2px rgb(34 28 110 / 0.08)", "purpose": "Every card at rest." },
+      { "name": "lift", "value": "0 1px 2px rgb(34 28 110 / 0.07), 0 8px 24px -12px rgb(34 28 110 / 0.2)", "purpose": "Interactive card on hover." },
+      { "name": "modal", "value": "0 2px 6px rgb(34 28 110 / 0.08), 0 32px 72px -20px rgb(34 28 110 / 0.36)", "purpose": "Dialogs." },
+      { "name": "glow", "value": "0 0 0 1px rgb(69 64 184 / 0.22), 0 6px 20px -6px rgb(69 64 184 / 0.45)", "purpose": "Emphasis on a chosen tile." }
+    ],
+    "motion": [
+      { "name": "ease-out-expo", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Entrances: pane, dialog, popover, toast." },
+      { "name": "ease-stamp", "value": "cubic-bezier(0.2, 1.4, 0.4, 1)", "purpose": "A seal landing on a status mark." },
+      { "name": "pane", "value": "180ms fade with a 4px drift", "purpose": "A routed page replacing another." },
+      { "name": "dialog", "value": "220ms rise of 8px from scale .98", "purpose": "Modal panel." }
+    ],
+    "breakpoints": [
+      { "name": "window-min", "value": "900px" },
+      { "name": "window-default", "value": "1200px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one action of a screen: Nuova fattura, Salva, Invia.",
+      "html": "<button class=\"ds-btn-primary\">Nuova fattura</button>",
+      "css": ".ds-btn-primary{height:36px;padding:0 14px;border:0;border-radius:9px;background:#4540b8 linear-gradient(180deg,rgb(255 255 255/.12),transparent);color:#fff;font:500 14px 'Geist Variable',system-ui,sans-serif;box-shadow:inset 0 1px 0 rgb(255 255 255/.16),0 1px 2px rgb(34 28 110/.18);cursor:pointer;transition:background-color 150ms,transform 150ms}.ds-btn-primary:hover{background-color:#2c238c}.ds-btn-primary:active{transform:translateY(1px)}.ds-btn-primary:focus-visible{outline:2px solid #4540b8;outline-offset:2px}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "A supporting action next to the primary one.",
+      "html": "<button class=\"ds-btn-secondary\">Fatturazione mensile</button>",
+      "css": ".ds-btn-secondary{height:36px;padding:0 14px;border:1px solid #c7c3e3;border-radius:9px;background:#fff;color:#1a1735;font:500 14px 'Geist Variable',system-ui,sans-serif;box-shadow:0 1px 1px rgb(34 28 110/.04);cursor:pointer;transition:background-color 150ms}.ds-btn-secondary:hover{background:#efeefa}.ds-btn-secondary:focus-visible{outline:2px solid #4540b8;outline-offset:2px}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Recessed input with a hairline, a faint inner shadow and a soft halo on focus.",
+      "html": "<input class=\"ds-field\" placeholder=\"Numero o paziente\">",
+      "css": ".ds-field{width:240px;height:36px;padding:8px 12px;border:1px solid #c7c3e3;border-radius:9px;background:#fff;color:#1a1735;font:14px 'Geist Variable',system-ui,sans-serif;box-shadow:inset 0 1px 2px rgb(34 28 110/.06);outline:none;transition:border-color 140ms,box-shadow 140ms}.ds-field::placeholder{color:#625e84}.ds-field:hover:not(:focus){border-color:#9e9bb8}.ds-field:focus{border-color:rgb(69 64 184/.62);box-shadow:inset 0 1px 2px rgb(34 28 110/.06),0 0 0 3px rgb(69 64 184/.16)}"
+    },
+    {
+      "name": "Sheet",
+      "kind": "card",
+      "refersTo": "sheet",
+      "description": "The card surface: white paper with a lit top edge and a resting shadow.",
+      "html": "<section class=\"ds-sheet\"><p class=\"ds-label\">Incassato</p><p class=\"ds-figure\">81.386,80 €</p></section>",
+      "css": ".ds-sheet{width:240px;padding:20px;background:#fff;border:1px solid #e0ddf0;border-radius:14px;box-shadow:inset 0 1px 0 rgb(255 255 255/.9),0 1px 1px rgb(34 28 110/.04),0 2px 8px -2px rgb(34 28 110/.08);font-family:'Geist Variable',system-ui,sans-serif}.ds-sheet p{margin:0}.ds-label{font-size:12px;font-weight:500;color:#625e84}.ds-figure{margin-top:4px;font-size:24px;font-weight:600;letter-spacing:-.02em;color:#1a1735;font-variant-numeric:tabular-nums}"
+    },
+    {
+      "name": "Status Badge",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "State of an invoice: a dot, a word, a 12% wash of the status colour and a 30% line.",
+      "html": "<span class=\"ds-badge ds-badge-paid\">● Pagata</span> <span class=\"ds-badge ds-badge-issued\">● Emessa</span>",
+      "css": ".ds-badge{display:inline-flex;gap:5px;align-items:center;padding:2px 9px;border-radius:99px;border:1px solid;font:500 11.5px 'Geist Variable',system-ui,sans-serif}.ds-badge-paid{color:#1f7350;background:rgb(31 115 80/.12);border-color:rgb(31 115 80/.3)}.ds-badge-issued{color:#9e5708;background:rgb(158 87 8/.12);border-color:rgb(158 87 8/.3)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Quiet Ledger",
+    "overview": "A calm desk with paper sheets on it. The canvas is lavender mist, each card is a white sheet with a lit top edge, and everything that matters is set in indigo ink. It is an Operate surface: moderate density, tabular figures where money is decided, and colour that means state only. The owner chose this direction over a deep-indigo restyle: it is refined, not replaced.",
+    "keyCharacteristics": [
+      "One accent (indigo) for selection, primary action and focus; status colours for state only.",
+      "Serif display headings (Newsreader) over a sans interface (Geist); tabular figures for money.",
+      "Sheets at rest barely off the canvas; shadows are cast in indigo, never grey.",
+      "Light and dark themes cut from the same plate.",
+      "All text above 4.5:1; focus is always a 2px accent outline."
+    ],
+    "rules": [
+      { "name": "The One Ink Rule", "body": "Indigo is the only colour for \"you are here\" and \"this is the action\". A second accent is a defect.", "section": "colors" },
+      { "name": "The State-Only Rule", "body": "Green, amber and red appear only to say what happened to an invoice, a submission or a threshold; never as decoration.", "section": "colors" },
+      { "name": "The Tabular Rule", "body": "Any digit that sits in a column or updates live uses tabular figures.", "section": "typography" },
+      { "name": "The Indigo Shadow Rule", "body": "Shadows are cast in the plate's indigo, never in grey or black.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do use tokens from src/style.css for every colour, radius, shadow and z-index.",
+      "Do keep indigo as the single accent and use status colours only for state.",
+      "Do write money and counts with tabular figures; show totals as the backend returns them.",
+      "Do make the next step visible: the pending submission, the missing credential, the monthly close.",
+      "Do keep destructive actions explicit, with a dialog that says what is lost and what is kept.",
+      "Do respect reduced motion; motion explains a change of state and stays under about 250ms."
+    ],
+    "donts": [
+      "Don't use Tailwind's stock palette: it is disabled on purpose.",
+      "Don't add a third radius, a fourth shadow or a second accent.",
+      "Don't use tracked uppercase labels, gradients as decoration or side-stripe card borders.",
+      "Don't show prices, plans or upgrade prompts: the app is free.",
+      "Don't hide the one action the task needs below a long list at narrow widths."
+    ]
+  }
+}
