@@ -257,6 +257,13 @@ fully round. Fields are recessed (hairline plus a faint inner shadow); sheets ar
   "1–25 di 305" and page numbers. A change to the filters or the page size goes back to page 1; the
   selection outlives a page change, and the header checkbox ticks only the rows on screen.
 
+### Dialogs and the pinned action
+- `AppDialog` is a column: the title and the footer actions stay in view and only the body scrolls, so
+  the button that sends or confirms is reachable in a 600px window.
+- The main action of a screen and the total it acts on stay in view at every width. Where a side column
+  gives way to the list (the monthly invoicing under a 64rem pane), they become a bar pinned to the
+  window's bottom (`MonthlyGenerateSummary`, variant `bar`); the confirmation names the issue date.
+
 ### Summary strip
 - `SummaryStrip`: the figures that sum up a list (invoices, patients, Sistema TS) in one sheet divided
   by hairlines, label above value above one hint line. Two columns in a pane under 44rem, one row

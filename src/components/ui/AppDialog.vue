@@ -1,7 +1,8 @@
 <script setup lang="ts">
 /**
  * The one modal surface. Traps focus, closes on Escape and on backdrop click,
- * returns focus to its trigger, and uses the shared "dialog" motion.
+ * returns focus to its trigger, and uses the shared "dialog" motion. In a short
+ * window the body scrolls and the title and footer actions stay in view.
  */
 import { ref, toRef, useId } from 'vue'
 import { X } from 'lucide-vue-next'
@@ -54,20 +55,20 @@ const WIDTH: Record<'sm' | 'md' | 'lg', string> = {
           :aria-labelledby="titleId"
           tabindex="-1"
           data-lenis-prevent
-          class="dialog-panel relative w-full max-h-[calc(100vh-3rem)] overflow-y-auto rounded-card border border-border bg-surface-raised shadow-modal outline-none"
+          class="dialog-panel relative flex w-full max-h-[calc(100dvh-3rem)] flex-col overflow-hidden rounded-card border border-border bg-surface-raised shadow-modal outline-none"
           :class="WIDTH[size]"
         >
-          <header class="flex items-start gap-3 px-6 pt-5 pb-1">
+          <header class="flex shrink-0 items-start gap-3 px-6 pt-5 pb-1">
             <div class="min-w-0 flex-1">
               <h2 :id="titleId" class="display text-xl text-text">{{ title }}</h2>
               <p v-if="description" class="mt-1 text-sm text-text-muted">{{ description }}</p>
             </div>
             <AppButton v-if="dismissible" variant="ghost" size="sm" :icon="X" label="Chiudi" class="-mr-2 -mt-0.5" @click="requestClose" />
           </header>
-          <div class="px-6 pt-4 pb-6">
+          <div class="min-h-0 flex-1 overflow-y-auto px-6 pt-4 pb-6" data-lenis-prevent>
             <slot />
           </div>
-          <footer v-if="$slots.footer" class="flex items-center gap-2 px-6 py-4 border-t border-border bg-surface rounded-b-card">
+          <footer v-if="$slots.footer" class="flex shrink-0 items-center gap-2 px-6 py-4 border-t border-border bg-surface rounded-b-card">
             <slot name="footer" />
           </footer>
         </div>

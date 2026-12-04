@@ -7,7 +7,7 @@
  */
 import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
-import { CalendarCheck, FileText, Sparkles, TriangleAlert } from 'lucide-vue-next'
+import { CalendarCheck, FileText, TriangleAlert } from 'lucide-vue-next'
 import { generateMonthlyInvoices, previewMonthlyInvoices } from '@/features/invoice/api/invoiceApi'
 import type { MonthlyInvoicePreview, PaymentMethod } from '@/features/invoice/model/invoice'
 import PageHeader from '@/components/ui/PageHeader.vue'
@@ -21,8 +21,9 @@ import EmptyState from '@/components/ui/EmptyState.vue'
 import SkeletonRows from '@/components/ui/SkeletonRows.vue'
 import PatientMonogram from '@/components/ui/PatientMonogram.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
+import MonthlyGenerateSummary from '@/features/invoice/components/MonthlyGenerateSummary.vue'
 import { useToastStore } from '@/common/store/toast'
-import { formatCurrency, formatMonthYear } from '@/common/lib/format'
+import { formatCurrency, formatDate, formatMonthYear } from '@/common/lib/format'
 import { PAYMENT_METHOD_LABEL, PAYMENT_METHOD_ORDER, plural } from '@/common/lib/labels'
 
 const route = useRoute()
@@ -217,23 +218,26 @@ async function generate(): Promise<void> {
               </select>
             </FormField>
             <ToggleSwitch v-model="applyEnpap" label="ENPAP 2%" description="Contributo integrativo su ogni fattura." />
-            <div class="border-t border-border pt-4">
-              <p class="label-quiet">{{ plural(chosen.length, 'fattura', 'fatture') }} · {{ plural(totals.sessions, 'seduta', 'sedute') }}</p>
-              <p class="mt-0.5 text-[2rem] font-semibold leading-tight tracking-[-0.02em] text-text">{{ formatCurrency(totals.due) }}</p>
-              <p class="text-xs text-text-subtle">Stima, calcolata con ENPAP e bollo</p>
-            </div>
-            <AppButton variant="primary" block :icon="Sparkles" :disabled="chosen.length === 0" @click="confirmOpen = true">
-              Genera {{ plural(chosen.length, 'fattura', 'fatture') }}
-            </AppButton>
+            <MonthlyGenerateSummary class="hidden @min-[64rem]/pane:block" variant="card" :invoices="chosen.length" :sessions="totals.sessions" :due="totals.due" @generate="confirmOpen = true" />
           </AppCard>
         </aside>
+
+        <MonthlyGenerateSummary
+          v-if="previews.length > 0"
+          class="sticky bottom-4 z-10 col-span-full rounded-card border border-border bg-surface-raised px-5 py-3 shadow-lift @min-[64rem]/pane:hidden"
+          variant="bar"
+          :invoices="chosen.length"
+          :sessions="totals.sessions"
+          :due="totals.due"
+          @generate="confirmOpen = true"
+        />
       </div>
     </div>
 
     <ConfirmDialog
       :open="confirmOpen"
       title="Generare le fatture?"
-      :blast-radius="`${plural(chosen.length, 'nuova fattura emessa', 'nuove fatture emesse')} per ${label.toLocaleLowerCase('it-IT')}, ${formatCurrency(totals.due)} in totale. Le sedute incluse non compariranno più tra quelle da fatturare.`"
+      :blast-radius="`${plural(chosen.length, 'nuova fattura emessa', 'nuove fatture emesse')} per ${label.toLocaleLowerCase('it-IT')}, ${formatCurrency(totals.due)} in totale. Data di emissione ${formatDate(issueDate)}. Le sedute incluse non compariranno più tra quelle da fatturare.`"
       confirm-label="Genera"
       tone="accent"
       :loading="generating"
