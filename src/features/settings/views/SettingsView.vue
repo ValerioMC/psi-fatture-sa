@@ -108,7 +108,7 @@ function discardAndLeave(): void {
 
     <!-- Side by side, the frame fills the window and only the section pane scrolls: the nav sits outside it, so no section can move it. -->
     <div class="page grid min-h-0 flex-1 grid-cols-1 gap-5 @min-[48rem]/pane:grid-cols-[14rem_minmax(0,1fr)]">
-      <aside class="settle pt-6 @min-[48rem]/pane:overflow-y-auto">
+      <aside class="pt-6 @min-[48rem]/pane:overflow-y-auto">
         <SettingsNav :items="items" />
       </aside>
       <div
@@ -117,9 +117,7 @@ function discardAndLeave(): void {
       >
         <div ref="paneContentRef" class="@container/settings pb-28 @min-[48rem]/pane:pt-6">
           <RouterView v-slot="{ Component }">
-            <Transition name="pane" mode="out-in">
-              <component :is="Component" />
-            </Transition>
+            <component :is="Component" />
           </RouterView>
         </div>
       </div>

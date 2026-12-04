@@ -38,7 +38,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <AppCard :padded="false" class="settle max-w-2xl">
+  <AppCard :padded="false" class="max-w-2xl">
     <CardHeader title="PSI Fatture" :subtitle="subtitle" :icon="BadgeInfo">
       <AppButton size="sm" :icon="RefreshCw" :loading="update.checking" @click="checkNow">Controlla aggiornamenti</AppButton>
     </CardHeader>

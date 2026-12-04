@@ -99,9 +99,9 @@ onMounted(() => {
     </PageHeader>
 
     <div class="page pt-6 pb-28">
-      <SummaryStrip :figures="figures" class="settle mb-5" />
+      <SummaryStrip :figures="figures" class="mb-5" />
 
-      <div class="settle mb-3 flex flex-wrap items-center gap-3" style="--settle: 1">
+      <div class="mb-3 flex flex-wrap items-center gap-3">
         <select v-model.number="year" class="field field-sm w-auto pr-8" aria-label="Anno">
           <option v-for="option in YEAR_OPTIONS" :key="option.value" :value="option.value">{{ option.label }}</option>
         </select>
@@ -114,7 +114,7 @@ onMounted(() => {
         </div>
       </div>
 
-      <AppCard :padded="false" class="settle overflow-hidden" style="--settle: 2">
+      <AppCard :padded="false" class="overflow-hidden">
         <SkeletonRows v-if="invoicesStore.loading" variant="table" :count="8" label="Caricamento delle fatture" />
 
         <EmptyState

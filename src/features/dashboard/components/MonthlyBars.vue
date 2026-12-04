@@ -134,7 +134,7 @@ const MONTH_ABBR = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set
               <div
                 v-else
                 data-bar
-                class="relative flex w-[min(30px,60%)] flex-col transition-[height] duration-500 ease-out-expo"
+                class="relative flex w-[min(30px,60%)] flex-col transition-[height] duration-(--duration-glide) ease-out-expo"
                 :style="{ height: heightOf(column) }"
                 aria-hidden="true"
               >

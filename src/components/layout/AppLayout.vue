@@ -50,9 +50,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
     <main ref="scrollWrapperRef" class="min-w-0 flex-1 overflow-y-scroll [scrollbar-gutter:stable]">
       <div ref="scrollContentRef" class="@container/pane min-h-full">
         <RouterView v-slot="{ Component, route: current }">
-          <Transition name="pane" mode="out-in">
-            <component :is="Component" :key="paneKey(current.path)" />
-          </Transition>
+          <component :is="Component" :key="paneKey(current.path)" />
         </RouterView>
       </div>
     </main>

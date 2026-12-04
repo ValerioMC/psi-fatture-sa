@@ -165,7 +165,7 @@ const canVerify = computed(() => email.ready && !dirty.value)
           type="button"
           role="radio"
           :aria-checked="form.provider === option.provider"
-          class="provider-tile flex flex-col items-start gap-0.5 rounded-control px-3 py-2.5 text-left transition-[box-shadow,background-color] duration-150 focus-ring"
+          class="provider-tile flex flex-col items-start gap-0.5 rounded-control px-3 py-2.5 text-left transition-[box-shadow,background-color] duration-(--duration-feedback) focus-ring"
           :class="form.provider === option.provider ? 'is-chosen' : 'ring-1 ring-border hover:ring-border-strong hover:bg-surface-hover'"
           @click="choose(option.provider)"
         >

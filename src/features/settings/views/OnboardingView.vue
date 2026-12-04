@@ -68,7 +68,7 @@ const PROMISES = [
         <span class="display text-xl text-text">PSI Fatture</span>
       </div>
 
-      <div class="settle">
+      <div>
         <h1 class="display text-[2.75rem] leading-[1.08] text-text">Il tuo studio,<br /><em class="text-accent">in ordine.</em></h1>
         <p class="mt-4 max-w-sm text-md text-text-muted">Tre passi per preparare la carta intestata. Poi scrivi la prima fattura.</p>
         <ul class="mt-10 space-y-4">

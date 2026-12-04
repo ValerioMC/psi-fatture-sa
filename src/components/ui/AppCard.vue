@@ -1,30 +1,16 @@
 <script setup lang="ts">
-/**
- * A sheet on the desk. Resting cards sit just off the canvas, with a lit top
- * edge; `interactive` cards lift on hover (1px rise, border warms, shadow
- * deepens), so something clickable is recognisable before the pointer arrives.
- */
+/** A sheet on the desk: resting cards sit just off the canvas, with a lit top edge. */
 withDefaults(
   defineProps<{
     as?: string
-    interactive?: boolean
     padded?: boolean
   }>(),
-  { as: 'section', interactive: false, padded: true },
+  { as: 'section', padded: true },
 )
 </script>
 
 <template>
-  <component
-    :is="as"
-    class="sheet"
-    :class="[
-      padded ? 'p-5' : '',
-      interactive
-        ? 'transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-px hover:shadow-lift hover:border-border-strong cursor-pointer focus-ring'
-        : '',
-    ]"
-  >
+  <component :is="as" class="sheet" :class="padded ? 'p-5' : ''">
     <slot />
   </component>
 </template>

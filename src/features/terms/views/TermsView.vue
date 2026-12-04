@@ -48,10 +48,10 @@ async function accept(): Promise<void> {
         <span class="display text-xl text-text">PSI Fatture</span>
       </div>
 
-      <h1 class="display settle mt-6 shrink-0 text-[2.25rem] leading-[1.1] text-text [@media(min-height:760px)]:mt-10">Condizioni d’uso</h1>
+      <h1 class="display mt-6 shrink-0 text-[2.25rem] leading-[1.1] text-text [@media(min-height:760px)]:mt-10">Condizioni d’uso</h1>
       <p class="mt-2 shrink-0 text-md text-text-muted">Leggile prima di iniziare. Le accetti una volta per questa versione.</p>
 
-      <AppCard class="settle mt-6 min-h-40 flex-1 overflow-y-auto" tabindex="0" aria-label="Testo delle condizioni d’uso" style="--settle: 1">
+      <AppCard class="mt-6 min-h-40 flex-1 overflow-y-auto" tabindex="0" aria-label="Testo delle condizioni d’uso">
         <TermsDocument />
       </AppCard>
 

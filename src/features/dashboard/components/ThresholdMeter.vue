@@ -77,10 +77,10 @@ const facts = computed(() => {
       aria-label="Compensi rispetto alla soglia del forfettario"
     >
       <div class="absolute inset-0 overflow-hidden rounded-full" :class="tone.track">
-        <div class="absolute inset-y-0 left-0 rounded-full transition-[width] duration-700 ease-out-expo" :class="tone.fill" :style="{ width: `${fillWidth}%` }" />
+        <div class="absolute inset-y-0 left-0 rounded-full transition-[width] duration-(--duration-glide) ease-out-expo" :class="tone.fill" :style="{ width: `${fillWidth}%` }" />
         <div
           v-if="projectionWidth > 0"
-          class="projection absolute inset-y-0 transition-[width] duration-700 ease-out-expo"
+          class="projection absolute inset-y-0 transition-[width] duration-(--duration-glide) ease-out-expo"
           :class="tone.text"
           :style="{ left: `calc(${fillWidth}% + 2px)`, width: `calc(${projectionWidth}% - 2px)` }"
         />

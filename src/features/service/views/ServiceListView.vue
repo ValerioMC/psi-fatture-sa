@@ -142,13 +142,13 @@ async function confirmDelete(): Promise<void> {
     </PageHeader>
 
     <div class="page pt-6 pb-12">
-      <SummaryStrip v-if="servicesStore.services.length > 0" :figures="figures" class="settle mb-5" />
+      <SummaryStrip v-if="servicesStore.services.length > 0" :figures="figures" class="mb-5" />
 
-      <div class="settle mb-3" style="--settle: 1">
+      <div class="mb-3">
         <SegmentedControl v-model="filter" :options="FILTERS" label="Mostra" size="sm" />
       </div>
 
-      <AppCard :padded="false" class="settle overflow-hidden" style="--settle: 2">
+      <AppCard :padded="false" class="overflow-hidden">
         <SkeletonRows v-if="servicesStore.loading" variant="list" :count="6" label="Caricamento delle prestazioni" />
 
         <EmptyState
@@ -196,7 +196,7 @@ async function confirmDelete(): Promise<void> {
               <td class="col-tertiary w-56 pr-6" aria-hidden="true">
                 <span class="block h-1.5 overflow-hidden rounded-full bg-surface-sunken">
                   <span
-                    class="block h-full rounded-full transition-[width] duration-500 ease-out-expo"
+                    class="block h-full rounded-full transition-[width] duration-(--duration-glide) ease-out-expo"
                     :class="service.is_active ? 'bg-accent' : 'bg-border-strong'"
                     :style="{ width: `${priceShare(service.default_price, bounds)}%` }"
                   />

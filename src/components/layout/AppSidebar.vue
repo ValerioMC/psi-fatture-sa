@@ -198,7 +198,7 @@ const CEILING_FILL = {
       <span
         v-if="marker"
         class="nav-marker pointer-events-none absolute inset-x-3 rounded-control"
-        :class="markerReady ? 'transition-[transform,height] duration-300 ease-out-expo' : ''"
+        :class="markerReady ? 'transition-[transform,height] duration-(--duration-glide) ease-out-expo' : ''"
         :style="{ transform: `translateY(${marker.top}px)`, height: `${marker.height}px`, top: 0 }"
         aria-hidden="true"
       >
@@ -212,7 +212,7 @@ const CEILING_FILL = {
             v-for="item in group.items"
             :key="item.to"
             :to="item.to"
-            class="group relative flex h-9 items-center gap-3 rounded-control px-3 text-base transition-colors duration-150 focus-ring"
+            class="group relative flex h-9 items-center gap-3 rounded-control px-3 text-base transition-colors duration-(--duration-feedback) focus-ring"
             :class="isActive(item.to) ? 'font-medium text-text' : 'text-text-muted hover:bg-surface-hover hover:text-text'"
             :aria-current="isActive(item.to) ? 'page' : undefined"
           >
@@ -259,7 +259,7 @@ const CEILING_FILL = {
       </span>
       <span class="mt-2 block h-1.5 overflow-hidden rounded-full bg-surface-sunken">
         <span
-          class="block h-full rounded-full bg-gradient-to-r transition-[width] duration-700 ease-out-expo"
+          class="block h-full rounded-full bg-gradient-to-r transition-[width] duration-(--duration-glide) ease-out-expo"
           :class="CEILING_FILL[ceiling.level]"
           :style="{ width: `${ceiling.percent}%` }"
         />
@@ -281,7 +281,7 @@ const CEILING_FILL = {
           <span class="block truncate text-base font-medium text-text">{{ profileName }}</span>
           <span class="block truncate text-xs text-text-subtle">{{ regimeLabel }}</span>
         </span>
-        <Settings :size="16" :stroke-width="1.75" class="shrink-0 text-text-subtle transition-transform duration-300 group-hover:rotate-45 group-hover:text-text-muted" aria-label="Impostazioni" />
+        <Settings :size="16" :stroke-width="1.75" class="shrink-0 text-text-subtle transition-colors duration-(--duration-feedback) group-hover:text-text-muted" aria-label="Impostazioni" />
       </RouterLink>
     </div>
   </aside>

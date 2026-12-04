@@ -63,7 +63,7 @@ const cardPlace = computed(() => placeOf(form))
           <AppButton to="/clients">Torna ai pazienti</AppButton>
         </EmptyState>
 
-        <AppCard v-else class="settle px-8 py-4">
+        <AppCard v-else class="px-8 py-4">
           <form id="client-form" novalidate @submit.prevent="onSubmit">
             <FormSection title="Chi è" description="Nome e codice fiscale compaiono in fattura come intestatario.">
               <SegmentedControl v-model="form.client_type" :options="TYPE_OPTIONS" label="Tipo di paziente" class="mb-5" />
@@ -169,7 +169,7 @@ const cardPlace = computed(() => placeOf(form))
       </div>
 
       <!-- ── The record card and the history, beside the form ─────────────── -->
-      <aside v-if="!loadError" class="settle space-y-5 @min-[78rem]/pane:sticky @min-[78rem]/pane:top-24" style="--settle: 1">
+      <aside v-if="!loadError" class="space-y-5 @min-[78rem]/pane:sticky @min-[78rem]/pane:top-24">
         <AppCard :padded="false" class="record-card overflow-hidden">
           <div class="record-band" aria-hidden="true" />
           <div class="-mt-8 px-5 pb-5">

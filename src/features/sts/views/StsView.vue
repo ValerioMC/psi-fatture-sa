@@ -191,7 +191,7 @@ async function confirmCancel(): Promise<void> {
       <!-- Until both secrets are stored nothing can leave: say so first, and where to find them. -->
       <section
         v-if="sts.loaded && !sts.connected"
-        class="connect-banner settle mb-5 flex flex-wrap items-center gap-4 rounded-card border border-accent-line px-5 py-4"
+        class="connect-banner mb-5 flex flex-wrap items-center gap-4 rounded-card border border-accent-line px-5 py-4"
         aria-labelledby="connect-title"
       >
         <span class="icon-chip" style="--chip: var(--accent)" aria-hidden="true"><KeyRound :size="16" :stroke-width="1.8" /></span>
@@ -208,28 +208,26 @@ async function confirmCancel(): Promise<void> {
         </div>
       </section>
 
-      <SummaryStrip :figures="figures" class="settle mb-5" />
+      <SummaryStrip :figures="figures" class="mb-5" />
 
-      <div class="settle mb-3 flex flex-wrap items-center gap-3" style="--settle: 1">
+      <div class="mb-3 flex flex-wrap items-center gap-3">
         <select v-model.number="year" class="field field-sm w-auto pr-8" aria-label="Anno delle spese">
           <option v-for="option in YEAR_OPTIONS" :key="option" :value="option">Spese {{ option }}</option>
         </select>
         <SegmentedControl v-model="tab" :options="tabs" label="Sezione" size="sm" />
       </div>
 
-      <AppCard :padded="false" class="settle overflow-hidden" style="--settle: 2">
+      <AppCard :padded="false" class="overflow-hidden">
         <SkeletonRows v-if="loading" variant="table" :count="6" label="Caricamento del Sistema TS" />
-        <Transition v-else name="pane" mode="out-in">
-          <div v-if="tab === 'pending'" key="pending">
-            <StsPendingTable :invoices="pending" :clients="clients" :sending="sending" @send="send" />
-          </div>
-          <div v-else-if="tab === 'history'" key="history">
-            <StsHistoryTable :submissions="yearSubmissions" :cancellable-ids="sts.cancellableIds" :busy-id="busyId" @withdraw="withdraw" @cancel="toCancel = $event" @resend="resend" />
-          </div>
-          <div v-else key="remote">
-            <StsRemoteReport />
-          </div>
-        </Transition>
+        <div v-else-if="tab === 'pending'">
+          <StsPendingTable :invoices="pending" :clients="clients" :sending="sending" @send="send" />
+        </div>
+        <div v-else-if="tab === 'history'">
+          <StsHistoryTable :submissions="yearSubmissions" :cancellable-ids="sts.cancellableIds" :busy-id="busyId" @withdraw="withdraw" @cancel="toCancel = $event" @resend="resend" />
+        </div>
+        <div v-else>
+          <StsRemoteReport />
+        </div>
       </AppCard>
     </div>
 

@@ -12,8 +12,7 @@
  *              day of issue and closes on the due date. No due date → a quiet
  *              solid ring with a centre point.
  *   overdue    The arc has closed and turned danger-red; a short mark in the
- *              centre. In detail views (`live`) the ring breathes slowly, and
- *              only while the invoice stays overdue.
+ *              centre.
  *   paid       The ring is struck: a filled green disc with an engraved check
  *              and a faint inner ring, like a stamp pressed into paper.
  *   cancelled  A grey ring with a single diagonal stroke through it.
@@ -32,9 +31,8 @@ const props = withDefaults(
     issueDate: string
     dueDate?: string | null
     size?: number
-    live?: boolean
   }>(),
-  { size: 20, live: false, dueDate: null },
+  { size: 20, dueDate: null },
 )
 
 const RADIUS = 8
@@ -72,7 +70,7 @@ onBeforeUnmount(() => {
 <template>
   <svg
     class="invoice-seal shrink-0 overflow-visible"
-    :class="[`seal-${seal.kind}`, arrival ? `arrive-${arrival}` : '', live && seal.kind === 'overdue' ? 'is-live' : '']"
+    :class="[`seal-${seal.kind}`, arrival ? `arrive-${arrival}` : '']"
     :width="size"
     :height="size"
     viewBox="0 0 20 20"
@@ -127,7 +125,7 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.seal-arc { transition: stroke-dasharray 600ms var(--ease-out-expo); }
+.seal-arc { transition: stroke-dasharray var(--duration-glide) var(--ease-out-expo); }
 
 /* Stamp: lands from slightly above and larger, overshoots, settles. */
 .arrive-stamp .seal-stamp {
@@ -151,20 +149,10 @@ onBeforeUnmount(() => {
 /* Issue: the ring draws itself once. */
 .arrive-draw .seal-ring circle:first-child {
   stroke-dasharray: 51;
-  animation: ring-draw 700ms var(--ease-out-expo) both;
+  animation: ring-draw 480ms var(--ease-out-expo) both;
 }
 @keyframes ring-draw {
   from { stroke-dashoffset: 51; }
   to { stroke-dashoffset: 0; }
-}
-
-/* Overdue, in a detail view only: a slow breath while the state holds. */
-.is-live .seal-overdue {
-  transform-origin: 10px 10px;
-  animation: breathe 2.8s ease-in-out infinite;
-}
-@keyframes breathe {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.62; }
 }
 </style>

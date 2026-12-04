@@ -86,7 +86,7 @@ const heldBySts = computed(() => {
       <form v-else class="grid grid-cols-1 items-start gap-5 @min-[56rem]/pane:grid-cols-[minmax(0,1fr)_19rem] @min-[84rem]/pane:grid-cols-[minmax(0,1fr)_22rem]" novalidate @submit.prevent="onSubmit">
         <div class="space-y-5">
           <!-- ── Who and when ─────────────────────────────────────────────── -->
-          <AppCard class="settle" :padded="false">
+          <AppCard :padded="false">
             <CardHeader title="Intestazione" subtitle="A chi, quando e come viene pagata" :icon="UserRound" />
             <div class="grid grid-cols-2 gap-x-4 gap-y-5 px-5 pb-5">
               <FormField v-slot="{ id, invalid, describedBy }" class="col-span-2" label="Paziente" required :error="errors.client">
@@ -131,7 +131,7 @@ const heldBySts = computed(() => {
           </AppCard>
 
           <!-- ── Lines ──────────────────────────────────────────────────────── -->
-          <AppCard class="settle" :padded="false" style="--settle: 1">
+          <AppCard :padded="false">
             <CardHeader title="Prestazioni" :subtitle="`${form.lines.length} ${form.lines.length === 1 ? 'riga' : 'righe'} in fattura`" :icon="ClipboardList">
               <AppButton size="sm" :icon="Plus" @click="addLine">Aggiungi riga</AppButton>
             </CardHeader>
@@ -207,7 +207,7 @@ const heldBySts = computed(() => {
           </AppCard>
 
           <!-- ── Status and notes ─────────────────────────────────────────── -->
-          <AppCard class="settle" :padded="false" style="--settle: 2">
+          <AppCard :padded="false">
             <CardHeader title="Stato e note" subtitle="Come la fattura esce dallo studio" :icon="NotebookPen" tone="neutral" />
             <div class="space-y-5 px-5 pb-5">
               <div>
@@ -232,7 +232,7 @@ const heldBySts = computed(() => {
         </div>
 
         <!-- ── Live summary and save ─────────────────────────────────────── -->
-        <aside class="settle @min-[56rem]/pane:sticky @min-[56rem]/pane:top-24" style="--settle: 1">
+        <aside class="@min-[56rem]/pane:sticky @min-[56rem]/pane:top-24">
           <AppCard :padded="false">
             <CardHeader title="Riepilogo" subtitle="Si aggiorna mentre scrivi" :icon="Receipt" />
             <div class="px-5 pb-5">

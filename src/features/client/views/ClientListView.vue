@@ -100,10 +100,10 @@ async function confirmDelete(): Promise<void> {
 
     <div class="page pt-6 pb-12">
       <PatientsInCare v-if="clientsStore.clients.length > 0" v-slot="{ inCare, windowDays }" :patient-ids="patientIds">
-        <SummaryStrip :figures="registerFigures(clientsStore.clients, inCare, windowDays)" class="settle mb-5" />
+        <SummaryStrip :figures="registerFigures(clientsStore.clients, inCare, windowDays)" class="mb-5" />
       </PatientsInCare>
 
-      <div v-if="clientsStore.clients.length > 0" class="settle mb-3 flex flex-wrap items-center gap-3" style="--settle: 1">
+      <div v-if="clientsStore.clients.length > 0" class="mb-3 flex flex-wrap items-center gap-3">
         <SegmentedControl v-model="scope" :options="scopeOptions" label="Mostra" size="sm" />
         <span v-if="search || scope === 'incomplete'" class="text-sm text-text-subtle" role="status">{{ plural(visible.length, 'risultato', 'risultati') }}</span>
         <div class="relative ml-auto min-w-44 max-w-80 flex-1">
@@ -112,7 +112,7 @@ async function confirmDelete(): Promise<void> {
         </div>
       </div>
 
-      <AppCard :padded="false" class="settle overflow-hidden" style="--settle: 2">
+      <AppCard :padded="false" class="overflow-hidden">
         <SkeletonRows v-if="clientsStore.loading" variant="table" :count="8" label="Caricamento dei pazienti" />
 
         <EmptyState

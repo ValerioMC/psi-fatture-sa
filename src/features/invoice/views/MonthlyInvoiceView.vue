@@ -142,7 +142,7 @@ async function generate(): Promise<void> {
 
     <div class="page pt-6 pb-12">
       <!-- Done: the stamp lands once. -->
-      <AppCard v-if="generated !== null" class="settle flex flex-col items-center py-14 text-center">
+      <AppCard v-if="generated !== null" class="flex flex-col items-center py-14 text-center">
         <div class="stamp grid size-16 place-items-center rounded-full bg-safe text-safe-ink shadow-lift">
           <CalendarCheck :size="28" :stroke-width="1.75" aria-hidden="true" />
         </div>
@@ -155,7 +155,7 @@ async function generate(): Promise<void> {
       </AppCard>
 
       <div v-else class="grid grid-cols-1 items-start gap-5 @min-[64rem]/pane:grid-cols-[minmax(0,1fr)_19rem] @min-[84rem]/pane:grid-cols-[minmax(0,1fr)_22rem]">
-        <AppCard :padded="false" class="settle overflow-hidden">
+        <AppCard :padded="false" class="overflow-hidden">
           <CardHeader title="Sedute da fatturare" :subtitle="`Svolte a ${label.toLocaleLowerCase('it-IT')} e non ancora in fattura`" :icon="CalendarCheck">
             <label v-if="previews.length > 0" class="flex cursor-pointer items-center gap-2 text-sm text-text-muted">
               <input type="checkbox" :checked="allSelected" :indeterminate="!allSelected && selected.size > 0" @change="toggleAll" />
@@ -207,7 +207,7 @@ async function generate(): Promise<void> {
           </ul>
         </AppCard>
 
-        <aside class="settle @min-[64rem]/pane:sticky @min-[64rem]/pane:top-24" style="--settle: 1">
+        <aside class="@min-[64rem]/pane:sticky @min-[64rem]/pane:top-24">
           <AppCard class="space-y-5">
             <FormField v-slot="{ id, describedBy }" label="Data di emissione" hint="Non può precedere l’ultima fattura dell’anno.">
               <input :id="id" v-model="issueDate" type="date" class="field" :aria-describedby="describedBy" />

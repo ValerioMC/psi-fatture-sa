@@ -19,7 +19,7 @@ const subtitle = computed(() =>
 </script>
 
 <template>
-  <AppCard :padded="false" class="settle max-w-2xl">
+  <AppCard :padded="false" class="max-w-2xl">
     <CardHeader title="Condizioni d’uso" :subtitle="subtitle" :icon="Scale" />
     <div class="px-5 pb-5">
       <TermsDocument />

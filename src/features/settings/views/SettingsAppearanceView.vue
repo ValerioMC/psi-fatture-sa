@@ -16,7 +16,7 @@ const THEMES: { value: ThemePreference; label: string; icon: typeof Sun }[] = [
 </script>
 
 <template>
-  <AppCard :padded="false" class="settle max-w-2xl">
+  <AppCard :padded="false" class="max-w-2xl">
     <CardHeader title="Aspetto" subtitle="Si applica subito, solo su questo computer" :icon="Palette" />
     <div class="grid grid-cols-3 gap-3 px-5 pb-5" role="radiogroup" aria-label="Tema">
       <button

@@ -167,7 +167,7 @@ const MILESTONE_DOT: Record<Milestone['state'], string> = {
 
       <div v-else class="grid grid-cols-1 items-start gap-5 @min-[56rem]/pane:grid-cols-[minmax(0,1fr)_18rem] @min-[84rem]/pane:grid-cols-[minmax(0,1fr)_21rem]">
         <!-- ── The document ─────────────────────────────────────────────────── -->
-        <AppCard as="article" :padded="false" class="settle overflow-hidden">
+        <AppCard as="article" :padded="false" class="overflow-hidden">
           <header class="flex items-start justify-between gap-6 px-8 pt-7 pb-6">
             <div class="flex min-w-0 items-center gap-3.5">
               <PatientMonogram :name="invoice.client_name" size="lg" />
@@ -233,10 +233,10 @@ const MILESTONE_DOT: Record<Milestone['state'], string> = {
         </AppCard>
 
         <!-- ── Its life and what to do next ─────────────────────────────────── -->
-        <aside class="settle space-y-4 @min-[56rem]/pane:sticky @min-[56rem]/pane:top-24" style="--settle: 1">
+        <aside class="space-y-4 @min-[56rem]/pane:sticky @min-[56rem]/pane:top-24">
           <AppCard>
             <div class="flex items-center gap-3.5">
-              <InvoiceSeal :status="invoice.status" :issue-date="invoice.issue_date" :due-date="invoice.due_date" :size="40" live />
+              <InvoiceSeal :status="invoice.status" :issue-date="invoice.issue_date" :due-date="invoice.due_date" :size="40" />
               <div class="min-w-0">
                 <StatusBadge type="invoice" :status="invoice.status" />
                 <p v-if="sealSentence" class="mt-1 text-sm text-text-muted">{{ sealSentence }}</p>

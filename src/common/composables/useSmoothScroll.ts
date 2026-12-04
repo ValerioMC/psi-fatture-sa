@@ -6,6 +6,7 @@ import {
   type Ref,
   type ShallowRef,
 } from 'vue'
+import { onReducedMotionChange, prefersReducedMotion } from '@/common/lib/motionPreference'
 
 interface SmoothScrollTargets {
   /** Scroll container. Omit to smooth the window/document scroll. */
@@ -16,14 +17,14 @@ interface SmoothScrollTargets {
 
 /**
  * Attaches Lenis inertia scrolling to a container (or to the window when no
- * targets are given). Disabled automatically when the user prefers reduced motion.
+ * targets are given). Off whenever the user prefers reduced motion, including
+ * when that setting changes while the app is open.
  */
 export function useSmoothScroll(targets: SmoothScrollTargets = {}): ShallowRef<Lenis | null> {
   const lenis = shallowRef<Lenis | null>(null)
+  let stopWatchingPreference: (() => void) | null = null
 
-  onMounted(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-
+  function start(): void {
     const wrapper = targets.wrapper?.value ?? undefined
     const content = targets.content?.value ?? undefined
     if (targets.wrapper !== undefined && (wrapper === undefined || content === undefined)) return
@@ -35,11 +36,21 @@ export function useSmoothScroll(targets: SmoothScrollTargets = {}): ShallowRef<L
       smoothWheel: true,
       autoRaf: true,
     })
+  }
+
+  function stop(): void {
+    lenis.value?.destroy()
+    lenis.value = null
+  }
+
+  onMounted(() => {
+    if (!prefersReducedMotion()) start()
+    stopWatchingPreference = onReducedMotionChange((reduced) => (reduced ? stop() : start()))
   })
 
   onBeforeUnmount(() => {
-    lenis.value?.destroy()
-    lenis.value = null
+    stopWatchingPreference?.()
+    stop()
   })
 
   return lenis

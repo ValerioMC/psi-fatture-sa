@@ -40,7 +40,7 @@ const netPercent = computed(() => Math.round((props.net / Math.max(props.revenue
       <div
         v-for="segment in segments"
         :key="segment.key"
-        class="h-full first:rounded-l-full last:rounded-r-full transition-[flex-grow] duration-700 ease-out-expo"
+        class="h-full first:rounded-l-full last:rounded-r-full transition-[flex-grow] duration-(--duration-glide) ease-out-expo"
         :class="segment.swatch"
         :style="{ flexGrow: Math.max(segment.share, 0.001), flexBasis: 0 }"
       />

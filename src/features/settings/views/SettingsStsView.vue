@@ -4,7 +4,7 @@ import TsSettingsCard from '@/features/sts/components/TsSettingsCard.vue'
 </script>
 
 <template>
-  <div class="settle max-w-2xl">
+  <div class="max-w-2xl">
     <TsSettingsCard />
   </div>
 </template>

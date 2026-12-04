@@ -97,7 +97,7 @@ const laterFailure = computed(() => {
         @click="historyOpen = !historyOpen"
       >
         {{ history.length === 1 ? '1 invio registrato' : `${history.length} invii registrati` }}
-        <ChevronDown :size="14" :stroke-width="1.8" class="transition-transform duration-200" :class="historyOpen ? 'rotate-180' : ''" aria-hidden="true" />
+        <ChevronDown :size="14" :stroke-width="1.8" class="transition-transform duration-(--duration-state)" :class="historyOpen ? 'rotate-180' : ''" aria-hidden="true" />
       </button>
       <Transition name="pane">
         <ol v-if="historyOpen" class="mt-2.5 space-y-2.5">

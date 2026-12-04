@@ -98,7 +98,7 @@ onMounted(load)
 
 <template>
   <div class="max-w-2xl space-y-5">
-    <AppCard :padded="false" class="settle">
+    <AppCard :padded="false">
       <CardHeader title="Salva una copia altrove" subtitle="Pazienti, fatture, agenda e impostazioni in un solo file" :icon="DatabaseBackup" />
       <div class="space-y-4 px-5 pb-5 text-sm leading-relaxed text-text-muted">
         <p>
@@ -113,7 +113,7 @@ onMounted(load)
       </div>
     </AppCard>
 
-    <AppCard :padded="false" class="settle">
+    <AppCard :padded="false">
       <CardHeader title="Backup automatici" :subtitle="subtitle" :icon="History" divided>
         <AppButton size="sm" :icon="RefreshCw" :loading="backingUp" @click="backUpNow">Backup ora</AppButton>
       </CardHeader>

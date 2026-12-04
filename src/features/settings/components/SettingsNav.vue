@@ -59,7 +59,7 @@ const DOT: Record<Tone, string> = {
     <span
       v-if="marker"
       class="settings-marker pointer-events-none absolute inset-x-0 hidden rounded-control @min-[48rem]/pane:block"
-      :class="markerReady ? 'transition-[transform,height] duration-300 ease-out-expo' : ''"
+      :class="markerReady ? 'transition-[transform,height] duration-(--duration-glide) ease-out-expo' : ''"
       :style="{ transform: `translateY(${marker.top}px)`, height: `${marker.height}px`, top: 0 }"
       aria-hidden="true"
     >
@@ -69,7 +69,7 @@ const DOT: Record<Tone, string> = {
       <li v-for="item in items" :key="item.to">
         <RouterLink
           :to="item.to"
-          class="group relative flex items-center gap-2.5 rounded-control px-3 py-1.5 transition-colors duration-150 focus-ring @min-[48rem]/pane:items-start @min-[48rem]/pane:gap-3 @min-[48rem]/pane:py-2.5"
+          class="group relative flex items-center gap-2.5 rounded-control px-3 py-1.5 transition-colors duration-(--duration-feedback) focus-ring @min-[48rem]/pane:items-start @min-[48rem]/pane:gap-3 @min-[48rem]/pane:py-2.5"
           :class="route.path === item.to ? 'bg-accent-soft ring-1 ring-inset ring-accent-line @min-[48rem]/pane:bg-transparent @min-[48rem]/pane:ring-0' : 'hover:bg-surface-hover'"
           :aria-current="route.path === item.to ? 'page' : undefined"
         >

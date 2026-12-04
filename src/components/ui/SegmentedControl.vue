@@ -78,7 +78,7 @@ watch([model, () => props.options], () => nextTick(measure), { deep: true })
   >
     <span
       v-if="thumb"
-      class="absolute top-0.5 bottom-0.5 rounded-[7px] bg-surface-raised shadow-[0_1px_2px_rgb(var(--shade)/0.12),0_0_0_1px_var(--border)] transition-[left,width] duration-200 ease-out-expo"
+      class="absolute top-0.5 bottom-0.5 rounded-[7px] bg-surface-raised shadow-[0_1px_2px_rgb(var(--shade)/0.12),0_0_0_1px_var(--border)] transition-[left,width] duration-(--duration-state) ease-out-expo"
       :style="{ left: `${thumb.left}px`, width: `${thumb.width}px` }"
       aria-hidden="true"
     />
@@ -90,7 +90,7 @@ watch([model, () => props.options], () => nextTick(measure), { deep: true })
       role="radio"
       :aria-checked="option.value === model"
       :tabindex="option.value === model ? 0 : -1"
-      class="relative z-[1] inline-flex items-center justify-center gap-1.5 rounded-[7px] font-medium whitespace-nowrap transition-colors duration-150 focus-ring"
+      class="relative z-[1] inline-flex items-center justify-center gap-1.5 rounded-[7px] font-medium whitespace-nowrap transition-colors duration-(--duration-feedback) focus-ring"
       :class="[
         size === 'sm' ? 'px-2.5 text-sm' : 'px-3 text-base',
         block ? 'flex-1' : '',

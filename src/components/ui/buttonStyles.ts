@@ -4,7 +4,7 @@ export type ButtonSize = 'sm' | 'md'
 
 export const BUTTON_BASE =
   'relative inline-flex items-center justify-center rounded-control font-medium whitespace-nowrap select-none ' +
-  'transition-[background-color,border-color,color,box-shadow,filter] duration-150 active:translate-y-px ' +
+  'transition-[background-color,border-color,color,box-shadow,filter] duration-(--duration-feedback) active:translate-y-px ' +
   'focus-ring disabled:opacity-50 aria-disabled:opacity-50 aria-disabled:pointer-events-none'
 
 export const BUTTON_VARIANT: Readonly<Record<ButtonVariant, string>> = {

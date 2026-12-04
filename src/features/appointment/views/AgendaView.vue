@@ -125,7 +125,7 @@ onMounted(() => Promise.all([clientsStore.fetchClients(), servicesStore.fetchSer
     <div class="page pt-6 pb-12">
       <div class="grid grid-cols-1 items-start gap-5 @min-[56rem]/pane:grid-cols-[minmax(0,1fr)_20rem] @min-[78rem]/pane:grid-cols-[minmax(0,1fr)_22rem] @min-[92rem]/pane:grid-cols-[minmax(0,1fr)_25rem]">
         <!-- ── Month ─────────────────────────────────────────────────────── -->
-        <AppCard :padded="false" class="settle overflow-hidden">
+        <AppCard :padded="false" class="overflow-hidden">
           <div class="flex items-center justify-between gap-4 px-5 py-4">
             <div>
               <h2 class="display text-2xl text-text">{{ formatMonthYear(viewYear, viewMonth + 1) }}</h2>
@@ -196,7 +196,7 @@ onMounted(() => Promise.all([clientsStore.fetchClients(), servicesStore.fetchSer
         </AppCard>
 
         <!-- ── Day ───────────────────────────────────────────────────────── -->
-        <aside class="settle @min-[56rem]/pane:sticky @min-[56rem]/pane:top-24" style="--settle: 1">
+        <aside class="@min-[56rem]/pane:sticky @min-[56rem]/pane:top-24">
           <AppCard :padded="false">
             <div class="flex items-start justify-between gap-3 border-b border-border px-5 py-4">
               <Transition name="swap" mode="out-in">

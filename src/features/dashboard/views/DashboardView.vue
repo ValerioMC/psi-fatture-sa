@@ -149,7 +149,7 @@ onMounted(load)
 
       <div v-else-if="data" class="space-y-5">
         <!-- ── The year in one sheet: the hero figure and its months ─────────── -->
-        <AppCard class="settle grid grid-cols-1 @min-[48rem]/pane:grid-cols-[20rem_1fr]" :padded="false">
+        <AppCard class="grid grid-cols-1 @min-[48rem]/pane:grid-cols-[20rem_1fr]" :padded="false">
           <div class="hero-figure relative flex flex-col overflow-hidden rounded-t-card p-6 @min-[48rem]/pane:rounded-l-card @min-[48rem]/pane:rounded-tr-none">
             <p class="label-quiet flex items-center gap-2">
               <span class="icon-chip icon-chip-sm" aria-hidden="true"><Receipt :size="13" :stroke-width="1.9" /></span>
@@ -175,7 +175,7 @@ onMounted(load)
                 </div>
               </dl>
               <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-safe/15" aria-hidden="true">
-                <div class="h-full rounded-full bg-safe transition-[width] duration-700 ease-out-expo" :style="{ width: `${collectionRate}%` }" />
+                <div class="h-full rounded-full bg-safe transition-[width] duration-(--duration-glide) ease-out-expo" :style="{ width: `${collectionRate}%` }" />
               </div>
             </div>
           </div>
@@ -193,14 +193,14 @@ onMounted(load)
 
         <!-- ── Two instruments: ceiling and tax ────────────────────────────── -->
         <div class="grid grid-cols-1 gap-5 @min-[44rem]/pane:grid-cols-2">
-          <AppCard v-if="isForfettario" class="settle flex flex-col" :padded="false" style="--settle: 1">
+          <AppCard v-if="isForfettario" class="flex flex-col" :padded="false">
             <CardHeader title="Soglia forfettario" :subtitle="`Compensi fatturati nel ${selectedYear}, esclusi bollo e ENPAP`" :icon="Gauge" />
             <div class="flex flex-1 flex-col px-5 pb-5">
               <ThresholdMeter class="flex-1" :amount="data.total_net_revenue" :total-invoiced="data.total_revenue" :year="selectedYear" />
             </div>
           </AppCard>
 
-          <AppCard class="settle flex flex-col" :class="isForfettario ? '' : '@min-[44rem]/pane:col-span-2'" :padded="false" style="--settle: 2">
+          <AppCard class="flex flex-col" :class="isForfettario ? '' : '@min-[44rem]/pane:col-span-2'" :padded="false">
             <CardHeader title="Stima fiscale" :subtitle="`Su ${formatCurrency(data.total_net_revenue)} di compensi`" :icon="Calculator" tone="safe" />
             <div class="flex flex-1 flex-col px-5 pb-5">
               <template v-if="taxEstimate">
@@ -217,7 +217,7 @@ onMounted(load)
 
         <!-- ── To do beside the latest invoices ────────────────────────────── -->
         <div class="grid grid-cols-1 gap-5 @min-[56rem]/pane:grid-cols-[minmax(20rem,26rem)_minmax(0,1fr)]">
-          <AppCard class="settle flex flex-col" :padded="false" style="--settle: 3">
+          <AppCard class="flex flex-col" :padded="false">
             <CardHeader title="Da fare" subtitle="Quello che aspetta te" :icon="ListChecks" :tone="attention.overdue.count > 0 ? 'danger' : 'accent'" />
             <div v-if="nothingToDo" class="flex flex-1 flex-col items-center justify-center px-5 pb-8 pt-4 text-center">
               <CircleCheck :size="28" :stroke-width="1.5" class="text-safe" aria-hidden="true" />
@@ -280,7 +280,7 @@ onMounted(load)
             </ul>
           </AppCard>
 
-          <AppCard class="settle" :padded="false" style="--settle: 4">
+          <AppCard :padded="false">
             <CardHeader title="Fatture recenti" :subtitle="`Le ultime emesse nel ${selectedYear}`" :icon="FileText">
               <AppButton variant="ghost" size="sm" :icon-right="ArrowRight" to="/invoices">Tutte le fatture</AppButton>
             </CardHeader>

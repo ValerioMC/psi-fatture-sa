@@ -209,6 +209,12 @@
   /* The page gutter breathes with the window: tight on a laptop, generous on a display. */
   --spacing-gutter: clamp(1.25rem, 2.4vw, 3rem);
 
+  /* Motion durations: feedback and every exit, a state change, an overlay arriving, a value gliding. */
+  --duration-feedback: 120ms;
+  --duration-state: 180ms;
+  --duration-enter: 240ms;
+  --duration-glide: 300ms;
+
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   /* Overshoots by 40% and settles: only for a stamp or seal landing on a status mark. */
   --ease-stamp: cubic-bezier(0.2, 1.4, 0.4, 1);
@@ -529,51 +535,50 @@ input[type='checkbox']:disabled { opacity: 0.45; cursor: not-allowed; }
 
 }
 
-/* ── Motion vocabulary: one named transition per structural context ─────────── */
+/*
+ * ── Motion vocabulary ───────────────────────────────────────────────────────
+ * Motion explains a change of state: an overlay arriving, a panel opening, a row
+ * entering or leaving, a seal changing, a toast. Navigating and filtering are
+ * instant. Durations are the `--duration-*` tokens; an exit is always the short one.
+ */
 
-/* A routed page replacing another: cross-fade with a 4px drift. */
-.pane-enter-active { transition: opacity 180ms ease, transform 180ms var(--ease-out-expo); }
-.pane-leave-active { transition: opacity 90ms ease; }
+/* A panel opening in place, or one step replacing another: fade with a 4px drift. */
+.pane-enter-active { transition: opacity var(--duration-state) ease, transform var(--duration-state) var(--ease-out-expo); }
+.pane-leave-active { transition: opacity var(--duration-feedback) ease; }
 .pane-enter-from { opacity: 0; transform: translateY(4px); }
 .pane-leave-to { opacity: 0; }
 
 /* A dialog: the backdrop fades, the panel rises 8px and settles from .98. */
-.dialog-enter-active, .dialog-leave-active { transition: opacity 180ms ease; }
-.dialog-enter-active .dialog-panel { transition: transform 220ms var(--ease-out-expo), opacity 180ms ease; }
-.dialog-leave-active .dialog-panel { transition: transform 120ms ease, opacity 120ms ease; }
+.dialog-enter-active { transition: opacity var(--duration-state) ease; }
+.dialog-leave-active { transition: opacity var(--duration-feedback) ease; }
+.dialog-enter-active .dialog-panel { transition: transform var(--duration-enter) var(--ease-out-expo), opacity var(--duration-state) ease; }
+.dialog-leave-active .dialog-panel { transition: transform var(--duration-feedback) ease, opacity var(--duration-feedback) ease; }
 .dialog-enter-from, .dialog-leave-to { opacity: 0; }
 .dialog-enter-from .dialog-panel { opacity: 0; transform: translateY(8px) scale(0.98); }
 .dialog-leave-to .dialog-panel { opacity: 0; transform: translateY(4px) scale(0.99); }
 
 /* An anchored popover (no backdrop): rises 4px from .98. */
-.popover-enter-active { transition: opacity 140ms ease, transform 140ms var(--ease-out-expo); }
-.popover-leave-active { transition: opacity 90ms ease; }
+.popover-enter-active { transition: opacity var(--duration-state) ease, transform var(--duration-state) var(--ease-out-expo); }
+.popover-leave-active { transition: opacity var(--duration-feedback) ease; }
 .popover-enter-from { opacity: 0; transform: translateY(-4px) scale(0.98); }
 .popover-leave-to { opacity: 0; }
 
 /* A list item entering, leaving or reordering; neighbours resettle with `move`. */
-.list-enter-active, .list-leave-active { transition: opacity 180ms ease, transform 180ms ease; }
-.list-move { transition: transform 200ms ease; }
+.list-enter-active { transition: opacity var(--duration-state) ease, transform var(--duration-state) var(--ease-out-expo); }
+.list-leave-active { transition: opacity var(--duration-feedback) ease, transform var(--duration-feedback) ease; position: absolute; width: 100%; }
+.list-move { transition: transform var(--duration-state) var(--ease-out-expo); }
 .list-enter-from { opacity: 0; transform: translateY(-4px); }
 .list-leave-to { opacity: 0; transform: scale(0.98); }
-.list-leave-active { position: absolute; width: 100%; }
 
 /* Content swapped in place (a date's appointments, a total): opacity only. */
-.swap-enter-active, .swap-leave-active { transition: opacity 110ms ease; }
+.swap-enter-active, .swap-leave-active { transition: opacity var(--duration-feedback) ease; }
 .swap-enter-from, .swap-leave-to { opacity: 0; }
 
 /* A bottom bar or toast arriving from below. */
-.rise-enter-active { transition: opacity 200ms ease, transform 240ms var(--ease-out-expo); }
-.rise-leave-active { transition: opacity 140ms ease, transform 140ms ease; }
+.rise-enter-active { transition: opacity var(--duration-enter) ease, transform var(--duration-enter) var(--ease-out-expo); }
+.rise-leave-active { transition: opacity var(--duration-feedback) ease, transform var(--duration-feedback) ease; }
 .rise-enter-from { opacity: 0; transform: translateY(12px); }
 .rise-leave-to { opacity: 0; transform: translateY(6px); }
-
-/* First paint of a page: sections arrive in reading order, once. */
-@keyframes settle-in {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: none; }
-}
-.settle { animation: settle-in 360ms var(--ease-out-expo) both; animation-delay: calc(var(--settle, 0) * 50ms); }
 
 /* Skeleton sweep. */
 @keyframes sweep {
@@ -589,12 +594,18 @@ input[type='checkbox']:disabled { opacity: 0.45; cursor: not-allowed; }
   border-radius: 6px;
 }
 
-/* Reduced motion collapses every animation and transition, with no per-component special case. */
+/*
+ * Reduced motion: nothing travels or resizes. Transitions keep only opacity and colour, so a
+ * change of state still reads as a fade; drawn and landing animations jump to their end state;
+ * loops stop.
+ */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
+    transition-property: opacity, color, background-color, border-color, box-shadow, fill, stroke !important;
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+  .skeleton { animation: none !important; }
 }

@@ -207,6 +207,27 @@ Dark mode uses lighter surfaces as they come forward.
 ### Named Rules
 **The Indigo Shadow Rule.** Shadows are cast in the plate's indigo, never in grey or black.
 
+## Motion
+
+Motion explains a change of state and nothing else: a dialog or popover arriving, a panel opening in
+place, a row entering, leaving or reordering, a toast, a seal changing (the paid stamp, the issued ring
+drawing itself), the sent mark of an email, the value of a bar. Navigating between pages, switching a
+tab or a settings section, filtering and paging are instant, and a page does not stagger its cards in.
+
+Durations are tokens in `src/style.css`: `--duration-feedback` 120ms (hover, press, every exit),
+`--duration-state` 180ms, `--duration-enter` 240ms (dialog panel, toast), `--duration-glide` 300ms
+(a bar, the nav marker). The named transitions (`pane`, `dialog`, `popover`, `list`, `swap`, `rise`) are
+the only ones components use; an exit is shorter than its entrance. Only opacity and transform
+travel, apart from the meters and the segmented control's thumb, whose size or position is the value.
+
+Nothing loops except waiting (spinner, skeleton, the three dots, the Sistema TS beam) and nothing
+animates on its own while a state holds: an overdue seal is red, it does not breathe.
+
+**The Reduced-Motion Rule.** With reduced motion nothing travels or resizes: transitions keep only
+opacity and colour, the drawn and landing animations jump to their end state, loops stop, and the
+Lenis smooth scroll is off, also when the setting changes while the app is open
+(`src/common/lib/motionPreference.ts`).
+
 ## Shapes
 
 Two radii only: 14px for a sheet, 9px for anything pressed or typed into. Avatars and badges are
