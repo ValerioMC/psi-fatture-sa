@@ -145,9 +145,18 @@ onMounted(async () => {
     print-color-adjust: exact !important;
   }
 
+  .doc-body {
+    padding: 0 !important;
+  }
+
+  :global(html),
+  :global(body) {
+    background: #ffffff !important;
+  }
+
   @page {
     size: A4;
-    margin: 0;
+    margin: 10mm 13mm 12mm;
   }
 }
 </style>

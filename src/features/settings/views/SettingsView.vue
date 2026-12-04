@@ -127,7 +127,7 @@ function discardAndLeave(): void {
       <Transition name="rise">
         <form
           v-if="profile.dirty.value"
-          class="fixed bottom-6 left-[calc(50%+var(--spacing-sidebar)/2)] z-(--z-overlay) flex -translate-x-1/2 items-center gap-4 rounded-card border border-border bg-surface-raised py-2 pl-5 pr-2 shadow-modal"
+          class="fixed bottom-6 left-[calc(50%+var(--spacing-sidebar)/2)] z-(--z-overlay) flex w-max max-w-[calc(100vw-var(--spacing-sidebar)-3rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-4 rounded-card border border-border bg-surface-raised py-2 pl-5 pr-2 shadow-modal"
           aria-label="Modifiche non salvate al profilo"
           novalidate
           @submit.prevent="save"

@@ -137,9 +137,13 @@ onMounted(async () => {
     resizeObserver = new ResizeObserver(placeMarker)
     resizeObserver.observe(navRef.value)
   }
+  window.addEventListener('resize', placeMarker)
   void refreshPulse()
 })
-onBeforeUnmount(() => resizeObserver?.disconnect())
+onBeforeUnmount(() => {
+  resizeObserver?.disconnect()
+  window.removeEventListener('resize', placeMarker)
+})
 
 // ─── Profile and ceiling ────────────────────────────────────────────────────
 
@@ -171,33 +175,35 @@ const CEILING_FILL = {
 </script>
 
 <template>
-  <aside class="sidebar relative flex h-full w-sidebar shrink-0 flex-col">
-    <div class="sidebar-top flex items-center gap-2.5 px-5 pt-5 pb-4" data-tauri-drag-region>
+  <aside class="sidebar relative flex h-full w-(--spacing-sidebar) shrink-0 flex-col">
+    <div class="sidebar-top flex items-center gap-2.5 px-5 pt-5 pb-4 rail:justify-center rail:px-0" data-tauri-drag-region>
       <BrandMark :size="26" />
-      <div class="min-w-0" data-tauri-drag-region>
+      <div class="min-w-0 rail:hidden" data-tauri-drag-region>
         <span class="display block text-lg leading-none text-text" data-tauri-drag-region>PSI Fatture</span>
         <span class="mt-0.5 block text-2xs leading-none text-text-subtle" data-tauri-drag-region>Studio di psicologia</span>
       </div>
     </div>
 
-    <div class="space-y-2 px-3">
+    <div class="space-y-2 px-3 rail:px-3.5">
       <button
         type="button"
-        class="search-trigger flex h-control w-full items-center gap-2.5 rounded-control border border-border bg-surface-raised px-3 text-base text-text-subtle transition-[border-color,color,box-shadow] hover:border-border-strong hover:text-text-muted focus-ring"
+        class="search-trigger flex h-control w-full items-center gap-2.5 rounded-control border border-border bg-surface-raised px-3 text-base text-text-subtle transition-[border-color,color,box-shadow] hover:border-border-strong hover:text-text-muted focus-ring rail:justify-center rail:px-0"
+        aria-label="Cerca o vai a…"
+        :title="`Cerca o vai a… (${shortcutLabel('K')})`"
         @click="$emit('openPalette')"
       >
         <Search :size="15" :stroke-width="1.8" aria-hidden="true" />
-        <span class="flex-1 text-left">Cerca o vai a…</span>
-        <kbd class="keycap">{{ shortcutLabel('K') }}</kbd>
+        <span class="flex-1 text-left rail:hidden">Cerca o vai a…</span>
+        <kbd class="keycap rail:hidden">{{ shortcutLabel('K') }}</kbd>
       </button>
-      <AppButton variant="primary" :icon="Plus" block to="/invoices/new">Nuova fattura</AppButton>
+      <AppButton variant="primary" :icon="Plus" block to="/invoices/new" title="Nuova fattura"><span class="rail:sr-only">Nuova fattura</span></AppButton>
     </div>
 
-    <nav ref="navRef" class="relative mt-5 flex-1 overflow-y-auto px-3" aria-label="Sezioni" data-lenis-prevent>
+    <nav ref="navRef" class="relative mt-5 flex-1 overflow-y-auto px-3 rail:px-3.5" aria-label="Sezioni" data-lenis-prevent>
       <!-- The active plate: one element that glides between places. -->
       <span
         v-if="marker"
-        class="nav-marker pointer-events-none absolute inset-x-3 rounded-control"
+        class="nav-marker pointer-events-none absolute inset-x-3 rounded-control rail:inset-x-3.5"
         :class="markerReady ? 'transition-[transform,height] duration-(--duration-glide) ease-out-expo' : ''"
         :style="{ transform: `translateY(${marker.top}px)`, height: `${marker.height}px`, top: 0 }"
         aria-hidden="true"
@@ -205,14 +211,15 @@ const CEILING_FILL = {
         <span class="absolute -left-2 top-1/2 h-4 w-[3px] -translate-y-1/2 rounded-r-full bg-accent shadow-glow" />
       </span>
 
-      <div v-for="group in NAV_GROUPS" :key="group.label" class="mb-4 last:mb-0">
-        <p class="mb-1 px-3 text-2xs font-medium text-text-subtle">{{ group.label }}</p>
+      <div v-for="group in NAV_GROUPS" :key="group.label" class="mb-4 last:mb-0 rail:mb-2 rail:border-t rail:border-border rail:pt-2 rail:first:border-t-0 rail:first:pt-0">
+        <p class="mb-1 px-3 text-2xs font-medium text-text-subtle rail:hidden">{{ group.label }}</p>
         <div class="space-y-0.5">
           <RouterLink
             v-for="item in group.items"
             :key="item.to"
             :to="item.to"
-            class="group relative flex h-9 items-center gap-3 rounded-control px-3 text-base transition-colors duration-(--duration-feedback) focus-ring"
+            class="group relative flex h-9 items-center gap-3 rounded-control px-3 text-base transition-colors duration-(--duration-feedback) focus-ring rail:justify-center rail:px-0"
+            :title="item.label"
             :class="isActive(item.to) ? 'font-medium text-text' : 'text-text-muted hover:bg-surface-hover hover:text-text'"
             :aria-current="isActive(item.to) ? 'page' : undefined"
           >
@@ -224,11 +231,11 @@ const CEILING_FILL = {
               :class="isActive(item.to) ? 'text-accent' : 'text-text-subtle group-hover:text-text-muted'"
               aria-hidden="true"
             />
-            <span class="relative flex-1">{{ item.label }}</span>
+            <span class="relative flex-1 rail:sr-only">{{ item.label }}</span>
             <Transition name="swap">
               <span
                 v-if="item.badge"
-                class="tabular relative grid h-[1.125rem] min-w-[1.125rem] place-items-center rounded-full px-1.5 text-2xs font-semibold"
+                class="tabular relative grid h-[1.125rem] min-w-[1.125rem] place-items-center rounded-full px-1.5 text-2xs font-semibold rail:absolute rail:-top-0.5 rail:right-0 rail:h-4 rail:min-w-4 rail:px-1"
                 :class="BADGE_CLASS[item.badge.tone]"
                 :title="item.badge.title"
               >
@@ -244,7 +251,7 @@ const CEILING_FILL = {
     <RouterLink
       v-if="ceiling"
       to="/dashboard"
-      class="ceiling-card group mx-3 mb-3 block rounded-card border border-border p-3 transition-[border-color,box-shadow] hover:border-border-strong focus-ring"
+      class="ceiling-card group mx-3 mb-3 block rail:hidden rounded-card border border-border p-3 transition-[border-color,box-shadow] hover:border-border-strong focus-ring"
       :title="`Compensi ${new Date().getFullYear()} rispetto alla soglia di ${formatCurrencyCompact(FORFETTARIO_THRESHOLD)}`"
     >
       <span class="flex items-baseline justify-between gap-2">
@@ -266,10 +273,11 @@ const CEILING_FILL = {
       </span>
     </RouterLink>
 
-    <div class="border-t border-border p-3">
+    <div class="border-t border-border p-3 rail:px-0">
       <RouterLink
         to="/settings"
-        class="group flex items-center gap-3 rounded-control px-2 py-2 transition-colors hover:bg-surface-hover focus-ring"
+        class="group flex items-center gap-3 rounded-control px-2 py-2 transition-colors hover:bg-surface-hover focus-ring rail:justify-center"
+        :title="profileName"
         :class="isActive('/settings') ? 'bg-surface-hover' : ''"
         :aria-current="isActive('/settings') ? 'page' : undefined"
       >
@@ -277,11 +285,11 @@ const CEILING_FILL = {
           <PatientMonogram :name="`${configStore.config?.first_name ?? ''} ${configStore.config?.last_name ?? ''}`" size="md" />
           <span class="absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full bg-safe ring-2 ring-surface" aria-hidden="true" />
         </span>
-        <span class="min-w-0 flex-1">
+        <span class="min-w-0 flex-1 rail:sr-only">
           <span class="block truncate text-base font-medium text-text">{{ profileName }}</span>
           <span class="block truncate text-xs text-text-subtle">{{ regimeLabel }}</span>
         </span>
-        <Settings :size="16" :stroke-width="1.75" class="shrink-0 text-text-subtle transition-colors duration-(--duration-feedback) group-hover:text-text-muted" aria-label="Impostazioni" />
+        <Settings :size="16" :stroke-width="1.75" class="shrink-0 text-text-subtle transition-colors duration-(--duration-feedback) group-hover:text-text-muted rail:hidden" aria-label="Impostazioni" />
       </RouterLink>
     </div>
   </aside>

@@ -183,13 +183,19 @@ or only a title. Below it: 24px (`pt-6`) to the first block, 20px (`gap-5`, `spa
 112px (`pb-28`) where a floating bar can cover the last row. A side card that stays in view sticks at
 `top-24`, 20px under the header. A form group's title is set like a card's (`text-md`, semibold).
 
-**Sidebar at narrow widths (decided).** At 248px it takes 27% of a 900px window and truncates
+**Sidebar at narrow widths.** At 248px it takes 27% of a 900px window and truncates
 patient names in the lists beside it. Below a window width of 1100px the sidebar becomes a 72px icon
-rail: each place is its icon with its name as accessible name and tooltip, a count badge becomes a dot
-on the icon, search and "Nuova fattura" become icon buttons, the profile is its avatar. The sidebar
-width is the `--spacing-sidebar` token, so everything positioned against it (the bulk bar) follows.
-Not built yet: the Adapt step builds it. Already in place: in a window under 700px tall the
-threshold card is hidden, so the five places are never covered; the dashboard shows the threshold.
+rail: each place is its icon with its name as accessible name and tooltip, a count badge sits on the
+icon's corner, search and "Nuova fattura" become icon buttons, the profile is its avatar, the
+threshold card is gone (the dashboard shows it). The breakpoint is the `rail` variant in `style.css`;
+the width is the `--spacing-sidebar` token, which the media query points at `--spacing-rail`, so the
+floating bars centred against it follow. In a window under 700px tall the threshold card is also hidden.
+
+**Zoom.** Text zoom behaves like a smaller window: at 150% the 900x600 window is 600x400 CSS pixels,
+so the rail and the pane's own container queries decide the layout. A table under 40rem of pane also
+moves its status under the name (`.col-compact`), and a segmented control wider than the pane scrolls
+along its own axis. The A4 print uses `@page` margins of 10/13/12mm, not padding, so every page of a long
+invoice has margins; the lines table repeats its header and breaks between rows, never inside one.
 
 ## Elevation & Depth
 

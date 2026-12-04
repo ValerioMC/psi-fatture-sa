@@ -260,6 +260,14 @@ e usa la lavanda come accento. Tutti i testi stanno sopra 4,5:1 di contrasto.
   `@container/section` (`FormSection.vue`). La colonna laterale scende sotto prima che i
   campi principali si restringano; le righe prestazione della fattura vanno su due righe
   quando la card è stretta.
+- **Finestre strette e zoom**: sotto i 1100px di finestra la barra laterale diventa una
+  colonna di icone da 72px (variante `rail` e `--spacing-sidebar` in `style.css`); sotto i
+  40rem di pannello la tabella fatture porta lo stato sotto il nome (`.col-compact`) e il
+  filtro per stato scorre da sé. Lo zoom del testo si comporta come una finestra più piccola.
+  Le barre flottanti vanno a capo invece di uscire dallo schermo.
+- **Stampa A4**: `InvoicePrintView.vue` fissa i margini con `@page` (10/13/12 mm), così ogni
+  pagina di una fattura lunga ha i suoi margini; la tabella ripete l'intestazione e va a
+  pagina nuova tra una riga e l'altra, mai in mezzo a una riga.
 - **Tema**: chiaro, scuro o come il sistema, da Impostazioni → Aspetto. La scelta è salvata in
   `localStorage` (chiave `psi-fatture.theme`).
 - **Scorciatoie**: ⌘K (Ctrl K su Windows) apre la ricerca di pazienti, azioni e sezioni.

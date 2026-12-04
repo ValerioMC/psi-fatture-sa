@@ -4,7 +4,7 @@
  *
  * The selected option sits on a raised thumb that slides to it rather than
  * jumping, so the eye follows the change. Arrow keys move the choice, as in a
- * native radio group.
+ * native radio group. When the pane is narrower than the options it scrolls along its own axis.
  */
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { Tone } from '@/common/lib/labels'
@@ -73,7 +73,7 @@ watch([model, () => props.options], () => nextTick(measure), { deep: true })
     ref="trackRef"
     role="radiogroup"
     :aria-label="label"
-    class="relative inline-flex items-stretch rounded-control bg-surface-sunken p-0.5 border border-border"
+    class="relative inline-flex max-w-full items-stretch overflow-x-auto rounded-control border border-border bg-surface-sunken p-0.5 [scrollbar-width:none]"
     :class="[block ? 'flex w-full' : '', size === 'sm' ? 'h-control-sm' : 'h-control']"
   >
     <span

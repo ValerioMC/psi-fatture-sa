@@ -141,11 +141,11 @@ onMounted(() => {
                 />
               </th>
               <th class="w-24 font-medium">Numero</th>
-              <th class="font-medium">Paziente</th>
+              <th class="w-full font-medium">Paziente</th>
               <th class="col-secondary w-28 font-medium">Emessa</th>
               <th class="col-tertiary w-28 font-medium">Scadenza</th>
               <th class="col-tertiary w-36 font-medium">Pagamento</th>
-              <th class="w-28 font-medium">Stato</th>
+              <th class="col-compact w-28 font-medium">Stato</th>
               <th class="col-secondary w-40 font-medium">Invio</th>
               <th class="w-32 text-right font-medium">Importo</th>
               <th class="w-24 pr-4"><span class="sr-only">Azioni</span></th>
@@ -172,13 +172,16 @@ onMounted(() => {
                 <RouterLink :to="`/invoices/${invoice.id}`" class="text-text-muted hover:text-text hover:underline" @click.stop>N. {{ invoice.invoice_number }}</RouterLink><span v-if="year === 0" class="text-text-subtle">/{{ invoice.year }}</span>
                 <span class="col-folded text-xs text-text-subtle">{{ formatDate(invoice.issue_date) }}</span>
               </td>
-              <td>
+              <td class="max-w-0">
                 <span class="flex min-w-0 items-center gap-2.5">
                   <PatientMonogram :name="invoice.client_name" size="sm" />
                   <span class="min-w-0">
                     <span class="block truncate text-text">{{ invoice.client_name }}</span>
                     <span class="col-folded mt-0.5">
-                      <InvoiceDeliveryChips :ts-kind="tsKindOf(invoice)" :mail-kind="mailKindOf(invoice)" />
+                      <span class="flex flex-wrap items-center gap-1.5">
+                        <span class="col-compact-folded"><StatusBadge type="invoice" :status="invoice.status" /></span>
+                        <InvoiceDeliveryChips :ts-kind="tsKindOf(invoice)" :mail-kind="mailKindOf(invoice)" />
+                      </span>
                     </span>
                   </span>
                 </span>
@@ -186,7 +189,7 @@ onMounted(() => {
               <td class="col-secondary tabular text-sm text-text-muted">{{ formatDate(invoice.issue_date) }}</td>
               <td class="col-tertiary tabular text-sm" :class="invoice.status === 'overdue' ? 'font-medium text-danger' : 'text-text-subtle'">{{ invoice.due_date ? formatDate(invoice.due_date) : '—' }}</td>
               <td class="col-tertiary text-sm text-text-muted">{{ PAYMENT_METHOD_LABEL[invoice.payment_method] }}</td>
-              <td><StatusBadge type="invoice" :status="invoice.status" /></td>
+              <td class="col-compact"><StatusBadge type="invoice" :status="invoice.status" /></td>
               <td class="col-secondary"><InvoiceDeliveryChips :ts-kind="tsKindOf(invoice)" :mail-kind="mailKindOf(invoice)" /></td>
               <td class="tabular text-right font-medium text-text">{{ formatCurrency(invoice.total_due) }}</td>
               <td class="pr-4" @click.stop>
@@ -207,16 +210,16 @@ onMounted(() => {
       <Transition name="rise">
         <div
           v-if="selected.size > 0"
-          class="fixed bottom-6 left-[calc(50%+var(--spacing-sidebar)/2)] z-(--z-overlay) flex -translate-x-1/2 items-center gap-3 rounded-card border border-border bg-surface-raised py-2 pl-4 pr-2 shadow-modal"
+          class="fixed bottom-6 left-[calc(50%+var(--spacing-sidebar)/2)] z-(--z-overlay) flex w-max max-w-[calc(100vw-var(--spacing-sidebar)-3rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-3 rounded-card border border-border bg-surface-raised py-2 pl-4 pr-2 shadow-modal"
           role="region"
           aria-label="Azioni sulle fatture selezionate"
         >
           <span class="whitespace-nowrap text-base font-medium text-text">{{ plural(selected.size, 'selezionata', 'selezionate') }}</span>
-          <span class="h-5 w-px bg-border" aria-hidden="true" />
+          <span class="h-5 w-px bg-border rail:hidden" aria-hidden="true" />
           <span class="whitespace-nowrap text-sm text-text-muted">Segna come</span>
           <SegmentedControl v-model="bulkTarget" :options="BULK_OPTIONS" label="Nuovo stato" size="sm" />
           <AppButton variant="primary" size="sm" @click="bulkConfirmOpen = true">Applica</AppButton>
-          <span class="h-5 w-px bg-border" aria-hidden="true" />
+          <span class="h-5 w-px bg-border rail:hidden" aria-hidden="true" />
           <BulkInvoiceEmail :selection="selection" />
           <AppButton variant="ghost" size="sm" :icon="X" label="Annulla selezione" @click="selected = new Set()" />
         </div>

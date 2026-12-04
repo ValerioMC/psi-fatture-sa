@@ -142,7 +142,7 @@ function sendSelected(): void {
     <Transition name="rise">
       <div
         v-if="selected.size > 0"
-        class="fixed bottom-6 left-[calc(50%+var(--spacing-sidebar)/2)] z-(--z-overlay) flex -translate-x-1/2 items-center gap-3 rounded-card border border-border bg-surface-raised py-2 pl-4 pr-2 shadow-modal"
+        class="fixed bottom-6 left-[calc(50%+var(--spacing-sidebar)/2)] z-(--z-overlay) flex w-max max-w-[calc(100vw-var(--spacing-sidebar)-3rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-3 rounded-card border border-border bg-surface-raised py-2 pl-4 pr-2 shadow-modal"
         role="region"
         aria-label="Trasmissione delle fatture selezionate"
       >

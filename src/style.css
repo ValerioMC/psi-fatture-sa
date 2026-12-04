@@ -17,6 +17,9 @@
 @import "lenis/dist/lenis.css";
 @import "tailwindcss";
 
+/* Under 1100px the sidebar is an icon rail (see --spacing-sidebar below), so a 900px window keeps its width for the page. */
+@custom-variant rail (@media (max-width: 68.75rem));
+
 /* ── Raw tokens: light is the default, dark overrides the same names ─────────── */
 :root {
   color-scheme: light;
@@ -204,6 +207,7 @@
   --spacing-control: 2.25rem;  /* 36px */
   --spacing-control-sm: 1.875rem; /* 30px */
   --spacing-sidebar: 15.5rem;  /* 248px */
+  --spacing-rail: 4.5rem;      /* 72px */
   /* Every page header is this tall, whether it carries a kicker, a subtitle or only a title. */
   --spacing-header: 4.75rem;   /* 76px */
   /* The page gutter breathes with the window: tight on a laptop, generous on a display. */
@@ -218,6 +222,11 @@
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   /* Overshoots by 40% and settles: only for a stamp or seal landing on a status mark. */
   --ease-stamp: cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+/* The rail is the sidebar's width in a narrow window; the floating bars centre against the same variable. */
+@media (max-width: 68.75rem) {
+  :root { --spacing-sidebar: var(--spacing-rail); }
 }
 
 /* ── Base ──────────────────────────────────────────────────────────────────── */
@@ -498,7 +507,8 @@ input[type='checkbox']:disabled { opacity: 0.45; cursor: not-allowed; }
  * Narrow tables keep their key columns and never clip an action. A column marked
  * `col-secondary` leaves when the pane is under 48rem, `col-tertiary` until it is 80rem;
  * `col-folded` is the same value moved under the row's main cell, shown only when
- * `col-secondary` is gone. The pane's width counts, not the window's.
+ * `col-secondary` is gone. `col-compact` leaves under 40rem, with `col-compact-folded` as its
+ * folded copy. The pane's width counts, not the window's.
  */
 .data-table .col-folded { display: none; }
 @container pane (max-width: 47.999rem) {
@@ -507,6 +517,12 @@ input[type='checkbox']:disabled { opacity: 0.45; cursor: not-allowed; }
 }
 @container pane (max-width: 79.999rem) {
   .data-table .col-tertiary { display: none; }
+}
+/* In a very narrow pane even the status moves under the name, so the amount and the actions keep their room. */
+.data-table .col-compact-folded { display: none; }
+@container pane (max-width: 39.999rem) {
+  .data-table .col-compact { display: none; }
+  .data-table .col-compact-folded { display: block; }
 }
 
 /* ── Keycap ──────────────────────────────────────────────────────────────── */
@@ -548,7 +564,7 @@ input[type='checkbox']:disabled { opacity: 0.45; cursor: not-allowed; }
 .pane-enter-from { opacity: 0; transform: translateY(4px); }
 .pane-leave-to { opacity: 0; }
 
-/* A dialog: the backdrop fades, the panel rises 8px and settles from .98. */
+/* The command palette (a dialog with no control to grow from): the backdrop fades, the panel rises 8px and settles from .98. The other dialogs are driven from script, see `dialogMotion.ts`. */
 .dialog-enter-active { transition: opacity var(--duration-state) ease; }
 .dialog-leave-active { transition: opacity var(--duration-feedback) ease; }
 .dialog-enter-active .dialog-panel { transition: transform var(--duration-enter) var(--ease-out-expo), opacity var(--duration-state) ease; }

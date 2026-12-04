@@ -111,8 +111,8 @@ defineProps<{ invoice: Invoice }>()
 }
 
 @media print {
-  .items-table-wrap {
-    page-break-inside: avoid;
-  }
+  .items-label { break-after: avoid; }
+  .items-table thead { display: table-header-group; }
+  .items-table tr { break-inside: avoid; }
 }
 </style>
