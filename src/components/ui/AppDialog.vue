@@ -1,12 +1,14 @@
 <script setup lang="ts">
 /**
  * The one modal surface. Traps focus, closes on Escape and on backdrop click,
- * returns focus to its trigger, and uses the shared "dialog" motion. In a short
- * window the body scrolls and the title and footer actions stay in view.
+ * returns focus to its trigger, and grows out of the control that opened it
+ * (`createDialogMotion`). In a short window the body scrolls and the title and
+ * footer actions stay in view.
  */
 import { ref, toRef, useId } from 'vue'
 import { X } from 'lucide-vue-next'
 import { useFocusTrap } from '@/common/composables/useFocusTrap'
+import { createDialogMotion } from '@/common/lib/dialogMotion'
 import AppButton from './AppButton.vue'
 
 const props = withDefaults(
@@ -36,6 +38,8 @@ useFocusTrap(toRef(props, 'open'), panelRef, {
   initialFocus: () => panelRef.value?.querySelector<HTMLElement>('[data-autofocus]'),
 })
 
+const motion = createDialogMotion()
+
 const WIDTH: Record<'sm' | 'md' | 'lg', string> = {
   sm: 'max-w-[26rem]',
   md: 'max-w-[34rem]',
@@ -45,11 +49,12 @@ const WIDTH: Record<'sm' | 'md' | 'lg', string> = {
 
 <template>
   <Teleport to="body">
-    <Transition name="dialog">
+    <Transition :css="false" @enter="motion.enter" @leave="motion.leave" @enter-cancelled="motion.cancel">
       <div v-if="open" class="fixed inset-0 z-(--z-modal) flex items-center justify-center p-6">
-        <div class="absolute inset-0 bg-(--backdrop) backdrop-blur-[2px]" aria-hidden="true" @click="requestClose" />
+        <div data-dialog-scrim class="absolute inset-0 bg-(--backdrop) backdrop-blur-[2px]" aria-hidden="true" @click="requestClose" />
         <div
           ref="panelRef"
+          data-dialog-panel
           :role="role"
           aria-modal="true"
           :aria-labelledby="titleId"

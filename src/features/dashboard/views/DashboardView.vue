@@ -27,6 +27,7 @@ import { issuedAverage, monthColumns } from '@/features/dashboard/lib/monthlyCha
 import { summariseAttention, type Attention } from '@/features/invoice/lib/attention'
 import { draftByMonth, pendingByMonth } from '@/features/invoice/lib/monthlyPending'
 import { plural } from '@/common/lib/labels'
+import { useTweenedNumber } from '@/common/composables/useTweenedNumber'
 
 const router = useRouter()
 const configStore = useConfigStore()
@@ -80,7 +81,10 @@ function shiftYear(delta: number): void {
   void load()
 }
 
-const hero = computed(() => splitCurrency(data.value?.total_revenue ?? 0))
+const shownRevenue = useTweenedNumber(() => data.value?.total_revenue ?? null)
+const shownPaid = useTweenedNumber(() => data.value?.paid_revenue ?? null)
+const shownUnpaid = useTweenedNumber(() => data.value?.unpaid_revenue ?? null)
+const hero = computed(() => splitCurrency(shownRevenue.value))
 const collectionRate = computed(() => collectionRateOf(data.value))
 
 const isForfettario = computed(() => configStore.config?.tax_regime !== 'ordinario')
@@ -123,8 +127,8 @@ onMounted(load)
     </PageHeader>
 
     <div class="page pt-6 pb-12">
-      <!-- Loading: the same shapes the page will have. -->
-      <div v-if="loading" class="space-y-5" role="status" aria-busy="true" aria-live="polite">
+      <!-- First load: the same shapes the page will have. Changing year keeps the page, and its figures glide to the new ones. -->
+      <div v-if="loading && data === null" class="space-y-5" role="status" aria-busy="true" aria-live="polite">
         <span class="sr-only">Caricamento della panoramica</span>
         <div class="grid gap-5 rounded-card border border-border bg-surface-raised p-6 @min-[48rem]/pane:grid-cols-[20rem_1fr]">
           <div class="space-y-3"><div class="skeleton h-3 w-24" /><div class="skeleton h-12 w-48" /><div class="skeleton h-3 w-32" /></div>
@@ -155,10 +159,11 @@ onMounted(load)
               <span class="icon-chip icon-chip-sm" aria-hidden="true"><Receipt :size="13" :stroke-width="1.9" /></span>
               Fatturato {{ selectedYear }}
             </p>
-            <p class="mt-3 whitespace-nowrap font-semibold tracking-[-0.025em] text-text" aria-live="polite">
+            <p class="tabular mt-3 whitespace-nowrap font-semibold tracking-[-0.025em] text-text" aria-hidden="true">
               <span class="text-[3.25rem] leading-none">{{ hero.whole }}</span><span class="text-2xl text-text-muted">{{ hero.fraction }}</span>
               <span class="ml-1 text-2xl text-text-subtle">{{ hero.symbol }}</span>
             </p>
+            <span class="sr-only" aria-live="polite">{{ formatCurrency(data.total_revenue) }}</span>
             <p class="mt-2 text-sm text-text-muted">
               {{ plural(data.total_invoices, 'fattura', 'fatture') }}<template v-if="data.draft_invoices > 0">, di cui {{ plural(data.draft_invoices, 'bozza', 'bozze') }}</template>
             </p>
@@ -167,11 +172,11 @@ onMounted(load)
               <dl class="grid grid-cols-2 gap-x-4">
                 <div class="min-w-0">
                   <dt class="label-quiet">Incassato <span class="tabular text-text-subtle">{{ collectionRate }}%</span></dt>
-                  <dd class="tabular mt-0.5 truncate text-lg font-semibold text-text">{{ formatCurrency(data.paid_revenue) }}</dd>
+                  <dd class="tabular mt-0.5 truncate text-lg font-semibold text-text">{{ formatCurrency(shownPaid) }}</dd>
                 </div>
                 <div class="min-w-0">
                   <dt class="label-quiet">Da incassare</dt>
-                  <dd class="tabular mt-0.5 truncate text-lg font-semibold text-text">{{ formatCurrency(data.unpaid_revenue) }}</dd>
+                  <dd class="tabular mt-0.5 truncate text-lg font-semibold text-text">{{ formatCurrency(shownUnpaid) }}</dd>
                 </div>
               </dl>
               <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-safe/15" aria-hidden="true">

@@ -8,6 +8,7 @@
 import { computed } from 'vue'
 import { FORFETTARIO_HARD_THRESHOLD, FORFETTARIO_THRESHOLD, readThreshold, thresholdBasisNote } from '@/features/dashboard/lib/forfettario'
 import { formatCurrency, formatCurrencyCompact } from '@/common/lib/format'
+import { useTweenedNumber } from '@/common/composables/useTweenedNumber'
 
 const props = defineProps<{
   /** Compensi of the year: what the ceiling is measured on. */
@@ -17,6 +18,7 @@ const props = defineProps<{
   year: number
 }>()
 
+const shownAmount = useTweenedNumber(() => props.amount)
 const reading = computed(() => readThreshold(props.amount, props.year))
 
 function share(value: number): number {
@@ -62,8 +64,8 @@ const facts = computed(() => {
 
 <template>
   <div class="flex flex-col">
-    <p class="text-2xl font-semibold tracking-[-0.01em] text-text">
-      {{ formatCurrency(amount) }}
+    <p class="tabular text-2xl font-semibold tracking-[-0.01em] text-text">
+      {{ formatCurrency(shownAmount) }}
       <span class="text-base font-normal text-text-subtle">su {{ formatCurrencyCompact(FORFETTARIO_THRESHOLD) }}</span>
     </p>
 

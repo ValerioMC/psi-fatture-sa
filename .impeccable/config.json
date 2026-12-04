@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "src/style.css"
+        ],
+        "createdAt": "2026-12-04T12:08:55.609Z",
+        "reason": "Owner-approved table-row hover and selection edge: target-mockups.md (PS-29) keeps the 2px accent edge of .data-table rows; a row is not a rounded card. Present before this session."
+      }
+    ]
+  }
+}
