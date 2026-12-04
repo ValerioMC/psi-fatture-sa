@@ -2,7 +2,7 @@
  * Loads, checks, saves and deletes the patient the form edits. Fields are checked
  * when left and all again on save.
  */
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, nextTick, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { getClient } from '@/features/client/api/clientApi'
 import { useClientsStore } from '@/features/client/store/clients'
@@ -45,6 +45,11 @@ export function useClientForm(editId: number | null) {
     return Object.keys(errors).length === 0
   }
 
+  async function focusFirstInvalidField(): Promise<void> {
+    await nextTick()
+    document.querySelector<HTMLElement>('#client-form [aria-invalid="true"]')?.focus()
+  }
+
   async function load(): Promise<void> {
     if (configStore.config === null) void configStore.loadConfig().catch(() => undefined)
     if (editId === null) return
@@ -60,6 +65,7 @@ export function useClientForm(editId: number | null) {
   async function onSubmit(): Promise<void> {
     if (!checkAll()) {
       toast.notifyError('Alcuni campi vanno corretti prima di salvare.')
+      await focusFirstInvalidField()
       return
     }
     saving.value = true

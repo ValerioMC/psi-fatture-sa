@@ -37,6 +37,10 @@ const SCREENS = [
   { name: 'client-new', route: '/clients/new' },
   { name: 'client-edit', route: '/clients/5/edit' },
   { name: 'services', route: '/services' },
+  { name: 'clients-stress', route: '/clients', flags: ['__MOCK_STRESS_CLIENTS'] },
+  { name: 'clients-empty', route: '/clients', flags: ['__MOCK_NO_CLIENTS'] },
+  { name: 'services-stress', route: '/services', flags: ['__MOCK_STRESS_SERVICES'] },
+  { name: 'services-empty', route: '/services', flags: ['__MOCK_NO_SERVICES'] },
   { name: 'invoices', route: '/invoices' },
   { name: 'invoices-monthly', route: '/invoices/monthly' },
   { name: 'invoice-new', route: '/invoices/new' },
@@ -54,7 +58,43 @@ const clickByName = (name) => async (page) => {
   await page.waitForTimeout(500)
 }
 
+const fill = (label, value) => async (page) => {
+  await page.getByLabel(label).first().fill(value)
+}
+
+const blur = async (page) => {
+  await page.keyboard.press('Tab')
+}
+
 const DIALOGS = [
+  { name: 'state-clients-search', route: '/clients', full: true, open: async (page) => { await fill('Cerca pazienti', 'Rossi')(page); await page.waitForTimeout(300) } },
+  { name: 'state-clients-search-none', route: '/clients', full: true, open: async (page) => { await fill('Cerca pazienti', 'zzzz')(page); await page.waitForTimeout(300) } },
+  { name: 'state-clients-incomplete', route: '/clients', full: true, open: async (page) => { await page.getByRole('radio', { name: /Da completare/ }).click(); await page.waitForTimeout(400) } },
+  { name: 'state-client-edit-errors', route: '/clients/5/edit', full: true, open: async (page) => {
+    await fill('Nome', '')(page)
+    await fill('Codice fiscale', 'ABC')(page)
+    await fill('Email', 'paziente@')(page)
+    await fill('CAP', '20')(page)
+    await blur(page)
+    await page.getByRole('button', { name: 'Salva' }).click()
+    await page.waitForTimeout(500)
+  } },
+  { name: 'state-client-company-errors', route: '/clients/new', full: true, open: async (page) => {
+    await page.getByRole('radio', { name: 'Azienda o ente' }).click()
+    await fill('Partita IVA', '123')(page)
+    await blur(page)
+    await page.getByRole('button', { name: 'Aggiungi paziente' }).click()
+    await page.waitForTimeout(500)
+  } },
+  { name: 'state-service-dialog-errors', route: '/services', open: async (page) => {
+    await page.getByRole('button', { name: 'Nuova prestazione' }).first().click()
+    await page.waitForTimeout(400)
+    await page.getByLabel('Tariffa').fill('')
+    await page.getByRole('button', { name: 'Aggiungi' }).click()
+    await page.waitForTimeout(500)
+  } },
+  { name: 'state-service-delete', route: '/services', open: clickByName('Elimina Primo colloquio conoscitivo') },
+
   { name: 'dialog-palette', route: '/dashboard', open: async (page) => { await page.keyboard.press('Control+k'); await page.keyboard.press('Meta+k'); await page.waitForTimeout(400) } },
   { name: 'dialog-appointment-new', route: '/agenda', open: clickByName('Nuovo appuntamento') },
   { name: 'dialog-client-delete', route: '/clients/5/edit', open: clickByName('Elimina paziente') },
@@ -99,11 +139,12 @@ async function captureScreen(browser, screen, theme, size) {
 }
 
 async function captureDialog(browser, dialog, theme, size) {
-  const { context, page } = await newPage(browser, theme, size)
+  const { context, page } = await newPage(browser, theme, size, dialog.flags)
   await page.goto(`${base}/#${dialog.route}`)
   await page.waitForTimeout(900)
   try {
     await dialog.open(page)
+    if (dialog.full) await fitContentHeight(page, size)
     await page.screenshot({ path: join(outDir, `${dialog.name}__${size.key}__${theme}.png`) })
   } catch (error) {
     console.warn(`  ${dialog.name}: could not open (${error.message.split('\n')[0]})`)

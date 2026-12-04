@@ -36,6 +36,15 @@
       notes: '', sts_authorization: rand() < 0.8, hide_quantity_in_invoice: null, created_at: '2025-01-10T09:00:00', updated_at: '2025-01-10T09:00:00',
     })
   }
+  if (window.__MOCK_STRESS_CLIENTS) {
+    const stressNames = [['Maria Concetta Giuseppina', 'Della Rovere Fontana-Albertini'], ['Bo', 'Li'], ['Anna', "D'Amico"]]
+    for (let i = 0; i < 450; i++) {
+      const [first, last] = stressNames[i] ?? [firstF[i % firstF.length], `${lasts[i % 50]} ${i}`]
+      const base = clients[i % 50]
+      clients.push({ ...base, id: 51 + i, first_name: first, last_name: last, email: i % 4 === 0 ? undefined : `${first}.${last}@studio-associato-di-psicologia-e-benessere.example`.replace(/ /g, ''), fiscal_code: i % 9 === 0 ? '' : base.fiscal_code, client_type: 'persona_fisica', vat_number: undefined })
+    }
+    clients.push({ ...clients[17], id: 501, last_name: 'Associazione Culturale Psicologia e Benessere della Persona ETS', email: undefined, phone: '', fiscal_code: '', address: '', city: '', zip_code: '' })
+  }
   const DATA_DIR = '/Users/demo/Library/Application Support/psi-fatture-sa'
   const backupOverview = {
     database_path: `${DATA_DIR}/database.db`,
@@ -62,6 +71,13 @@
     ['Supervisione clinica', 'Per colleghi, 60 minuti', 100],
     ['Relazione clinica', 'Stesura su richiesta', 120],
   ].map(([name, description, price], i) => ({ id: i + 1, name, description, default_price: price, vat_rate: 0, is_active: i !== 9, created_at: '2025-01-01', updated_at: '2025-01-01' }))
+
+  if (window.__MOCK_STRESS_SERVICES) {
+    services.push(
+      { id: 20, name: 'Psicoterapia cognitivo-comportamentale individuale con supervisione e relazione scritta per il medico curante', description: 'Percorso di dodici sedute con restituzione scritta dei risultati al medico di medicina generale e ai familiari autorizzati', default_price: 1250.5, vat_rate: 22, is_active: true, created_at: '2025-01-01', updated_at: '2025-01-01' },
+      { id: 21, name: 'Gratuita', description: '', default_price: 0, vat_rate: 0, is_active: true, created_at: '2025-01-01', updated_at: '2025-01-01' },
+    )
+  }
 
   const config = {
     id: 1, title: 'Dott.ssa', first_name: 'Maria', last_name: 'Ferretti', vat_number: '12345678903', fiscal_code: 'FRRMRA80A41F205Z',
@@ -370,12 +386,12 @@
       return rows
     },
     upsert_config: ({ input }) => Object.assign(config, input),
-    list_clients: ({ search }) => clients.filter((c) => !search || (clientName(c) + c.fiscal_code).toLowerCase().includes(search.toLowerCase())).sort((a, b) => clientName(a).localeCompare(clientName(b))),
+    list_clients: ({ search }) => (window.__MOCK_NO_CLIENTS ? [] : clients).filter((c) => !search || (clientName(c) + c.fiscal_code).toLowerCase().includes(search.toLowerCase())).sort((a, b) => clientName(a).localeCompare(clientName(b))),
     get_client: ({ id }) => clients.find((c) => c.id === id),
     create_client: ({ input }) => { const c = { ...input, id: clients.length + 1 }; clients.push(c); return c },
     update_client: ({ input }) => { const i = clients.findIndex((c) => c.id === input.id); clients[i] = { ...clients[i], ...input }; return clients[i] },
     delete_client: ({ id }) => { clients.splice(clients.findIndex((c) => c.id === id), 1) },
-    list_services: ({ activeOnly }) => services.filter((s) => !activeOnly || s.is_active),
+    list_services: ({ activeOnly }) => (window.__MOCK_NO_SERVICES ? [] : services).filter((s) => !activeOnly || s.is_active),
     create_service: ({ input }) => { const s = { ...input, id: services.length + 1 }; services.push(s); return s },
     update_service: ({ input }) => { const i = services.findIndex((s) => s.id === input.id); services[i] = { ...services[i], ...input }; return services[i] },
     delete_service: ({ id }) => { services.splice(services.findIndex((s) => s.id === id), 1) },

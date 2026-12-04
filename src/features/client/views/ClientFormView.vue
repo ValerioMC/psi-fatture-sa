@@ -113,7 +113,7 @@ const cardPlace = computed(() => placeOf(form))
             </FormSection>
 
             <FormSection title="Indirizzo" description="Richiesto in fattura per i pazienti residenti in Italia.">
-              <div class="grid grid-cols-[1fr_5rem_6.5rem] gap-x-4 gap-y-5">
+              <div class="grid grid-cols-[1fr_8rem_9rem] gap-x-4 gap-y-5">
                 <FormField v-slot="{ id }" class="col-span-3" label="Via e numero civico">
                   <input :id="id" v-model="form.address" type="text" class="field" autocomplete="off" />
                 </FormField>

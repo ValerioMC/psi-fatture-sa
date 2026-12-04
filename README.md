@@ -686,8 +686,8 @@ psi-fatture-sa/
   mostra lo stato email e Sistema TS leggendo i loro store e incorpora `BulkInvoiceEmail`, e il
   form fattura passa a `useInvoiceForm` il caricamento dello stato Sistema TS da attendere. Le
   fatture di un paziente nella sua scheda (`ClientInvoiceHistory`) e il riquadro "In carico"
-  dell'anagrafica (`PatientsInCareTile`) sono componenti di `invoice` incorporati dalle viste di
-  `client`.
+  dell'anagrafica (`PatientsInCare`, che non disegna nulla e passa alla vista il numero di pazienti in
+  carico) sono componenti di `invoice` incorporati dalle viste di `client`.
 - **Test**: i test di `foo.ts` stanno in `foo.test.ts` accanto, un file di test per modulo.
 
 ## Test

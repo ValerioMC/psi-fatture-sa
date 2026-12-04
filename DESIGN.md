@@ -246,8 +246,10 @@ fully round. Fields are recessed (hairline plus a faint inner shadow); sheets ar
   window has a 41rem pane, a 1200px one 59rem, a 1600px one 84rem). `.col-folded` is a secondary value
   moved under a main cell (the issue date under the number, the delivery chips under the patient's
   name), shown only while `.col-secondary` is gone.
-  A table that still does not fit drops another column; it is never allowed to scroll sideways or cut
-  off its last column.
+  The name column (`w-full` on its header, `max-w-0` on its cell, `truncate` inside) is the one that
+  absorbs the slack; every other column's content is capped, so a long name, email or service title
+  ends in an ellipsis instead of pushing the actions out. A table that still does not fit drops
+  another column; it is never allowed to scroll sideways or cut off its last column.
 
 ### Delivery chips and paging
 - `DeliveryChip`: one delivery channel of an invoice (Sistema TS, email) as a labelled chip: green with
@@ -265,9 +267,9 @@ fully round. Fields are recessed (hairline plus a faint inner shadow); sheets ar
   window's bottom (`MonthlyGenerateSummary`, variant `bar`); the confirmation names the issue date.
 
 ### Summary strip
-- `SummaryStrip`: the figures that sum up a list (invoices, patients, Sistema TS) in one sheet divided
+- `SummaryStrip`: the figures that sum up a list (invoices, patients, services, Sistema TS) in one sheet divided
   by hairlines, label above value above one hint line. Two columns in a pane under 44rem, one row
-  above. It replaces rows of `StatTile`s on list pages so the list starts in the first screen.
+  above. It replaced the rows of stat tiles on list pages so the list starts in the first screen.
   The hint takes a tone only to report a state ("2 fatture scadute" in red). No sparklines or bars
   inside it: a figure that needs an instrument belongs on the dashboard.
 
