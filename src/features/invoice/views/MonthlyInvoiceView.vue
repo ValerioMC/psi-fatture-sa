@@ -207,7 +207,7 @@ async function generate(): Promise<void> {
           </ul>
         </AppCard>
 
-        <aside class="settle @min-[64rem]/pane:sticky @min-[64rem]/pane:top-30" style="--settle: 1">
+        <aside class="settle @min-[64rem]/pane:sticky @min-[64rem]/pane:top-24" style="--settle: 1">
           <AppCard class="space-y-5">
             <FormField v-slot="{ id, describedBy }" label="Data di emissione" hint="Non può precedere l’ultima fattura dell’anno.">
               <input :id="id" v-model="issueDate" type="date" class="field" :aria-describedby="describedBy" />

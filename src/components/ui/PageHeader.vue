@@ -18,9 +18,9 @@ defineProps<{
 
 <template>
   <header class="page-header glass sticky top-0 z-(--z-sticky)" data-tauri-drag-region data-sticky-header>
-    <div class="page flex items-end justify-between gap-6 pt-4 pb-3.5" data-tauri-drag-region>
-      <div class="flex min-w-0 items-end gap-3" data-tauri-drag-region>
-        <span v-if="icon && !back" class="page-icon hidden sm:grid" aria-hidden="true">
+    <div class="page flex h-header items-center justify-between gap-6" data-tauri-drag-region>
+      <div class="flex min-w-0 items-center gap-3" data-tauri-drag-region>
+        <span v-if="icon && !back" class="page-icon hidden shrink-0 sm:grid" aria-hidden="true">
           <component :is="icon" :size="17" :stroke-width="1.75" />
         </span>
         <div class="min-w-0" data-tauri-drag-region>
@@ -36,7 +36,7 @@ defineProps<{
           <h1 class="display truncate text-2xl text-text" data-tauri-drag-region>
             <slot name="title">{{ title }}</slot>
           </h1>
-          <p v-if="subtitle" class="mt-0.5 text-sm text-text-muted" data-tauri-drag-region>{{ subtitle }}</p>
+          <p v-if="subtitle" :title="subtitle" class="mt-0.5 truncate text-sm text-text-muted" data-tauri-drag-region>{{ subtitle }}</p>
         </div>
       </div>
       <div v-if="$slots.default" class="flex shrink-0 items-center gap-2">
@@ -63,7 +63,6 @@ defineProps<{
   place-items: center;
   width: 2.125rem;
   height: 2.125rem;
-  margin-bottom: 0.0625rem;
   border-radius: 9px;
   color: var(--accent-ink);
   background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 78%, white), var(--accent) 55%, var(--accent-strong));

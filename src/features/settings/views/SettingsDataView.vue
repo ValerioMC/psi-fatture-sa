@@ -97,7 +97,7 @@ onMounted(load)
 </script>
 
 <template>
-  <div class="max-w-2xl space-y-6">
+  <div class="max-w-2xl space-y-5">
     <AppCard :padded="false" class="settle">
       <CardHeader title="Salva una copia altrove" subtitle="Pazienti, fatture, agenda e impostazioni in un solo file" :icon="DatabaseBackup" />
       <div class="space-y-4 px-5 pb-5 text-sm leading-relaxed text-text-muted">

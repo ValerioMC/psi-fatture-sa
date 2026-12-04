@@ -232,7 +232,7 @@ const heldBySts = computed(() => {
         </div>
 
         <!-- ── Live summary and save ─────────────────────────────────────── -->
-        <aside class="settle @min-[56rem]/pane:sticky @min-[56rem]/pane:top-30" style="--settle: 1">
+        <aside class="settle @min-[56rem]/pane:sticky @min-[56rem]/pane:top-24" style="--settle: 1">
           <AppCard :padded="false">
             <CardHeader title="Riepilogo" subtitle="Si aggiorna mentre scrivi" :icon="Receipt" />
             <div class="px-5 pb-5">

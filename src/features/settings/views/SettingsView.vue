@@ -107,7 +107,7 @@ function discardAndLeave(): void {
     <PageHeader title="Impostazioni" subtitle="Il tuo profilo, come fatturi, la casella email, il Sistema TS, l'aspetto e la versione dell'app." :icon="Settings" />
 
     <!-- Side by side, the frame fills the window and only the section pane scrolls: the nav sits outside it, so no section can move it. -->
-    <div class="page grid min-h-0 flex-1 grid-cols-1 gap-6 @min-[48rem]/pane:grid-cols-[14rem_minmax(0,1fr)]">
+    <div class="page grid min-h-0 flex-1 grid-cols-1 gap-5 @min-[48rem]/pane:grid-cols-[14rem_minmax(0,1fr)]">
       <aside class="settle pt-6 @min-[48rem]/pane:overflow-y-auto">
         <SettingsNav :items="items" />
       </aside>
@@ -115,7 +115,7 @@ function discardAndLeave(): void {
         ref="paneWrapperRef"
         class="min-w-0 @min-[48rem]/pane:-mr-(--spacing-gutter) @min-[48rem]/pane:overflow-y-auto @min-[48rem]/pane:pr-(--spacing-gutter)"
       >
-        <div ref="paneContentRef" class="@container/settings pt-6 pb-28">
+        <div ref="paneContentRef" class="@container/settings pb-28 @min-[48rem]/pane:pt-6">
           <RouterView v-slot="{ Component }">
             <Transition name="pane" mode="out-in">
               <component :is="Component" />

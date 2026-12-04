@@ -11,7 +11,7 @@ defineProps<{ title: string; description?: string }>()
   <section class="@container/section border-b border-border py-8 first:pt-2 last:border-b-0">
     <div class="grid grid-cols-1 gap-x-10 gap-y-4 @min-[48rem]/section:grid-cols-[15rem_1fr]">
     <div>
-      <h2 class="text-md font-medium text-text">{{ title }}</h2>
+      <h2 class="text-md font-semibold tracking-[-0.005em] text-text">{{ title }}</h2>
       <p v-if="description" class="mt-1 text-sm text-text-muted">{{ description }}</p>
       <slot name="aside" />
     </div>

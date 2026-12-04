@@ -233,7 +233,7 @@ const MILESTONE_DOT: Record<Milestone['state'], string> = {
         </AppCard>
 
         <!-- ── Its life and what to do next ─────────────────────────────────── -->
-        <aside class="settle space-y-4 @min-[56rem]/pane:sticky @min-[56rem]/pane:top-30" style="--settle: 1">
+        <aside class="settle space-y-4 @min-[56rem]/pane:sticky @min-[56rem]/pane:top-24" style="--settle: 1">
           <AppCard>
             <div class="flex items-center gap-3.5">
               <InvoiceSeal :status="invoice.status" :issue-date="invoice.issue_date" :due-date="invoice.due_date" :size="40" live />

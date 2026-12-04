@@ -176,6 +176,13 @@ side column drops below before the main fields narrow. A page's grids switch on 
 248px of it. One row height for lists (44px) and one control
 height (36px, 30px small). Window minimum: 900x600.
 
+**Page rhythm.** Every page header is one height, `--spacing-header` (76px), content centred in it,
+whether it carries a kicker, a back link, a subtitle (one line, truncated, full text in its tooltip)
+or only a title. Below it: 24px (`pt-6`) to the first block, 20px (`gap-5`, `space-y-5`) between cards,
+20px under a summary strip and 12px under the filters line (`mb-5`, `mb-3`), 48px (`pb-12`) at the foot, or
+112px (`pb-28`) where a floating bar can cover the last row. A side card that stays in view sticks at
+`top-24`, 20px under the header. A form group's title is set like a card's (`text-md`, semibold).
+
 **Sidebar at narrow widths (decided).** At 248px it takes 27% of a 900px window and truncates
 patient names in the lists beside it. Below a window width of 1100px the sidebar becomes a 72px icon
 rail: each place is its icon with its name as accessible name and tooltip, a count badge becomes a dot

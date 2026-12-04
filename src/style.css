@@ -204,6 +204,8 @@
   --spacing-control: 2.25rem;  /* 36px */
   --spacing-control-sm: 1.875rem; /* 30px */
   --spacing-sidebar: 15.5rem;  /* 248px */
+  /* Every page header is this tall, whether it carries a kicker, a subtitle or only a title. */
+  --spacing-header: 4.75rem;   /* 76px */
   /* The page gutter breathes with the window: tight on a laptop, generous on a display. */
   --spacing-gutter: clamp(1.25rem, 2.4vw, 3rem);
 

@@ -169,7 +169,7 @@ const cardPlace = computed(() => placeOf(form))
       </div>
 
       <!-- ── The record card and the history, beside the form ─────────────── -->
-      <aside v-if="!loadError" class="settle space-y-5 @min-[78rem]/pane:sticky @min-[78rem]/pane:top-32" style="--settle: 1">
+      <aside v-if="!loadError" class="settle space-y-5 @min-[78rem]/pane:sticky @min-[78rem]/pane:top-24" style="--settle: 1">
         <AppCard :padded="false" class="record-card overflow-hidden">
           <div class="record-band" aria-hidden="true" />
           <div class="-mt-8 px-5 pb-5">
