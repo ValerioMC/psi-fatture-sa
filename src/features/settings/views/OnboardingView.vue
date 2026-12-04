@@ -88,11 +88,16 @@ const PROMISES = [
 
     <!-- ── The steps ──────────────────────────────────────────────────────── -->
     <main class="flex flex-col px-8 py-12 lg:px-16">
+      <div class="mb-8 flex items-center gap-2.5 lg:hidden" data-tauri-drag-region>
+        <BrandMark :size="30" />
+        <span class="display text-xl text-text">PSI Fatture</span>
+      </div>
+
       <ol class="mb-8 flex items-center gap-3" aria-label="Passaggi">
         <li v-for="(item, index) in STEPS" :key="item.title" class="flex items-center gap-3">
           <span
             class="grid size-7 place-items-center rounded-full text-sm font-medium transition-colors"
-            :class="index < step ? 'bg-safe text-white' : index === step ? 'bg-accent text-accent-ink' : 'border border-border-strong text-text-subtle'"
+            :class="index < step ? 'bg-safe text-safe-ink' : index === step ? 'bg-accent text-accent-ink' : 'border border-border-strong text-text-subtle'"
             :aria-current="index === step ? 'step' : undefined"
           >
             <Check v-if="index < step" :size="14" :stroke-width="2.5" aria-hidden="true" />

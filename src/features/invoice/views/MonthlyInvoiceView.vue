@@ -143,7 +143,7 @@ async function generate(): Promise<void> {
     <div class="page pt-6 pb-12">
       <!-- Done: the stamp lands once. -->
       <AppCard v-if="generated !== null" class="settle flex flex-col items-center py-14 text-center">
-        <div class="stamp grid size-16 place-items-center rounded-full bg-safe text-white shadow-lift">
+        <div class="stamp grid size-16 place-items-center rounded-full bg-safe text-safe-ink shadow-lift">
           <CalendarCheck :size="28" :stroke-width="1.75" aria-hidden="true" />
         </div>
         <h2 class="display mt-5 text-3xl text-text">{{ plural(generated, 'fattura creata', 'fatture create') }}</h2>

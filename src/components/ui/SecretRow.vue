@@ -60,11 +60,13 @@ function close(): void {
 
 <template>
   <div class="rounded-control border border-border bg-surface px-3 py-2.5">
-    <div class="flex items-center justify-between gap-2">
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
       <span class="text-sm font-medium text-text">{{ label }}</span>
-      <div class="flex items-center gap-1">
-        <AppBadge v-if="configured" tone="safe" dot>Cifrato in app</AppBadge>
-        <AppBadge v-else tone="warn" dot>Da inserire</AppBadge>
+      <AppBadge v-if="configured" tone="safe" dot>Cifrato in app</AppBadge>
+      <AppBadge v-else tone="warn" dot>Da inserire</AppBadge>
+      <div v-if="configured && !editing" class="ml-auto flex gap-1">
+        <AppButton variant="ghost" size="sm" @click="editing = true">Sostituisci</AppButton>
+        <AppButton variant="danger-quiet" size="sm" @click="emit('remove')">Rimuovi</AppButton>
       </div>
     </div>
 
@@ -99,9 +101,5 @@ function close(): void {
       </div>
     </form>
 
-    <div v-else class="mt-1.5 flex justify-end gap-1">
-      <AppButton variant="ghost" size="sm" @click="editing = true">Sostituisci</AppButton>
-      <AppButton variant="danger-quiet" size="sm" @click="emit('remove')">Rimuovi</AppButton>
-    </div>
   </div>
 </template>

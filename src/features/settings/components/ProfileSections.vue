@@ -93,7 +93,7 @@ const PROFESSIONS: SegmentOption<Profession>[] = [
           <input :id="id" v-model="form.albo_number" type="text" class="field tabular" placeholder="Numero" />
         </FormField>
         <FormField v-slot="{ id }" label="Ordine regionale" optional>
-          <input :id="id" v-model="form.albo_region" type="text" class="field" placeholder="Lombardia" />
+          <input :id="id" v-model="form.albo_region" type="text" class="field" placeholder="Es. Lombardia" />
         </FormField>
       </div>
       <ToggleSwitch

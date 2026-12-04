@@ -211,6 +211,7 @@ fully round. Fields are recessed (hairline plus a faint inner shadow); sheets ar
 - **Shape:** 9px radius, 36px high (30px small), 14px side padding, weight 500.
 - **Primary:** Plate Indigo with a faint top-lit gradient; hover deepens to Deep Plate; pressed moves 1px.
 - **Secondary:** Sheet White, Control Edge border. **Ghost:** muted text, wash on hover.
+- **Filled status marks** (the step check in onboarding, the monthly stamp): `safe` fill with `safe-ink` text, white on light and deep green-black on dark, for the same reason as `danger-ink`.
 - **Danger:** Overdue Red fill with `danger-ink` text (white on light, deep red-black on dark, as the lifted red is too pale for white); **danger-quiet** is text that turns red on hover.
 - **Outcome buttons** (`ActionButton`) show their result in the button: paper plane out, three dots, a
   drawn check.

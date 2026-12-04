@@ -66,6 +66,27 @@ const blur = async (page) => {
   await page.keyboard.press('Tab')
 }
 
+const openUpdateDialog = async (page) => {
+  await page.evaluate(async () => {
+    const { useUpdateStore } = await import('/src/features/update/store/update.ts')
+    const store = useUpdateStore()
+    await store.check()
+    store.promptOpen = true
+  })
+  await page.waitForTimeout(600)
+}
+
+const goToOnboardingStep = (steps) => async (page) => {
+  await page.getByLabel('Nome').first().fill('Maria')
+  await page.getByLabel('Cognome').first().fill('Ferretti')
+  await page.getByLabel('Partita IVA').first().fill('12345678903')
+  await page.getByLabel('Codice fiscale').first().fill('RSSMRA85T10A562S')
+  for (let step = 0; step < steps; step++) {
+    await page.getByRole('button', { name: 'Avanti' }).click()
+    await page.waitForTimeout(500)
+  }
+}
+
 const DIALOGS = [
   { name: 'state-clients-search', route: '/clients', full: true, open: async (page) => { await fill('Cerca pazienti', 'Rossi')(page); await page.waitForTimeout(300) } },
   { name: 'state-clients-search-none', route: '/clients', full: true, open: async (page) => { await fill('Cerca pazienti', 'zzzz')(page); await page.waitForTimeout(300) } },
@@ -101,7 +122,15 @@ const DIALOGS = [
   { name: 'dialog-invoice-delete', route: '/invoices/180', open: clickByName('Elimina fattura') },
   { name: 'dialog-invoice-email', route: '/invoices/180', open: clickByName('Invia al paziente') },
   { name: 'dialog-backup-restore', route: '/settings/data', open: clickByName('Ripristina') },
-  { name: 'dialog-update', route: '/dashboard', open: async (page) => { await page.waitForTimeout(1200) } },
+  { name: 'dialog-update', route: '/dashboard', open: openUpdateDialog },
+  { name: 'dialog-update-failed', route: '/dashboard', flags: ['__MOCK_UPDATE_FAIL'], open: async (page) => { await openUpdateDialog(page); await page.getByRole('button', { name: 'Scarica' }).click(); await page.waitForTimeout(500) } },
+  { name: 'dialog-update-windows', route: '/dashboard', flags: ['__MOCK_UPDATE_WINDOWS'], open: openUpdateDialog },
+  { name: 'state-settings-version-update', route: '/settings/version', open: async (page) => { await page.getByRole('button', { name: 'Controlla aggiornamenti' }).click(); await page.waitForTimeout(500) } },
+  { name: 'state-settings-email-check-failed', route: '/settings/email', flags: ['__MOCK_EMAIL_FAIL'], full: true, open: async (page) => { await page.getByRole('button', { name: 'Verifica collegamento' }).click(); await page.waitForTimeout(2200) } },
+  { name: 'state-settings-email-password', route: '/settings/email', open: async (page) => { await page.getByRole('button', { name: 'Sostituisci' }).first().click(); await page.waitForTimeout(300) } },
+  { name: 'state-settings-sts-nocreds', route: '/settings/sts', flags: ['__MOCK_NO_TS_CREDENTIALS'], full: true, open: async () => {} },
+  { name: 'state-onboarding-2', route: '/onboarding', flags: ['__MOCK_NO_CONFIG'], full: true, open: goToOnboardingStep(1) },
+  { name: 'state-onboarding-3', route: '/onboarding', flags: ['__MOCK_NO_CONFIG'], full: true, open: goToOnboardingStep(2) },
 ]
 
 function wanted(name) {

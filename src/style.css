@@ -45,6 +45,7 @@
   --warn: #9e5708;            /* issued and waiting for money */
   --danger: #b4372a;          /* overdue, destructive */
   --danger-ink: #ffffff;      /* text on a filled danger surface, 6.0:1 */
+  --safe-ink: #ffffff;        /* text on a filled safe surface, 5.9:1 */
 
   /* Monogram tints for patient avatars: cool and muted, never louder than the accent. */
   --tint-1: #5b4fb0;
@@ -109,6 +110,7 @@
   --warn: #e6a94f;
   --danger: #f0826f;
   --danger-ink: #2b0d09;      /* 7.0:1 on danger */
+  --safe-ink: #082a1b;        /* 7.9:1 on safe */
 
   --tint-1: #aaa2f0;
   --tint-2: #7cc2c0;
@@ -153,6 +155,7 @@
   --color-warn: var(--warn);
   --color-danger: var(--danger);
   --color-danger-ink: var(--danger-ink);
+  --color-safe-ink: var(--safe-ink);
 
   /*
    * Every semantic colour has a -soft wash (backgrounds) and a -line (hairlines,
