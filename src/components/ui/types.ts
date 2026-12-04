@@ -26,3 +26,6 @@ export interface ComboOption {
   /** Secondary text shown right-aligned and searched too, e.g. a codice fiscale. */
   detail?: string
 }
+
+/** How far a delivery channel (Sistema TS, email) has got for one invoice. */
+export type DeliveryState = 'done' | 'waiting' | 'failed' | 'none'

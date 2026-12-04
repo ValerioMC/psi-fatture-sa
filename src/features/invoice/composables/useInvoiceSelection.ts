@@ -1,4 +1,4 @@
-/** Ticked invoices of the list. "Select all" acts on the visible rows; the selection can outlive a filter. */
+/** Ticked invoices of the list. "Select all" ticks or unticks the rows on screen; the selection outlives a filter and a page change. */
 import { computed, ref } from 'vue'
 import type { Invoice } from '@/features/invoice/model/invoice'
 
@@ -12,7 +12,12 @@ export function useInvoiceSelection(visible: () => readonly Invoice[], all: () =
   const selectedInvoices = computed(() => all().filter((invoice) => selected.value.has(invoice.id)))
 
   function toggleAll(): void {
-    selected.value = allVisibleSelected.value ? new Set() : new Set(visible().map((invoice) => invoice.id))
+    const next = new Set(selected.value)
+    for (const invoice of visible()) {
+      if (allVisibleSelected.value) next.delete(invoice.id)
+      else next.add(invoice.id)
+    }
+    selected.value = next
   }
 
   function toggle(id: number): void {

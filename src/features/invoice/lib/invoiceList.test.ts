@@ -9,13 +9,12 @@ import {
   invoicesInStatus,
   isEmailable,
   listQuery,
-  monthlyTotals,
   paidShare,
   searchInvoices,
-  statusDistribution,
   statusFilterOptions,
   statusFromQuery,
   summarise,
+  summaryFigures,
   yearFromQuery,
 } from './invoiceList'
 
@@ -88,22 +87,17 @@ describe('summarise', () => {
   })
 })
 
-describe('monthlyTotals', () => {
-  it('adds up the amount due by month of issue, skipping cancelled invoices', () => {
-    const totals = monthlyTotals([invoice('paid', 100, '2026-01-31'), invoice('issued', 50, '2026-01-02'), invoice('cancelled', 70, '2026-12-01')])
-    expect(totals).toHaveLength(12)
-    expect(totals[0]).toBe(150)
-    expect(totals[11]).toBe(0)
-  })
-})
+describe('summaryFigures', () => {
+  const summary = { count: 4, total: 300, paid: 100, pending: 200, overdue: 0 }
 
-describe('statusDistribution', () => {
-  it('lists only present statuses in display order with their share', () => {
-    expect(statusDistribution([invoice('paid', 1), invoice('draft', 1), invoice('paid', 1), invoice('paid', 1)])).toEqual([
-      { value: 'draft', label: 'Bozza', count: 1, share: 25 },
-      { value: 'paid', label: 'Pagata', count: 3, share: 75 },
-    ])
-    expect(statusDistribution([])).toEqual([])
+  it('names the year, or every year', () => {
+    expect(summaryFigures(summary, 2026)[0]).toEqual({ label: 'Fatture', value: '4', hint: 'Nel 2026' })
+    expect(summaryFigures(summary, 0)[0].hint).toBe('Tutti gli anni')
+  })
+
+  it('turns the pending figure danger only when an invoice is late', () => {
+    expect(summaryFigures(summary, 2026)[3]).toEqual({ label: 'In attesa', value: formatCurrency(200), hint: 'Nessuna scadenza superata' })
+    expect(summaryFigures({ ...summary, overdue: 2 }, 2026)[3]).toEqual({ label: 'In attesa', value: formatCurrency(200), hint: '2 fatture scadute', tone: 'danger' })
   })
 })
 

@@ -1,4 +1,5 @@
 /** Pure helpers for emailing invoices: per-invoice state, readiness and template editing. */
+import type { DeliveryState } from '@/components/ui/types'
 import type { EmailAccount, EmailCredentialsStatus, EmailProvider, EmailProviderPreset, InvoiceEmail } from '@/features/email/model/email'
 
 export type MailMarkKind = 'none' | 'sent' | 'failed'
@@ -45,6 +46,10 @@ export function describeMailMark(kind: MailMarkKind): string {
     case 'failed': return 'Invio al paziente non riuscito'
     case 'none': return 'Non ancora inviata al paziente'
   }
+}
+
+export function mailDeliveryState(kind: MailMarkKind): DeliveryState {
+  return kind === 'sent' ? 'done' : kind === 'failed' ? 'failed' : 'none'
 }
 
 /** A saved mailbox with its password: nothing on this side stops a send. */

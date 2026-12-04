@@ -5,6 +5,7 @@
  */
 import type { Invoice, InvoiceStatus } from '@/features/invoice/model/invoice'
 import type { TsDispatchProgress, TsDispatchSummary, TsEnvironment, TsOperation, TsSubmission, TsSubmissionStatus } from '@/features/sts/model/ts'
+import type { DeliveryState } from '@/components/ui/types'
 import { formatDateLong, formatUtcTimestamp } from '@/common/lib/format'
 import { plural, type StatusPresentation } from '@/common/lib/labels'
 
@@ -231,6 +232,19 @@ const TS_MARK_DESCRIPTION: Readonly<Record<TsMarkKind, string>> = {
 
 export function describeTsMark(kind: TsMarkKind): string {
   return TS_MARK_DESCRIPTION[kind]
+}
+
+const TS_DELIVERY: Readonly<Record<TsMarkKind, DeliveryState>> = {
+  none: 'none',
+  queued: 'waiting',
+  sending: 'waiting',
+  accepted: 'done',
+  rejected: 'failed',
+  cancelled: 'none',
+}
+
+export function tsDeliveryState(kind: TsMarkKind): DeliveryState {
+  return TS_DELIVERY[kind]
 }
 
 // ─── Deadlines ──────────────────────────────────────────────────────────────

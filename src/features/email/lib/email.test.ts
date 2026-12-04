@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { EmailAccount, EmailProviderPreset, InvoiceEmail } from '@/features/email/model/email'
-import { describeMailMark, detectProvider, groupEmailsByInvoice, insertPlaceholder, invoiceEmailState, isEmailReady } from './email'
+import { describeMailMark, mailDeliveryState, detectProvider, groupEmailsByInvoice, insertPlaceholder, invoiceEmailState, isEmailReady } from './email'
 
 function email(overrides: Partial<InvoiceEmail>): InvoiceEmail {
   return {
@@ -85,5 +85,11 @@ describe('describeMailMark', () => {
     expect(describeMailMark('sent')).toMatch(/Inviata/)
     expect(describeMailMark('failed')).toMatch(/non riuscito/)
     expect(describeMailMark('none')).toMatch(/Non ancora/)
+  })
+})
+
+describe('mailDeliveryState', () => {
+  it('is done once sent, failed after a failed attempt, none before', () => {
+    expect(['sent', 'failed', 'none'].map((kind) => mailDeliveryState(kind as 'sent' | 'failed' | 'none'))).toEqual(['done', 'failed', 'none'])
   })
 })

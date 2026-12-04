@@ -222,7 +222,8 @@ e usa la lavanda come accento. Tutti i testi stanno sopra 4,5:1 di contrasto.
   disattivata (`--color-*: initial`): una classe come `text-slate-500` non produce nulla.
 - **Componenti base**: `src/components/ui/` (AppButton, ActionButton, AppCard, FormField,
   ComboBox, SegmentedControl, ToggleSwitch, AppDialog, ConfirmDialog, ToastHost,
-  SkeletonRows, EmptyState, InvoiceSeal, TsMark, MailMark…). Le schermate usano solo questi;
+  SkeletonRows, EmptyState, InvoiceSeal, TsMark, MailMark, SummaryStrip, DeliveryChip,
+  PaginationBar…). Le schermate usano solo questi;
   varianti e misure dei bottoni stanno una volta sola in `buttonStyles.ts`.
 - **Bottoni che mostrano l'esito**: `ActionButton.vue` esegue l'azione e la racconta nel
   bottone stesso, nel suo colore: con `motion="send"` l'aeroplano di carta esce a destra,
@@ -236,6 +237,12 @@ e usa la lavanda come accento. Tutti i testi stanno sopra 4,5:1 di contrasto.
 - **Sigillo della fattura**: `InvoiceSeal.vue` disegna lo stato di una fattura
   (bozza, emessa con l'arco verso la scadenza, pagata, scaduta, annullata); la logica
   sta in `src/features/invoice/lib/invoiceSeal.ts`.
+- **Elenchi lunghi**: la tabella `.data-table` mostra le azioni di riga (`.row-actions`) solo al
+  passaggio del mouse, al focus da tastiera o a riga selezionata, e nel pannello stretto fa
+  scendere le colonne secondarie (`.col-secondary`, `.col-tertiary`) sotto il nome o le toglie.
+  L'elenco fatture è paginato (10, 25, 50 o 100 righe, 25 di default; `common/lib/paging.ts`): la
+  selezione resta tra una pagina e l'altra, la casella in testa seleziona solo la pagina.
+  Sistema TS ed email di una fattura sono due chip con etichetta (`InvoiceDeliveryChips`).
 - **Layout adattivo**: le colonne affiancate (riepilogo, anteprima, giorno in agenda)
   dipendono dalla larghezza dell'area di contenuto, non della finestra: container query
   su `@container/pane` (`AppLayout.vue`), `@container/settings` (Impostazioni) e

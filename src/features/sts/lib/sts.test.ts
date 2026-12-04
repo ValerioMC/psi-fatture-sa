@@ -20,6 +20,7 @@ import {
   stsDeadlinePhase,
   stsDeadlines,
   stsStateSentence,
+  tsDeliveryState,
 } from './sts'
 
 function submission(overrides: Partial<TsSubmission>): TsSubmission {
@@ -366,5 +367,16 @@ describe('finished pass', () => {
 
   it('never moves a settled pass backwards', () => {
     expect(settleProgress(progress({ processed: 3 }), { ...progress({}).summary, accepted: 1 }).processed).toBe(3)
+  })
+})
+
+describe('tsDeliveryState', () => {
+  it('is done only once accepted, waiting while queued or in flight, failed when rejected', () => {
+    expect(tsDeliveryState('accepted')).toBe('done')
+    expect(tsDeliveryState('queued')).toBe('waiting')
+    expect(tsDeliveryState('sending')).toBe('waiting')
+    expect(tsDeliveryState('rejected')).toBe('failed')
+    expect(tsDeliveryState('none')).toBe('none')
+    expect(tsDeliveryState('cancelled')).toBe('none')
   })
 })

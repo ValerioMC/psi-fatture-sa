@@ -485,12 +485,12 @@ input[type='checkbox']:disabled { opacity: 0.45; cursor: not-allowed; }
 
 /*
  * Narrow tables keep their key columns and never clip an action. A column marked
- * `col-secondary` leaves when the pane is under 64rem, `col-tertiary` until it is 80rem;
+ * `col-secondary` leaves when the pane is under 48rem, `col-tertiary` until it is 80rem;
  * `col-folded` is the same value moved under the row's main cell, shown only when
  * `col-secondary` is gone. The pane's width counts, not the window's.
  */
 .data-table .col-folded { display: none; }
-@container pane (max-width: 63.999rem) {
+@container pane (max-width: 47.999rem) {
   .data-table .col-secondary { display: none; }
   .data-table .col-folded { display: block; }
 }

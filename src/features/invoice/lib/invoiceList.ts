@@ -2,7 +2,7 @@
  * The invoice list's filters, figures and confirmation texts. Cancelled invoices
  * count in the list but never in the amounts.
  */
-import type { SegmentOption } from '@/components/ui/types'
+import type { SegmentOption, SummaryFigure } from '@/components/ui/types'
 import type { Invoice, InvoiceStatus } from '@/features/invoice/model/invoice'
 import { formatCurrency } from '@/common/lib/format'
 import { searchKey } from '@/common/lib/search'
@@ -16,13 +16,6 @@ export interface ListSummary {
   paid: number
   pending: number
   overdue: number
-}
-
-export interface StatusSegment {
-  value: InvoiceStatus
-  label: string
-  count: number
-  share: number
 }
 
 export interface SendProgress {
@@ -104,27 +97,15 @@ export function paidShare(summary: ListSummary): number {
   return summary.total > 0 ? Math.round((summary.paid / summary.total) * 100) : 0
 }
 
-/** Amount due per month of issue, January first. */
-export function monthlyTotals(invoices: readonly (InvoiceAmount & Pick<Invoice, 'issue_date'>)[]): number[] {
-  const totals = Array.from({ length: 12 }, () => 0)
-  for (const invoice of invoices) {
-    if (invoice.status === 'cancelled') continue
-    totals[Number(invoice.issue_date.slice(5, 7)) - 1] += invoice.total_due
-  }
-  return totals
-}
-
-/** The statuses present in the list, in display order, with their share of it in percent. */
-export function statusDistribution(invoices: readonly Pick<Invoice, 'status'>[]): StatusSegment[] {
-  const total = invoices.length
-  if (total === 0) return []
-  return INVOICE_STATUS_ORDER.map((value) => ({
-    value,
-    label: INVOICE_STATUS[value].label,
-    count: invoices.filter((invoice) => invoice.status === value).length,
-  }))
-    .filter((segment) => segment.count > 0)
-    .map((segment) => ({ ...segment, share: (segment.count / total) * 100 }))
+export function summaryFigures(summary: ListSummary, year: number): SummaryFigure[] {
+  return [
+    { label: 'Fatture', value: String(summary.count), hint: year === 0 ? 'Tutti gli anni' : `Nel ${year}` },
+    { label: 'Totale fatturato', value: formatCurrency(summary.total), hint: 'Escluse le annullate' },
+    { label: 'Incassato', value: formatCurrency(summary.paid), hint: `${paidShare(summary)}% del totale` },
+    summary.overdue > 0
+      ? { label: 'In attesa', value: formatCurrency(summary.pending), hint: plural(summary.overdue, 'fattura scaduta', 'fatture scadute'), tone: 'danger' }
+      : { label: 'In attesa', value: formatCurrency(summary.pending), hint: 'Nessuna scadenza superata' },
+  ]
 }
 
 /** What a bulk status change is about to do, said before it happens. */

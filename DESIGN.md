@@ -242,11 +242,20 @@ fully round. Fields are recessed (hairline plus a faint inner shadow); sheets ar
   keep their space, so nothing shifts. Where there is no hover (touch), they are always shown.
 - **Narrow tables keep the key columns and never clip an action.** Which columns are key is the
   view's decision; the rest are marked and the pane's width, not the window's, hides them:
-  `.col-secondary` leaves when the pane is under 64rem, `.col-tertiary` until it is 80rem (a 1200px
-  window has a 59rem pane, a 1600px one 84rem). `.col-folded` is the secondary value moved under the
-  row's main cell (the issue date under the patient's name), shown only while `.col-secondary` is gone.
+  `.col-secondary` leaves when the pane is under 48rem, `.col-tertiary` until it is 80rem (a 900px
+  window has a 41rem pane, a 1200px one 59rem, a 1600px one 84rem). `.col-folded` is a secondary value
+  moved under a main cell (the issue date under the number, the delivery chips under the patient's
+  name), shown only while `.col-secondary` is gone.
   A table that still does not fit drops another column; it is never allowed to scroll sideways or cut
   off its last column.
+
+### Delivery chips and paging
+- `DeliveryChip`: one delivery channel of an invoice (Sistema TS, email) as a labelled chip: green with
+  a check when done, warm with a clock while waiting, red with an alert when it failed, quiet with a
+  dash when not started. The label and the tooltip name the channel; colour never carries it alone.
+- `PaginationBar`: under a list longer than 10 rows: rows per page (10, 25, 50, 100; 25 by default),
+  "1–25 di 305" and page numbers. A change to the filters or the page size goes back to page 1; the
+  selection outlives a page change, and the header checkbox ticks only the rows on screen.
 
 ### Summary strip
 - `SummaryStrip`: the figures that sum up a list (invoices, patients, Sistema TS) in one sheet divided
