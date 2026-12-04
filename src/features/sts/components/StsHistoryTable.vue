@@ -90,7 +90,9 @@ function canResend(submission: TsSubmission): boolean {
     <tbody>
       <tr v-for="submission in visible" :key="submission.id" class="h-row align-middle">
         <td class="pl-5">
-          <AppBadge :tone="historyBadge(submission).tone" dot>{{ historyBadge(submission).label }}</AppBadge>
+          <Transition name="swap" mode="out-in">
+            <AppBadge :key="historyBadge(submission).label" :tone="historyBadge(submission).tone" dot>{{ historyBadge(submission).label }}</AppBadge>
+          </Transition>
           <span class="col-folded mt-0.5 text-xs text-text-muted">
             {{ TS_OPERATION_LABEL[submission.operation] }}
             <AppBadge v-if="submission.environment === 'test'" tone="warn" mono class="ml-1">TEST</AppBadge>

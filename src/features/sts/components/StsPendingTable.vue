@@ -13,8 +13,10 @@ import { useStsStore } from '@/features/sts/store/sts'
 import AppButton from '@/components/ui/AppButton.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import StsRowNote from '@/features/sts/components/StsRowNote.vue'
+import type { TsMarkKind } from '@/features/sts/lib/sts'
 import { formatCurrency, formatDate } from '@/common/lib/format'
 import { plural } from '@/common/lib/labels'
+import { useRowFold } from '@/common/composables/useRowFold'
 
 const props = defineProps<{
   invoices: readonly Invoice[]
@@ -55,6 +57,15 @@ function paidOn(invoice: Invoice): string {
   return invoice.paid_date ? formatDate(invoice.paid_date) : '—'
 }
 
+const SENT_KINDS: readonly TsMarkKind[] = ['queued', 'sending', 'accepted']
+
+/** A row that left because its invoice was sent folds away; one that left because the year changed does not. */
+function foldRowAway(row: HTMLElement): boolean {
+  return SENT_KINDS.includes(sts.stateOf(Number(row.dataset.invoiceId)).kind)
+}
+
+const foldRow = useRowFold(foldRowAway)
+
 function toggle(id: number): void {
   const next = new Set(selected.value)
   if (next.has(id)) next.delete(id)
@@ -93,12 +104,13 @@ function sendSelected(): void {
         <th class="col-secondary w-56 pr-5 font-medium">Note</th>
       </tr>
     </thead>
-    <tbody>
+    <TransitionGroup tag="tbody" :css="false" @leave="foldRow">
       <tr
         v-for="{ invoice, readiness: ready, mark } in rows"
         :key="invoice.id"
         class="h-row cursor-pointer"
         data-row
+        :data-invoice-id="invoice.id"
         :data-selected="selected.has(invoice.id)"
         @click="router.push(`/invoices/${invoice.id}`)"
       >
@@ -123,7 +135,7 @@ function sendSelected(): void {
         <td class="tabular text-right font-medium text-text">{{ formatCurrency(invoice.total_gross) }}</td>
         <td class="col-secondary pr-5"><StsRowNote :blocker="ready.blocker" :opposed="ready.opposed" :mark="mark" /></td>
       </tr>
-    </tbody>
+    </TransitionGroup>
   </table>
 
   <Teleport to="body">

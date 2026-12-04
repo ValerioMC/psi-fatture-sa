@@ -22,6 +22,7 @@ export const useStsStore = defineStore('sts', () => {
   /** The latest report of the pass in progress, or of the last one. */
   const progress = ref<TsDispatchProgress | null>(null)
   let progressSubscription: Promise<void> | null = null
+  let latestRefresh = 0
 
   const environment = computed<TsEnvironment>(() => settings.value?.environment ?? 'produzione')
   /** Only a developer build offers the Sogei test environment. */
@@ -64,8 +65,11 @@ export const useStsStore = defineStore('sts', () => {
     loaded.value = true
   }
 
+  /** Reloads are asked for while a pass is still running; only the latest answer is kept. */
   async function refresh(): Promise<void> {
-    submissions.value = await listTsSubmissions()
+    const ticket = ++latestRefresh
+    const list = await listTsSubmissions()
+    if (ticket === latestRefresh) submissions.value = list
   }
 
   /** Subscribes once for the whole session; a failed attempt is forgotten so the next load retries it. */
@@ -89,9 +93,11 @@ export const useStsStore = defineStore('sts', () => {
     }
   }
 
+  /** Each invoice the pass settles changes its row, so the list follows the pass instead of waiting for its end. */
   function receiveProgress(report: TsDispatchProgress): void {
+    const advanced = report.processed !== progress.value?.processed
     progress.value = report
-    if (report.finished) void resync()
+    if (report.finished || advanced) void resync()
   }
 
 

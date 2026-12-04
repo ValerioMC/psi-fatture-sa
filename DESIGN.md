@@ -214,6 +214,14 @@ place, a row entering, leaving or reordering, a toast, a seal changing (the paid
 drawing itself), the sent mark of an email, the value of a bar. Navigating between pages, switching a
 tab or a settings section, filtering and paging are instant, and a page does not stagger its cards in.
 
+Two moments go beyond the named transitions, both on state changes only. A dialog opens out of the
+control that opened it and folds back into it on close (`src/common/lib/dialogMotion.ts`: transform and
+opacity, 300ms in, 180ms out; with no control to grow from it rises in place). On the Dashboard a change
+of year keeps the page and the figures glide to their new values (`useTweenedNumber`, 300ms) while the
+bars and the meter move to their new size; the first load does not animate. In Sistema TS an invoice that
+has just been queued fades out of the pending table and the rows below glide up (`useRowFold`); the list
+follows the send as the backend settles each invoice, and a status badge that changes cross-fades.
+
 Durations are tokens in `src/style.css`: `--duration-feedback` 120ms (hover, press, every exit),
 `--duration-state` 180ms, `--duration-enter` 240ms (dialog panel, toast), `--duration-glide` 300ms
 (a bar, the nav marker). The named transitions (`pane`, `dialog`, `popover`, `list`, `swap`, `rise`) are

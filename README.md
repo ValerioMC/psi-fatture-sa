@@ -230,6 +230,17 @@ e usa la lavanda come accento. Tutti i testi stanno sopra 4,5:1 di contrasto.
   poi tre punti finché il server non risponde, poi un cerchio con la spunta che si
   disegna. Lo usano l'invio email, i salvataggi della casella e del modello, "Salva PDF"
   e le verifiche di collegamento (email e Sistema TS).
+- **Finestre che nascono dal pulsante**: `AppDialog` si apre dal controllo premuto e vi
+  ritorna alla chiusura (`common/lib/dialogMotion.ts`, trasformazione di posizione e scala,
+  `dialogTrigger.ts` ricorda il controllo perché WebKit non dà il focus ai pulsanti al clic).
+  Senza un controllo da cui partire, o con il movimento ridotto, si apre sul posto o in dissolvenza.
+- **Cifre che scorrono**: cambiando anno nella Panoramica la pagina resta e le cifre
+  (fatturato, incassato, da incassare, soglia) passano al valore nuovo (`useTweenedNumber`,
+  300 ms); al primo caricamento e con il movimento ridotto compaiono subito.
+- **Sistema TS che segue l'invio**: durante un passaggio l'elenco si ricarica a ogni fattura
+  risolta (`sts.ts`, vince l'ultima risposta), così gli esiti cambiano man mano nella cronologia
+  (dissolvenza dell'etichetta) e le righe appena accodate lasciano "Da trasmettere" sfumando, con
+  le righe sotto che salgono (`useRowFold`). Senza movimento ridotto; cambiare anno resta istantaneo.
 - **Impostazioni per contesto**: `/settings/profile`, `/invoicing`, `/email`, `/sts`,
   `/data`, `/appearance`, con una navigazione laterale che segnala con un punto ciò che manca
   (casella da configurare, credenziali TS). Il modulo del profilo è condiviso da Profilo e
