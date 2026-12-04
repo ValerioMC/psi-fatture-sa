@@ -5,15 +5,14 @@
  * whether a missing codice fiscale will stop it.
  */
 import { computed, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
-import { CircleCheck, Send, ShieldOff, TriangleAlert, X } from 'lucide-vue-next'
+import { RouterLink, useRouter } from 'vue-router'
+import { CircleCheck, Send, X } from 'lucide-vue-next'
 import type { Client } from '@/features/client/model/client'
 import type { Invoice } from '@/features/invoice/model/invoice'
 import { useStsStore } from '@/features/sts/store/sts'
-import AppBadge from '@/components/ui/AppBadge.vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
-import TsMark from '@/components/ui/TsMark.vue'
+import StsRowNote from '@/features/sts/components/StsRowNote.vue'
 import { formatCurrency, formatDate } from '@/common/lib/format'
 import { plural } from '@/common/lib/labels'
 
@@ -52,6 +51,10 @@ const selectedTotal = computed(() =>
   props.invoices.filter((invoice) => selected.value.has(invoice.id)).reduce((sum, invoice) => sum + invoice.total_gross, 0),
 )
 
+function paidOn(invoice: Invoice): string {
+  return invoice.paid_date ? formatDate(invoice.paid_date) : '—'
+}
+
 function toggle(id: number): void {
   const next = new Set(selected.value)
   if (next.has(id)) next.delete(id)
@@ -83,19 +86,18 @@ function sendSelected(): void {
         <th class="w-12 pl-5 font-normal">
           <input type="checkbox" :checked="allSelected" :indeterminate="someSelected" :disabled="sendable.length === 0" aria-label="Seleziona tutte le fatture trasmissibili" @change="toggleAll" />
         </th>
-        <th class="w-9 font-normal"><span class="sr-only">Sistema TS</span></th>
-        <th class="w-24 font-medium">Numero</th>
+        <th class="w-28 font-medium">Numero</th>
         <th class="font-medium">Paziente</th>
-        <th class="w-28 font-medium">Pagata il</th>
-        <th class="w-32 pr-6 text-right font-medium">Spesa sanitaria</th>
-        <th class="w-56 pr-5 font-medium">Note</th>
+        <th class="col-secondary w-28 font-medium">Pagata il</th>
+        <th class="w-32 text-right font-medium">Spesa sanitaria</th>
+        <th class="col-secondary w-56 pr-5 font-medium">Note</th>
       </tr>
     </thead>
     <tbody>
       <tr
         v-for="{ invoice, readiness: ready, mark } in rows"
         :key="invoice.id"
-        class="group h-row cursor-pointer"
+        class="h-row cursor-pointer"
         data-row
         :data-selected="selected.has(invoice.id)"
         @click="router.push(`/invoices/${invoice.id}`)"
@@ -109,21 +111,17 @@ function sendSelected(): void {
             @change="toggle(invoice.id)"
           />
         </td>
-        <td><TsMark :kind="mark" :size="18" /></td>
-        <td class="tabular text-text-muted">N. {{ invoice.invoice_number }}</td>
-        <td class="truncate text-text">{{ invoice.client_name }}</td>
-        <td class="tabular text-sm text-text-muted">{{ invoice.paid_date ? formatDate(invoice.paid_date) : '—' }}</td>
-        <td class="tabular pr-6 text-right font-medium text-text">{{ formatCurrency(invoice.total_gross) }}</td>
-        <td class="pr-5">
-          <span v-if="ready.blocker" class="inline-flex items-center gap-1.5 text-xs text-danger">
-            <TriangleAlert :size="13" aria-hidden="true" />{{ ready.blocker }}
-          </span>
-          <AppBadge v-else-if="ready.opposed" tone="neutral">
-            <ShieldOff :size="11" class="mr-1 inline" aria-hidden="true" />Opposizione: senza CF
-          </AppBadge>
-          <span v-else-if="mark === 'rejected'" class="text-xs text-danger">Scartata in precedenza</span>
-          <span v-else-if="mark === 'cancelled'" class="text-xs text-text-subtle">Annullata in precedenza</span>
+        <td class="tabular whitespace-nowrap">
+          <RouterLink :to="`/invoices/${invoice.id}`" class="rounded-sm text-text-muted hover:text-text hover:underline focus-ring" @click.stop>N. {{ invoice.invoice_number }}</RouterLink>
+          <span class="col-folded text-xs text-text-subtle">{{ paidOn(invoice) }}</span>
         </td>
+        <td class="max-w-0">
+          <span class="block truncate text-text">{{ invoice.client_name }}</span>
+          <span class="col-folded mt-0.5"><StsRowNote :blocker="ready.blocker" :opposed="ready.opposed" :mark="mark" /></span>
+        </td>
+        <td class="col-secondary tabular text-sm text-text-muted">{{ paidOn(invoice) }}</td>
+        <td class="tabular text-right font-medium text-text">{{ formatCurrency(invoice.total_gross) }}</td>
+        <td class="col-secondary pr-5"><StsRowNote :blocker="ready.blocker" :opposed="ready.opposed" :mark="mark" /></td>
       </tr>
     </tbody>
   </table>

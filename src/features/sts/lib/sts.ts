@@ -5,8 +5,8 @@
  */
 import type { Invoice, InvoiceStatus } from '@/features/invoice/model/invoice'
 import type { TsDispatchProgress, TsDispatchSummary, TsEnvironment, TsOperation, TsSubmission, TsSubmissionStatus } from '@/features/sts/model/ts'
-import type { DeliveryState } from '@/components/ui/types'
-import { formatDateLong, formatUtcTimestamp } from '@/common/lib/format'
+import type { DeliveryState, SummaryFigure } from '@/components/ui/types'
+import { formatCurrency, formatDateLong, formatUtcTimestamp } from '@/common/lib/format'
 import { plural, type StatusPresentation } from '@/common/lib/labels'
 
 export const TS_SUBMISSION_STATUS: Readonly<Record<TsSubmissionStatus, StatusPresentation>> = {
@@ -406,4 +406,47 @@ export function invoiceDeadlineNotice(
   return registered
     ? null
     : { tone: 'danger', text: `Termine scaduto ${datePhrase('dal', dates.transmission)}: sarebbe un invio tardivo` }
+}
+
+export interface StsOverview {
+  year: number
+  pendingCount: number
+  pendingTotal: number
+  queued: number
+  registeredCount: number
+  registeredTotal: number
+  rejected: number
+  phase: StsDeadlinePhase
+}
+
+/** The four figures above the Sistema TS tables: what is left, what waits, what is registered and by when. */
+export function stsSummaryFigures(overview: StsOverview): SummaryFigure[] {
+  const deadlines = stsDeadlines(overview.year)
+  return [
+    {
+      label: 'Da trasmettere',
+      value: String(overview.pendingCount),
+      hint: overview.pendingCount > 0 ? `${formatCurrency(overview.pendingTotal)} di spese ${overview.year}` : `Tutto il ${overview.year} è sul Sistema TS`,
+    },
+    { label: 'In coda', value: String(overview.queued), hint: 'Invio automatico ogni minuto' },
+    overview.rejected > 0
+      ? { label: 'Registrate', value: String(overview.registeredCount), hint: plural(overview.rejected, 'scartata da rivedere', 'scartate da rivedere'), tone: 'danger' }
+      : { label: 'Registrate', value: String(overview.registeredCount), hint: `${formatCurrency(overview.registeredTotal)} nel ${overview.year}` },
+    {
+      label: `Scadenza spese ${overview.year}`,
+      value: formatDateLong(deadlines.transmission),
+      hint: overview.phase === 'late' ? 'Termini chiusi: invii e correzioni ora sono tardivi' : `Correzioni gratuite ${datePhrase('fino', deadlines.correction)}`,
+      ...(overview.phase === 'late' ? { tone: 'danger' as const } : overview.phase === 'correction' ? { tone: 'warn' as const } : {}),
+    },
+  ]
+}
+
+const RETRY_AFTER_REJECTION = 'Scartata dal Sistema TS. Controlla i dati del paziente, correggili nella scheda e premi Ritrasmetti.'
+const QUEUE_RETRIES_BY_ITSELF = 'Il Sistema TS non risponde: riproverà da solo ogni minuto.'
+
+/** What the user can do about a transmission that did not go through; null when nothing is needed. */
+export function submissionNextStep(submission: Pick<TsSubmission, 'status' | 'last_error'>, retryable: boolean): string | null {
+  if (submission.status === 'scartata') return retryable ? RETRY_AFTER_REJECTION : null
+  if (submission.status === 'non_inviata' && submission.last_error) return QUEUE_RETRIES_BY_ITSELF
+  return null
 }

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { formatCurrency } from '@/common/lib/format'
 import type { TsDispatchProgress, TsSubmission } from '@/features/sts/model/ts'
 import {
   cancellableSubmissionIds,
@@ -20,6 +21,8 @@ import {
   stsDeadlinePhase,
   stsDeadlines,
   stsStateSentence,
+  stsSummaryFigures,
+  submissionNextStep,
   tsDeliveryState,
 } from './sts'
 
@@ -378,5 +381,41 @@ describe('tsDeliveryState', () => {
     expect(tsDeliveryState('rejected')).toBe('failed')
     expect(tsDeliveryState('none')).toBe('none')
     expect(tsDeliveryState('cancelled')).toBe('none')
+  })
+})
+
+describe('stsSummaryFigures', () => {
+  const overview = { year: 2026, pendingCount: 3, pendingTotal: 100, queued: 1, registeredCount: 9, registeredTotal: 500, rejected: 0, phase: 'open' as const }
+
+  it('says what is left to send and what it is worth, or that nothing is', () => {
+    expect(stsSummaryFigures(overview)[0]).toEqual({ label: 'Da trasmettere', value: '3', hint: `${formatCurrency(100)} di spese 2026` })
+    expect(stsSummaryFigures({ ...overview, pendingCount: 0 })[0].hint).toBe('Tutto il 2026 è sul Sistema TS')
+  })
+
+  it('turns the registered figure danger only when something was rejected', () => {
+    expect(stsSummaryFigures(overview)[2]).toEqual({ label: 'Registrate', value: '9', hint: `${formatCurrency(500)} nel 2026` })
+    expect(stsSummaryFigures({ ...overview, rejected: 2 })[2]).toEqual({ label: 'Registrate', value: '9', hint: '2 scartate da rivedere', tone: 'danger' })
+  })
+
+  it('names the deadline and colours it by phase', () => {
+    expect(stsSummaryFigures(overview)[3]).toEqual({ label: 'Scadenza spese 2026', value: '1 febbraio 2027', hint: 'Correzioni gratuite fino all’8 febbraio 2027' })
+    expect(stsSummaryFigures({ ...overview, phase: 'correction' })[3].tone).toBe('warn')
+    expect(stsSummaryFigures({ ...overview, phase: 'late' })[3]).toMatchObject({ hint: 'Termini chiusi: invii e correzioni ora sono tardivi', tone: 'danger' })
+  })
+})
+
+describe('submissionNextStep', () => {
+  it('tells how to retry a rejected first send, and says nothing when a newer send exists', () => {
+    expect(submissionNextStep({ status: 'scartata', last_error: null }, true)).toMatch(/Ritrasmetti/)
+    expect(submissionNextStep({ status: 'scartata', last_error: null }, false)).toBeNull()
+  })
+
+  it('says a queued send that failed will be retried by itself', () => {
+    expect(submissionNextStep({ status: 'non_inviata', last_error: 'timeout' }, false)).toMatch(/riproverà da solo/)
+    expect(submissionNextStep({ status: 'non_inviata', last_error: null }, false)).toBeNull()
+  })
+
+  it('has no next step for an accepted send', () => {
+    expect(submissionNextStep({ status: 'accettata', last_error: null }, false)).toBeNull()
   })
 })

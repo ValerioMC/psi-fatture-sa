@@ -24,7 +24,7 @@ const HINT_CLASS: Record<Tone, string> = {
     <div v-for="figure in figures" :key="figure.label" class="summary-figure min-w-0 px-5 py-3.5">
       <dt class="label-quiet truncate">{{ figure.label }}</dt>
       <dd class="tabular mt-0.5 truncate text-2xl font-semibold tracking-[-0.02em] text-text" aria-live="polite">{{ figure.value }}</dd>
-      <dd v-if="figure.hint" class="mt-0.5 truncate text-xs" :class="HINT_CLASS[figure.tone ?? 'neutral']">{{ figure.hint }}</dd>
+      <dd v-if="figure.hint" class="mt-0.5 line-clamp-2 text-xs" :class="HINT_CLASS[figure.tone ?? 'neutral']">{{ figure.hint }}</dd>
     </div>
   </dl>
 </template>

@@ -7,7 +7,7 @@
  */
 import { computed, onMounted, ref, watch } from 'vue'
 import { openUrl } from '@tauri-apps/plugin-opener'
-import { ArrowRight, CalendarClock, CircleCheck, ExternalLink, Hourglass, IdCard, KeyRound, Send, Settings2, UploadCloud } from 'lucide-vue-next'
+import { ArrowRight, ExternalLink, IdCard, KeyRound, Send, Settings2 } from 'lucide-vue-next'
 import { listClients } from '@/features/client/api/clientApi'
 import { listInvoices } from '@/features/invoice/api/invoiceApi'
 import { useDispatchAnnouncement } from '@/features/sts/composables/useDispatchAnnouncement'
@@ -23,15 +23,14 @@ import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import SegmentedControl from '@/components/ui/SegmentedControl.vue'
 import SkeletonRows from '@/components/ui/SkeletonRows.vue'
-import StatTile from '@/components/ui/StatTile.vue'
+import SummaryStrip from '@/components/ui/SummaryStrip.vue'
 import type { SegmentOption } from '@/components/ui/types'
 import StsHistoryTable from '@/features/sts/components/StsHistoryTable.vue'
 import StsPendingTable from '@/features/sts/components/StsPendingTable.vue'
 import StsRemoteReport from '@/features/sts/components/StsRemoteReport.vue'
 import StsSendDialog from '@/features/sts/components/StsSendDialog.vue'
-import { formatCurrency, formatDateLong, todayIso } from '@/common/lib/format'
-import { plural } from '@/common/lib/labels'
-import { datePhrase, stsDeadlinePhase, stsDeadlines } from '@/features/sts/lib/sts'
+import { todayIso } from '@/common/lib/format'
+import { stsDeadlinePhase, stsSummaryFigures } from '@/features/sts/lib/sts'
 
 type Tab = 'pending' | 'history' | 'remote'
 
@@ -95,12 +94,18 @@ const registeredTotal = computed(() => registered.value.reduce((sum, invoice) =>
 
 const yearSubmissions = computed(() => sts.submissions.filter((s) => s.invoice_year === year.value))
 
-const deadline = computed(() => {
-  const dates = stsDeadlines(year.value)
-  const phase = stsDeadlinePhase(`${year.value}-12-31`, todayIso())
-  const tone = phase === 'open' ? (pending.value.length > 0 ? 'accent' : 'safe') : phase === 'correction' ? 'warn' : 'danger'
-  return { ...dates, phase, tone } as const
-})
+const figures = computed(() =>
+  stsSummaryFigures({
+    year: year.value,
+    pendingCount: pending.value.length,
+    pendingTotal: pendingTotal.value,
+    queued: sts.counts.queued,
+    registeredCount: registered.value.length,
+    registeredTotal: registeredTotal.value,
+    rejected: sts.counts.rejected,
+    phase: stsDeadlinePhase(`${year.value}-12-31`, todayIso()),
+  }),
+)
 
 const tabs = computed<SegmentOption<Tab>[]>(() => [
   { value: 'pending', label: 'Da trasmettere', count: pending.value.length },
@@ -203,24 +208,7 @@ async function confirmCancel(): Promise<void> {
         </div>
       </section>
 
-      <div class="settle mb-5 grid grid-cols-2 gap-4 xl:grid-cols-4">
-        <StatTile label="Da trasmettere" :value="String(pending.length)" :icon="UploadCloud" :tone="pending.length > 0 ? 'accent' : 'safe'">
-          <template #hint>{{ pending.length > 0 ? `${formatCurrency(pendingTotal)} di spese ${year}` : `Tutto il ${year} è sul Sistema TS` }}</template>
-        </StatTile>
-        <StatTile label="In coda" :value="String(sts.counts.queued)" :icon="Hourglass" tone="neutral" hint="Invio automatico ogni minuto" />
-        <StatTile label="Registrate" :value="String(registered.length)" :icon="CircleCheck" tone="safe">
-          <template #hint>
-            <span v-if="sts.counts.rejected > 0" class="font-medium text-danger">{{ plural(sts.counts.rejected, 'scartata da rivedere', 'scartate da rivedere') }}</span>
-            <template v-else>{{ formatCurrency(registeredTotal) }} nel {{ year }}</template>
-          </template>
-        </StatTile>
-        <StatTile :label="`Scadenza spese ${year}`" :value="formatDateLong(deadline.transmission)" :icon="CalendarClock" :tone="deadline.tone">
-          <template #hint>
-            <template v-if="deadline.phase === 'late'">Termini chiusi: invii e correzioni ora sono tardivi</template>
-            <template v-else>Correzioni gratuite {{ datePhrase('fino', deadline.correction) }}</template>
-          </template>
-        </StatTile>
-      </div>
+      <SummaryStrip :figures="figures" class="settle mb-5" />
 
       <div class="settle mb-3 flex flex-wrap items-center gap-3" style="--settle: 1">
         <select v-model.number="year" class="field field-sm w-auto pr-8" aria-label="Anno delle spese">

@@ -14,7 +14,7 @@ import AppButton from '@/components/ui/AppButton.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import SegmentedControl from '@/components/ui/SegmentedControl.vue'
 import type { SegmentOption } from '@/components/ui/types'
-import { TS_OPERATION_LABEL, formatStsTimestamp, historyBadge, historyGroup, type TsHistoryGroup } from '@/features/sts/lib/sts'
+import { TS_OPERATION_LABEL, formatStsTimestamp, historyBadge, historyGroup, submissionNextStep, type TsHistoryGroup } from '@/features/sts/lib/sts'
 
 type Filter = 'all' | Exclude<TsHistoryGroup, 'retired'>
 
@@ -50,6 +50,10 @@ const visible = computed(() =>
     .sort((a, b) => b.id - a.id),
 )
 
+function whenOf(submission: TsSubmission): string {
+  return formatStsTimestamp(submission.resolved_at ?? submission.last_attempt_at ?? submission.created_at)
+}
+
 /** A rejected first send is retried by sending the invoice again. */
 function canResend(submission: TsSubmission): boolean {
   if (submission.status !== 'scartata' || submission.operation !== 'invio') return false
@@ -75,27 +79,32 @@ function canResend(submission: TsSubmission): boolean {
     <thead>
       <tr>
         <th class="w-40 pl-5 font-medium">Esito</th>
-        <th class="w-32 font-medium">Operazione</th>
-        <th class="w-28 font-medium">Fattura</th>
+        <th class="col-secondary w-32 font-medium">Operazione</th>
+        <th class="w-36 font-medium">Fattura</th>
         <th class="font-medium">Paziente</th>
-        <th class="hidden w-48 font-medium xl:table-cell">Protocollo</th>
-        <th class="w-32 font-medium">Quando</th>
+        <th class="col-tertiary w-48 font-medium">Protocollo</th>
+        <th class="col-secondary w-32 font-medium">Quando</th>
         <th class="w-36 pr-4"><span class="sr-only">Azioni</span></th>
       </tr>
     </thead>
     <tbody>
-      <tr v-for="submission in visible" :key="submission.id" class="group h-row align-middle">
+      <tr v-for="submission in visible" :key="submission.id" class="h-row align-middle">
         <td class="pl-5">
           <AppBadge :tone="historyBadge(submission).tone" dot>{{ historyBadge(submission).label }}</AppBadge>
+          <span class="col-folded mt-0.5 text-xs text-text-muted">
+            {{ TS_OPERATION_LABEL[submission.operation] }}
+            <AppBadge v-if="submission.environment === 'test'" tone="warn" mono class="ml-1">TEST</AppBadge>
+          </span>
         </td>
-        <td class="text-sm text-text-muted">
+        <td class="col-secondary text-sm text-text-muted">
           {{ TS_OPERATION_LABEL[submission.operation] }}
           <AppBadge v-if="submission.environment === 'test'" tone="warn" mono class="ml-1">TEST</AppBadge>
         </td>
-        <td class="tabular text-text-muted">
+        <td class="tabular whitespace-nowrap text-text-muted">
           <RouterLink :to="`/invoices/${submission.invoice_id}`" class="rounded-sm hover:text-text hover:underline focus-ring">
             N. {{ submission.invoice_number }}/{{ submission.invoice_year }}
           </RouterLink>
+          <span class="col-folded text-xs text-text-subtle">{{ whenOf(submission) }}</span>
         </td>
         <td class="max-w-0">
           <p class="truncate text-text">{{ submission.client_name }}</p>
@@ -107,9 +116,12 @@ function canResend(submission: TsSubmission): boolean {
           >
             {{ submission.status === 'non_inviata' ? submission.last_error : submission.outcome_message }}
           </p>
+          <p v-if="submissionNextStep(submission, canResend(submission))" class="mt-0.5 text-xs leading-snug text-text-muted whitespace-normal">
+            {{ submissionNextStep(submission, canResend(submission)) }}
+          </p>
         </td>
-        <td class="hidden font-mono text-xs text-text-muted xl:table-cell">{{ submission.protocol ?? '—' }}</td>
-        <td class="tabular text-sm text-text-subtle">{{ formatStsTimestamp(submission.resolved_at ?? submission.last_attempt_at ?? submission.created_at) }}</td>
+        <td class="col-tertiary font-mono text-xs text-text-muted">{{ submission.protocol ?? '—' }}</td>
+        <td class="col-secondary tabular whitespace-nowrap text-sm text-text-subtle">{{ whenOf(submission) }}</td>
         <td class="pr-4">
           <div class="flex justify-end">
             <AppButton
@@ -124,6 +136,7 @@ function canResend(submission: TsSubmission): boolean {
             </AppButton>
             <AppButton
               v-else-if="cancellableIds.has(submission.id)"
+              class="row-actions"
               variant="danger-quiet"
               size="sm"
               :icon="Ban"
