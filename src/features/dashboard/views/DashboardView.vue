@@ -21,8 +21,9 @@ import ThresholdMeter from '@/features/dashboard/components/ThresholdMeter.vue'
 import TaxSplit from '@/features/dashboard/components/TaxSplit.vue'
 import { useConfigStore } from '@/features/settings/store/config'
 import { errorMessage } from '@/common/store/toast'
-import { formatCurrency, formatDateShort, splitCurrency, ITALIAN_MONTHS } from '@/common/lib/format'
+import { formatCurrency, formatCurrencyCompact, formatDateShort, splitCurrency, ITALIAN_MONTHS } from '@/common/lib/format'
 import { collectionRate as collectionRateOf, greeting as greetingFor, previousMonth, taxEstimate as estimateTax, unbilledMonth, type UnbilledMonth } from '@/features/dashboard/lib/dashboard'
+import { issuedAverage, monthColumns } from '@/features/dashboard/lib/monthlyChart'
 import { summariseAttention, type Attention } from '@/features/invoice/lib/attention'
 import { draftByMonth, pendingByMonth } from '@/features/invoice/lib/monthlyPending'
 import { plural } from '@/common/lib/labels'
@@ -92,6 +93,9 @@ const taxEstimate = computed(() => {
 const attention = computed<Attention>(() => summariseAttention(yearInvoices.value))
 const monthlyPending = computed(() => pendingByMonth(yearInvoices.value))
 const monthlyDrafts = computed(() => draftByMonth(yearInvoices.value))
+const chartCurrentMonth = computed(() => (selectedYear.value === currentYear ? currentMonth : null))
+const columns = computed(() => monthColumns(data.value?.monthly_revenue ?? [], monthlyPending.value, monthlyDrafts.value))
+const average = computed(() => issuedAverage(columns.value, chartCurrentMonth.value))
 const nothingToDo = computed(
   () => attention.value.overdue.count === 0 && attention.value.drafts.count === 0 && unbilled.value === null,
 )
@@ -122,12 +126,15 @@ onMounted(load)
       <!-- Loading: the same shapes the page will have. -->
       <div v-if="loading" class="space-y-5" role="status" aria-busy="true" aria-live="polite">
         <span class="sr-only">Caricamento della panoramica</span>
-        <div class="grid grid-cols-[18rem_1fr] gap-5 rounded-card border border-border bg-surface-raised p-6">
+        <div class="grid gap-5 rounded-card border border-border bg-surface-raised p-6 @min-[48rem]/pane:grid-cols-[20rem_1fr]">
           <div class="space-y-3"><div class="skeleton h-3 w-24" /><div class="skeleton h-12 w-48" /><div class="skeleton h-3 w-32" /></div>
           <div class="skeleton h-48" />
         </div>
-        <div class="grid grid-cols-3 gap-5">
-          <div v-for="index in 3" :key="index" class="h-52 rounded-card border border-border bg-surface-raised p-5"><div class="skeleton h-3 w-24" /></div>
+        <div class="grid gap-5 @min-[44rem]/pane:grid-cols-2">
+          <div v-for="index in 2" :key="index" class="h-64 rounded-card border border-border bg-surface-raised p-5"><div class="skeleton h-3 w-24" /></div>
+        </div>
+        <div class="grid gap-5 @min-[56rem]/pane:grid-cols-[minmax(20rem,26rem)_minmax(0,1fr)]">
+          <div v-for="index in 2" :key="index" class="h-64 rounded-card border border-border bg-surface-raised p-5"><div class="skeleton h-3 w-24" /></div>
         </div>
       </div>
 
@@ -142,8 +149,8 @@ onMounted(load)
 
       <div v-else-if="data" class="space-y-5">
         <!-- ── The year in one sheet: the hero figure and its months ─────────── -->
-        <AppCard class="settle grid grid-cols-1 lg:grid-cols-[19rem_1fr]" :padded="false">
-          <div class="hero-figure relative flex flex-col overflow-hidden rounded-l-card p-6 lg:pr-6">
+        <AppCard class="settle grid grid-cols-1 @min-[48rem]/pane:grid-cols-[20rem_1fr]" :padded="false">
+          <div class="hero-figure relative flex flex-col overflow-hidden rounded-t-card p-6 @min-[48rem]/pane:rounded-l-card @min-[48rem]/pane:rounded-tr-none">
             <p class="label-quiet flex items-center gap-2">
               <span class="icon-chip icon-chip-sm" aria-hidden="true"><Receipt :size="13" :stroke-width="1.9" /></span>
               Fatturato {{ selectedYear }}
@@ -156,42 +163,44 @@ onMounted(load)
               {{ plural(data.total_invoices, 'fattura', 'fatture') }}<template v-if="data.draft_invoices > 0">, di cui {{ plural(data.draft_invoices, 'bozza', 'bozze') }}</template>
             </p>
 
-            <dl class="mt-auto space-y-4 pt-8">
-              <div>
-                <div class="flex items-baseline justify-between">
-                  <dt class="label-quiet">Incassato</dt>
-                  <dd class="tabular text-xs text-text-subtle">{{ collectionRate }}%</dd>
+            <div class="mt-auto pt-6">
+              <dl class="grid grid-cols-2 gap-x-4">
+                <div class="min-w-0">
+                  <dt class="label-quiet">Incassato <span class="tabular text-text-subtle">{{ collectionRate }}%</span></dt>
+                  <dd class="tabular mt-0.5 truncate text-lg font-semibold text-text">{{ formatCurrency(data.paid_revenue) }}</dd>
                 </div>
-                <dd class="tabular mt-0.5 text-lg font-semibold text-text">{{ formatCurrency(data.paid_revenue) }}</dd>
-                <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-safe/15">
-                  <div class="h-full rounded-full bg-safe transition-[width] duration-700 ease-out-expo" :style="{ width: `${collectionRate}%` }" />
+                <div class="min-w-0">
+                  <dt class="label-quiet">Da incassare</dt>
+                  <dd class="tabular mt-0.5 truncate text-lg font-semibold text-text">{{ formatCurrency(data.unpaid_revenue) }}</dd>
                 </div>
+              </dl>
+              <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-safe/15" aria-hidden="true">
+                <div class="h-full rounded-full bg-safe transition-[width] duration-700 ease-out-expo" :style="{ width: `${collectionRate}%` }" />
               </div>
-              <div>
-                <dt class="label-quiet">Da incassare</dt>
-                <dd class="tabular mt-0.5 text-lg font-semibold text-text">{{ formatCurrency(data.unpaid_revenue) }}</dd>
-              </div>
-            </dl>
+            </div>
           </div>
 
-          <div class="flex flex-col border-t border-border lg:border-t-0 lg:border-l">
-            <CardHeader title="Fatturato per mese" subtitle="Incassato, da incassare e bozze, per mese di emissione" :icon="BarChart3" />
-            <MonthlyBars
-              class="flex-1 px-5 pb-5"
-              :months="data.monthly_revenue" :pending="monthlyPending" :drafts="monthlyDrafts" :current-month="selectedYear === currentYear ? currentMonth : null" />
+          <div class="flex flex-col border-t border-border @min-[48rem]/pane:border-t-0 @min-[48rem]/pane:border-l">
+            <CardHeader title="Fatturato per mese" subtitle="Incassato, da incassare e bozze" :icon="BarChart3">
+              <p v-if="average !== null" class="flex items-center gap-2 whitespace-nowrap text-xs text-text-subtle">
+                <span class="w-3.5 border-t border-dashed border-accent" aria-hidden="true" />
+                Media mensile <span class="tabular font-semibold text-text">{{ formatCurrencyCompact(average) }}</span>
+              </p>
+            </CardHeader>
+            <MonthlyBars class="flex-1 px-5 pb-5" :columns="columns" :average="average" :current-month="chartCurrentMonth" />
           </div>
         </AppCard>
 
-        <!-- ── Three instruments: ceiling, tax, to-do ──────────────────────── -->
-        <div class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-          <AppCard v-if="isForfettario" class="settle" :padded="false" style="--settle: 1">
-            <CardHeader title="Soglia forfettario" :subtitle="`Compensi fatturati nel ${selectedYear}`" :icon="Gauge" />
-            <div class="px-5 pb-5">
-              <ThresholdMeter :amount="data.total_net_revenue" :year="selectedYear" />
+        <!-- ── Two instruments: ceiling and tax ────────────────────────────── -->
+        <div class="grid grid-cols-1 gap-5 @min-[44rem]/pane:grid-cols-2">
+          <AppCard v-if="isForfettario" class="settle flex flex-col" :padded="false" style="--settle: 1">
+            <CardHeader title="Soglia forfettario" :subtitle="`Compensi fatturati nel ${selectedYear}, esclusi bollo e ENPAP`" :icon="Gauge" />
+            <div class="flex flex-1 flex-col px-5 pb-5">
+              <ThresholdMeter class="flex-1" :amount="data.total_net_revenue" :total-invoiced="data.total_revenue" :year="selectedYear" />
             </div>
           </AppCard>
 
-          <AppCard class="settle flex flex-col" :padded="false" style="--settle: 2">
+          <AppCard class="settle flex flex-col" :class="isForfettario ? '' : '@min-[44rem]/pane:col-span-2'" :padded="false" style="--settle: 2">
             <CardHeader title="Stima fiscale" :subtitle="`Su ${formatCurrency(data.total_net_revenue)} di compensi`" :icon="Calculator" tone="safe" />
             <div class="flex flex-1 flex-col px-5 pb-5">
               <template v-if="taxEstimate">
@@ -201,10 +210,13 @@ onMounted(load)
                 </div>
                 <p class="mt-auto pt-4 text-2xs text-text-subtle">Stima indicativa: non sostituisce il parere del commercialista.</p>
               </template>
-              <p v-else class="text-sm text-text-muted">La stima appare con la prima fattura dell'anno.</p>
+              <p v-else class="flex flex-1 items-center justify-center text-center text-sm text-text-muted">La stima appare con la prima fattura dell'anno.</p>
             </div>
           </AppCard>
+        </div>
 
+        <!-- ── To do beside the latest invoices ────────────────────────────── -->
+        <div class="grid grid-cols-1 gap-5 @min-[56rem]/pane:grid-cols-[minmax(20rem,26rem)_minmax(0,1fr)]">
           <AppCard class="settle flex flex-col" :padded="false" style="--settle: 3">
             <CardHeader title="Da fare" subtitle="Quello che aspetta te" :icon="ListChecks" :tone="attention.overdue.count > 0 ? 'danger' : 'accent'" />
             <div v-if="nothingToDo" class="flex flex-1 flex-col items-center justify-center px-5 pb-8 pt-4 text-center">
@@ -267,44 +279,44 @@ onMounted(load)
               </li>
             </ul>
           </AppCard>
+
+          <AppCard class="settle" :padded="false" style="--settle: 4">
+            <CardHeader title="Fatture recenti" :subtitle="`Le ultime emesse nel ${selectedYear}`" :icon="FileText">
+              <AppButton variant="ghost" size="sm" :icon-right="ArrowRight" to="/invoices">Tutte le fatture</AppButton>
+            </CardHeader>
+
+            <EmptyState
+              v-if="data.recent_invoices.length === 0"
+              :icon="FileText"
+              :bordered="false"
+              :title="`Nessuna fattura nel ${selectedYear}`"
+              description="Le fatture che emetti compariranno qui."
+            >
+              <AppButton variant="primary" to="/invoices/new">Nuova fattura</AppButton>
+            </EmptyState>
+
+            <ul v-else class="border-t border-border">
+              <li v-for="invoice in data.recent_invoices" :key="invoice.id" class="border-b border-border last:border-b-0">
+                <button
+                  type="button"
+                  class="grid h-row w-full grid-cols-[1.25rem_minmax(0,1fr)_5.5rem_6rem] items-center gap-3 px-5 text-left transition-[background-color,box-shadow] hover:bg-surface-hover hover:shadow-[inset_2px_0_0_var(--accent)] focus-ring"
+                  @click="router.push(`/invoices/${invoice.id}`)"
+                >
+                  <InvoiceSeal :status="invoice.status" :issue-date="invoice.issue_date" :due-date="invoice.due_date" :size="18" />
+                  <span class="flex min-w-0 items-center gap-2.5">
+                    <PatientMonogram :name="invoice.client_name" size="sm" />
+                    <span class="min-w-0">
+                      <span class="block truncate text-base text-text">{{ invoice.client_name }}</span>
+                      <span class="tabular block truncate text-xs text-text-subtle">N. {{ invoice.invoice_number }} · {{ formatDateShort(invoice.issue_date) }}</span>
+                    </span>
+                  </span>
+                  <span class="tabular text-right text-base font-medium text-text">{{ formatCurrency(invoice.total_due) }}</span>
+                  <span class="flex justify-end"><StatusBadge type="invoice" :status="invoice.status" /></span>
+                </button>
+              </li>
+            </ul>
+          </AppCard>
         </div>
-
-        <!-- ── Recent invoices ─────────────────────────────────────────────── -->
-        <AppCard class="settle" :padded="false" style="--settle: 4">
-          <CardHeader title="Fatture recenti" :subtitle="`Le ultime emesse nel ${selectedYear}`" :icon="FileText">
-            <AppButton variant="ghost" size="sm" :icon-right="ArrowRight" to="/invoices">Tutte le fatture</AppButton>
-          </CardHeader>
-
-          <EmptyState
-            v-if="data.recent_invoices.length === 0"
-            :icon="FileText"
-            :bordered="false"
-            :title="`Nessuna fattura nel ${selectedYear}`"
-            description="Le fatture che emetti compariranno qui."
-          >
-            <AppButton variant="primary" to="/invoices/new">Nuova fattura</AppButton>
-          </EmptyState>
-
-          <ul v-else class="border-t border-border">
-            <li v-for="invoice in data.recent_invoices" :key="invoice.id" class="border-b border-border last:border-b-0">
-              <button
-                type="button"
-                class="grid h-row w-full grid-cols-[1.25rem_5.5rem_1fr_4.5rem_7rem_6.5rem] items-center gap-4 px-5 text-left transition-[background-color,box-shadow] hover:bg-surface-hover hover:shadow-[inset_2px_0_0_var(--accent)] focus-ring"
-                @click="router.push(`/invoices/${invoice.id}`)"
-              >
-                <InvoiceSeal :status="invoice.status" :issue-date="invoice.issue_date" :due-date="invoice.due_date" :size="18" />
-                <span class="tabular text-sm text-text-muted">N. {{ invoice.invoice_number }}</span>
-                <span class="flex min-w-0 items-center gap-2.5">
-                  <PatientMonogram :name="invoice.client_name" size="sm" />
-                  <span class="truncate text-base text-text">{{ invoice.client_name }}</span>
-                </span>
-                <span class="text-sm text-text-subtle">{{ formatDateShort(invoice.issue_date) }}</span>
-                <span class="tabular text-right text-base font-medium text-text">{{ formatCurrency(invoice.total_due) }}</span>
-                <span class="flex justify-end"><StatusBadge type="invoice" :status="invoice.status" /></span>
-              </button>
-            </li>
-          </ul>
-        </AppCard>
       </div>
     </div>
   </div>

@@ -6,10 +6,16 @@
  * severity (ink → warn → danger) and the track stays a lighter step of it.
  */
 import { computed } from 'vue'
-import { FORFETTARIO_HARD_THRESHOLD, FORFETTARIO_THRESHOLD, readThreshold } from '@/features/dashboard/lib/forfettario'
+import { FORFETTARIO_HARD_THRESHOLD, FORFETTARIO_THRESHOLD, readThreshold, thresholdBasisNote } from '@/features/dashboard/lib/forfettario'
 import { formatCurrency, formatCurrencyCompact } from '@/common/lib/format'
 
-const props = defineProps<{ amount: number; year: number }>()
+const props = defineProps<{
+  /** Compensi of the year: what the ceiling is measured on. */
+  amount: number
+  /** Everything invoiced in the year, stamp duty and ENPAP included. */
+  totalInvoiced: number
+  year: number
+}>()
 
 const reading = computed(() => readThreshold(props.amount, props.year))
 
@@ -32,6 +38,7 @@ const TONE = {
 } as const
 
 const tone = computed(() => TONE[reading.value.level])
+const basisNote = computed(() => thresholdBasisNote(props.amount, props.totalInvoiced))
 
 const sentence = computed(() => {
   const { projection, level, amount } = reading.value
@@ -54,7 +61,7 @@ const facts = computed(() => {
 </script>
 
 <template>
-  <div>
+  <div class="flex flex-col">
     <p class="text-2xl font-semibold tracking-[-0.01em] text-text">
       {{ formatCurrency(amount) }}
       <span class="text-base font-normal text-text-subtle">su {{ formatCurrencyCompact(FORFETTARIO_THRESHOLD) }}</span>
@@ -87,13 +94,16 @@ const facts = computed(() => {
     </div>
 
     <p class="mt-3 text-sm text-text-muted">{{ sentence }}</p>
+    <p v-if="basisNote" class="mt-1.5 text-sm text-text-subtle">{{ basisNote }}</p>
 
-    <dl class="mt-5 grid grid-cols-3 divide-x divide-border rounded-control bg-surface-sunken/60 py-2.5 ring-1 ring-inset ring-border">
-      <div v-for="fact in facts" :key="fact.label" class="px-3 text-center">
-        <dt class="text-2xs text-text-subtle">{{ fact.label }}</dt>
-        <dd class="tabular mt-0.5 text-md font-semibold text-text">{{ fact.value }}</dd>
-      </div>
-    </dl>
+    <div class="mt-auto pt-5">
+      <dl class="grid grid-cols-3 divide-x divide-border rounded-control bg-surface-sunken/60 py-2.5 ring-1 ring-inset ring-border">
+        <div v-for="fact in facts" :key="fact.label" class="px-3 text-center">
+          <dt class="text-2xs text-text-subtle">{{ fact.label }}</dt>
+          <dd class="tabular mt-0.5 text-md font-semibold text-text">{{ fact.value }}</dd>
+        </div>
+      </dl>
+    </div>
   </div>
 </template>
 

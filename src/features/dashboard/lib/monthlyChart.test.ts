@@ -7,7 +7,6 @@ import {
   issuedAverage,
   monthColumns,
   segmentShare,
-  yearSplit,
 } from './monthlyChart'
 
 const month = (number: number, revenue: number): MonthlyRevenue => ({ month: number, month_name: `m${number}`, revenue, invoice_count: revenue > 0 ? 1 : 0 })
@@ -53,10 +52,9 @@ describe('shape', () => {
     expect(isEmptySlot(empty, null)).toBe(false)
   })
 
-  it('splits a column into its segments and the year into its totals', () => {
+  it('splits a column into its segments', () => {
     const [column] = monthColumns([month(1, 75)], [{ amount: 25, count: 1 }], [])
     expect(segmentShare(column, column.pending)).toBe('25%')
     expect(segmentShare(empty, 0)).toBe('0%')
-    expect(yearSplit([column, small])).toEqual({ paid: 76, pending: 25, draft: 0 })
   })
 })

@@ -4,6 +4,8 @@
  * psychologist on forfettario watches this number more than any other.
  */
 
+import { formatCurrency } from '@/common/lib/format'
+
 export const FORFETTARIO_THRESHOLD = 85_000
 export const FORFETTARIO_HARD_THRESHOLD = 100_000
 
@@ -52,4 +54,13 @@ export function readThreshold(amountSoFar: number, year: number, today: Date = n
   if (amountSoFar > FORFETTARIO_THRESHOLD) level = 'over'
   else if (heading > FORFETTARIO_THRESHOLD || ratio >= NEAR_RATIO) level = 'near'
   return { amount: amountSoFar, projection, level, ratio }
+}
+
+/**
+ * Why the meter's figure is lower than the year's invoiced total: stamp duty and the ENPAP
+ * contribution are invoiced but are not compensi. Null when the two figures coincide.
+ */
+export function thresholdBasisNote(compensi: number, totalInvoiced: number): string | null {
+  if (totalInvoiced - compensi < 0.005) return null
+  return `Il totale fatturato (${formatCurrency(totalInvoiced)}) comprende anche bollo e contributo ENPAP, che non contano per la soglia.`
 }

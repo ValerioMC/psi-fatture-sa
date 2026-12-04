@@ -8,18 +8,13 @@
  * stay empty slots: no data is not zero.
  */
 import { computed, nextTick, ref } from 'vue'
-import type { MonthlyRevenue } from '@/features/dashboard/model/dashboard'
-import type { MonthPending } from '@/features/invoice/lib/monthlyPending'
 import { niceCeiling } from '@/features/dashboard/lib/dashboard'
 import {
   bestMonth,
   heightShare,
   isEmptySlot,
   isFutureMonth,
-  issuedAverage,
-  monthColumns,
   segmentShare,
-  yearSplit,
   type MonthColumn,
 } from '@/features/dashboard/lib/monthlyChart'
 import { formatCurrency, formatCurrencyCompact } from '@/common/lib/format'
@@ -27,11 +22,9 @@ import { plural } from '@/common/lib/labels'
 import { placeTooltip, visibleTopOf, type TooltipPlacement } from '@/common/lib/tooltipPlacement'
 
 const props = defineProps<{
-  months: readonly MonthlyRevenue[]
-  /** Index 0 is January; issued or overdue invoices not yet paid. */
-  pending: readonly MonthPending[]
-  /** Index 0 is January; draft invoices, not yet issued. */
-  drafts: readonly MonthPending[]
+  columns: readonly MonthColumn[]
+  /** The monthly average the columns are read against, drawn as a dashed line; null when there is none yet. */
+  average: number | null
   /** 1-12 when the year shown is the current one, else null. */
   currentMonth: number | null
 }>()
@@ -40,13 +33,9 @@ const hovered = ref<number | null>(null)
 /** Per month, so a tooltip fading out keeps its place while the next one opens. */
 const placements = ref<Record<number, TooltipPlacement>>({})
 
-const columns = computed(() => monthColumns(props.months, props.pending, props.drafts))
-const axisMax = computed(() => niceCeiling(Math.max(...columns.value.map((column) => column.total), 0)))
+const axisMax = computed(() => niceCeiling(Math.max(...props.columns.map((column) => column.total), 0)))
 const ticks = computed(() => [1, 0.75, 0.5, 0.25, 0].map((share) => axisMax.value * share))
-/** The line the columns are read against. */
-const average = computed(() => issuedAverage(columns.value, props.currentMonth))
-const best = computed(() => bestMonth(columns.value, props.currentMonth))
-const split = computed(() => yearSplit(columns.value))
+const best = computed(() => bestMonth(props.columns, props.currentMonth))
 
 function heightOf(column: MonthColumn): string {
   return `${heightShare(column, axisMax.value)}%`
@@ -104,7 +93,7 @@ const MONTH_ABBR = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set
 
 <template>
   <div class="@container/chart relative flex flex-col">
-    <div class="flex min-h-52 flex-1 gap-3 pt-6">
+    <div class="flex min-h-44 flex-1 gap-3 pt-6">
       <!-- Y axis: clean ticks, right-aligned, recessive. -->
       <div class="tabular flex w-10 shrink-0 flex-col justify-between pb-6 text-right text-2xs text-text-subtle" aria-hidden="true">
         <span v-for="tick in ticks" :key="tick" class="-translate-y-1/2 leading-none">{{ formatCurrencyCompact(tick) }}</span>
@@ -231,30 +220,6 @@ const MONTH_ABBR = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set
         />
       </div>
     </div>
-
-    <!-- Legend doubles as the year's split: what each mark means, and how much of it there is. -->
-    <dl class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-border pt-3.5 pl-[3.25rem] text-xs">
-      <div class="flex items-center gap-2">
-        <span class="swatch-paid size-2.5 rounded-[3px]" aria-hidden="true" />
-        <dt class="text-text-muted">Incassato</dt>
-        <dd class="tabular font-semibold text-text">{{ formatCurrencyCompact(split.paid) }}</dd>
-      </div>
-      <div v-if="split.pending > 0" class="flex items-center gap-2">
-        <span class="pending size-2.5 rounded-[3px] text-warn ring-1 ring-warn/40 ring-inset" aria-hidden="true" />
-        <dt class="text-text-muted">Da incassare</dt>
-        <dd class="tabular font-semibold text-text">{{ formatCurrencyCompact(split.pending) }}</dd>
-      </div>
-      <div v-if="split.draft > 0" class="flex items-center gap-2">
-        <span class="draft size-2.5 rounded-[3px] text-text-muted" aria-hidden="true" />
-        <dt class="text-text-muted">In bozza</dt>
-        <dd class="tabular font-semibold text-text">{{ formatCurrencyCompact(split.draft) }}</dd>
-      </div>
-      <div v-if="average !== null" class="flex items-center gap-2">
-        <span class="w-3.5 border-t border-dashed border-accent" aria-hidden="true" />
-        <dt class="text-text-muted">Media mensile</dt>
-        <dd class="tabular font-semibold text-text">{{ formatCurrencyCompact(average) }}</dd>
-      </div>
-    </dl>
 
     <!-- The table view: every value, for screen readers. -->
     <table class="sr-only">

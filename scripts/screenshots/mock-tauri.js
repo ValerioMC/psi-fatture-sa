@@ -147,6 +147,27 @@
     }
   }
 
+  // Stress states for the design review, all off by default: set the flag before this script runs.
+  if (window.__MOCK_UNDER_THRESHOLD) {
+    const kept = invoices.filter((i) => i.year !== TY || i.id % 3 === 0 || i.status === 'draft')
+    invoices.splice(0, invoices.length, ...kept)
+  }
+  if (window.__MOCK_NO_INVOICES) {
+    invoices.length = 0
+    appointments.length = 0
+  }
+  if (window.__MOCK_BUSY_DAY) {
+    const others = appointments.filter((a) => a.date !== todayIso)
+    appointments.splice(0, appointments.length, ...others)
+    const longName = 'Esposito De Santis-Fontana Maria Concetta Annunziata'
+    for (let k = 0; k < 11; k++) {
+      const c = weekly[k]
+      const start = `${pad(8 + k)}:00`
+      appointments.push({ id: apptId++, client_id: c.id, client_name: k === 3 ? longName : clientName(c), service_id: 1, service_name: services[0].name, date: todayIso, start_time: start, end_time: `${pad(8 + k)}:50`,
+        status: k < 4 ? 'completed' : 'scheduled', notes: k === 5 ? 'Portare il referto del neurologo e il modulo firmato' : '', created_at: todayIso, updated_at: todayIso })
+    }
+  }
+
   const MONTHS = ['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre']
   const clone = (x) => JSON.parse(JSON.stringify(x))
   // ── Sistema TS: a simulated queue and remote store over the demo invoices ──

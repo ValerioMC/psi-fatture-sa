@@ -1,6 +1,6 @@
 /**
  * The monthly chart's figures: one column per month stacking paid, pending and draft,
- * the average and best month over the months already lived, and the year's split.
+ * and the average and best month over the months already lived.
  */
 import type { MonthlyRevenue } from '@/features/dashboard/model/dashboard'
 import type { MonthPending } from '@/features/invoice/lib/monthlyPending'
@@ -18,12 +18,6 @@ export interface MonthColumn {
   total: number
   /** Paid and pending only: what is really invoiced, the basis for the average and the best month. */
   issued: number
-}
-
-export interface YearSplit {
-  paid: number
-  pending: number
-  draft: number
 }
 
 const NOTHING: MonthPending = { amount: 0, count: 0 }
@@ -80,13 +74,6 @@ export function bestMonth(columns: readonly MonthColumn[], currentMonth: number 
     null,
   )
   return best?.month ?? null
-}
-
-export function yearSplit(columns: readonly MonthColumn[]): YearSplit {
-  return columns.reduce<YearSplit>(
-    (split, column) => ({ paid: split.paid + column.paid, pending: split.pending + column.pending, draft: split.draft + column.draft }),
-    { paid: 0, pending: 0, draft: 0 },
-  )
 }
 
 /** The column's height as a share of the axis; a non-zero column never collapses below a sliver. */

@@ -171,7 +171,9 @@ neutral sans that disappears into the task.
 Fixed 248px sidebar and a fluid working area whose gutter breathes with the window
 (`clamp(1.25rem, 2.4vw, 3rem)`); content stops growing at 124rem. Side-by-side columns depend on the
 width of the content area, not the window: container queries on `pane`, `settings` and `section`. The
-side column drops below before the main fields narrow. One row height for lists (44px) and one control
+side column drops below before the main fields narrow. A page's grids switch on the pane's width
+(`@min-[44rem]/pane:grid-cols-2`), never on the window's (`md:`, `xl:`), because the sidebar takes
+248px of it. One row height for lists (44px) and one control
 height (36px, 30px small). Window minimum: 900x600.
 
 **Sidebar at narrow widths (decided).** At 248px it takes 27% of a 900px window and truncates
