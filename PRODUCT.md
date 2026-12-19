@@ -25,7 +25,7 @@ rejected submission and no surprise at the threshold.
 - **Local and private.** The data is a SQLite file on the user's computer; no cloud account and no
   third-party service sees patient data. Passwords and the PIN are encrypted on the machine.
 - **Free.** No account and no subscription.
-- **Made for psychologists.** ENPAP 2%, stamp duty, patient consent for the Sistema TS, the agenda
+- **Made for psychologists.** ENPAP, stamp duty, patient consent for the Sistema TS, the agenda
   feeding the monthly invoices, and free PEC from psypec.it.
 
 ## Operating Context

@@ -140,9 +140,15 @@ def r2(v: float) -> float:
     return round(v, 2)
 
 
-def calc_invoice_totals(total_net: float, apply_enpap: bool = True) -> dict:
-    """Compute forfettario invoice totals (no VAT, 2% ENPAP, marca da bollo)."""
-    enpap        = r2(total_net * 0.02) if apply_enpap else 0.0
+def enpap_rate_for_year(year: int) -> float:
+    """ENPAP integrative contribution in force for an issue year, in percent."""
+    return 4.0 if year >= 2027 else 2.0
+
+
+def calc_invoice_totals(total_net: float, year: int, apply_enpap: bool = True) -> dict:
+    """Compute forfettario invoice totals (no VAT, ENPAP at the issue year's rate, marca da bollo)."""
+    enpap_rate   = enpap_rate_for_year(year)
+    enpap        = r2(total_net * enpap_rate / 100) if apply_enpap else 0.0
     total_gross  = r2(total_net + enpap)
     ritenuta     = 0.0
     bollo        = 2.00 if total_net > 77.47 else 0.0
@@ -151,6 +157,7 @@ def calc_invoice_totals(total_net: float, apply_enpap: bool = True) -> dict:
         "total_net":        r2(total_net),
         "total_tax":        0.0,
         "contributo_enpap": enpap,
+        "enpap_rate":       enpap_rate,
         "ritenuta_acconto": ritenuta,
         "marca_da_bollo":   int(bollo > 0),
         "total_gross":      total_gross,
@@ -493,7 +500,7 @@ def insert_invoices(
             })
 
         total_net  = r2(total_net)
-        totals     = calc_invoice_totals(total_net, apply_enpap=True)
+        totals     = calc_invoice_totals(total_net, year, apply_enpap=True)
         issue_date = last_day_of_month(year, month).isoformat()
         status, paid_date = invoice_status_for_month(year, month)
         payment    = random.choice(PAYMENT_METHODS)
@@ -505,14 +512,14 @@ def insert_invoices(
             INSERT INTO invoices
                 (client_id, invoice_number, year, issue_date, due_date, status,
                  payment_method, notes, apply_enpap,
-                 contributo_enpap, ritenuta_acconto, marca_da_bollo,
+                 contributo_enpap, enpap_rate, ritenuta_acconto, marca_da_bollo,
                  total_net, total_tax, total_gross, total_due, paid_date)
-            VALUES (?,?,?,?,NULL,?,?,?,1,?,?,?,?,?,?,?,?)
+            VALUES (?,?,?,?,NULL,?,?,?,1,?,?,?,?,?,?,?,?,?)
         """, (
             client_id, inv_number, year, issue_date, status,
             payment, "",
-            totals["contributo_enpap"], totals["ritenuta_acconto"],
-            totals["marca_da_bollo"],   totals["total_net"],
+            totals["contributo_enpap"], totals["enpap_rate"],
+            totals["ritenuta_acconto"], totals["marca_da_bollo"],   totals["total_net"],
             totals["total_tax"],        totals["total_gross"],
             totals["total_due"],        paid_date,
         ))

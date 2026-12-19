@@ -88,11 +88,13 @@
   }
 
   const round2 = (v) => Math.round(v * 100) / 100
-  const totals = (lines, enpap) => {
+  const enpapRateFor = (issueDate) => (Number(issueDate.slice(0, 4)) >= 2027 ? 4 : 2)
+  const totals = (lines, enpap, issueDate) => {
     const net = round2(lines.reduce((s, l) => s + l.quantity * l.unit_price, 0))
-    const c = enpap ? round2(net * 0.02) : 0
+    const enpapRate = enpapRateFor(issueDate)
+    const c = enpap ? round2(net * enpapRate / 100) : 0
     const bollo = net > 77.47
-    return { total_net: net, total_tax: 0, contributo_enpap: c, ritenuta_acconto: 0, marca_da_bollo: bollo, total_gross: round2(net + c), total_due: round2(net + c + (bollo ? 2 : 0)) }
+    return { total_net: net, total_tax: 0, contributo_enpap: c, enpap_rate: enpapRate, ritenuta_acconto: 0, marca_da_bollo: bollo, total_gross: round2(net + c), total_due: round2(net + c + (bollo ? 2 : 0)) }
   }
 
   const invoices = []
@@ -116,7 +118,7 @@
         const recent = y === TY && m >= TM - 1
         if (recent) status = rand() < 0.35 ? 'paid' : 'issued'
         if (y === TY && m === TM - 2 && rand() < 0.08) status = 'issued'
-        const t = totals(lines, true)
+        const t = totals(lines, true, issue)
         invoices.push({
           id: nextId, client_id: c.id, client_name: clientName(c), invoice_number: String(counters[y]), year: y, issue_date: issue, due_date: due,
           status, payment_method: rand() < 0.8 ? 'bonifico' : 'pos', notes: '', apply_enpap: true, hide_quantity: false, ...t,
@@ -132,7 +134,7 @@
     const lines = [{ id: nextId * 10, service_id: 1, description: svc.name, quantity: 1, unit_price: 80, vat_rate: 0, line_total: 80 }]
     counters[TY] = (counters[TY] ?? 0) + 1
     invoices.push({ id: nextId, client_id: c.id, client_name: clientName(c), invoice_number: String(counters[TY]), year: TY, issue_date: iso(TY, TM, Math.max(1, TD - 3)), due_date: undefined,
-      status: c.id === 47 ? 'cancelled' : 'draft', payment_method: 'bonifico', notes: '', apply_enpap: true, hide_quantity: false, ...totals(lines, true), lines, created_at: todayIso, updated_at: todayIso })
+      status: c.id === 47 ? 'cancelled' : 'draft', payment_method: 'bonifico', notes: '', apply_enpap: true, hide_quantity: false, ...totals(lines, true, iso(TY, TM, Math.max(1, TD - 3))), lines, created_at: todayIso, updated_at: todayIso })
     nextId++
   }
 
@@ -398,10 +400,10 @@
     list_invoices: ({ filters }) => invoices.filter((i) => (!filters.year || i.year === filters.year) && (!filters.status || i.status === filters.status) && (!filters.client_id || i.client_id === filters.client_id) && (!filters.search || (i.client_name + i.invoice_number).toLowerCase().includes(filters.search.toLowerCase())))
       .sort((a, b) => b.issue_date.localeCompare(a.issue_date) || Number(b.invoice_number) - Number(a.invoice_number)),
     get_invoice: ({ id }) => invoices.find((i) => i.id === id),
-    update_invoice: ({ input }) => { const i = invoices.findIndex((x) => x.id === input.id); invoices[i] = { ...invoices[i], ...input, lines: input.lines.map((l) => ({ ...l, line_total: l.quantity * l.unit_price })), ...totals(input.lines, input.apply_enpap) }; return invoices[i] },
-    create_invoice: ({ input }) => { const inv = { hide_quantity: false, ...input, id: nextId++, invoice_number: String(++counters[TY]), year: TY, client_name: clientName(clients.find((c) => c.id === input.client_id)), lines: input.lines.map((l) => ({ ...l, line_total: l.quantity * l.unit_price })), ...totals(input.lines, input.apply_enpap) }; invoices.push(inv); return inv },
+    update_invoice: ({ input }) => { const i = invoices.findIndex((x) => x.id === input.id); invoices[i] = { ...invoices[i], ...input, lines: input.lines.map((l) => ({ ...l, line_total: l.quantity * l.unit_price })), ...totals(input.lines, input.apply_enpap, input.issue_date) }; return invoices[i] },
+    create_invoice: ({ input }) => { const inv = { hide_quantity: false, ...input, id: nextId++, invoice_number: String(++counters[TY]), year: TY, client_name: clientName(clients.find((c) => c.id === input.client_id)), lines: input.lines.map((l) => ({ ...l, line_total: l.quantity * l.unit_price })), ...totals(input.lines, input.apply_enpap, input.issue_date) }; invoices.push(inv); return inv },
     delete_invoice: ({ id }) => { invoices.splice(invoices.findIndex((i) => i.id === id), 1) },
-    preview_invoice_totals: ({ lines, applyEnpap }) => { const t = totals(lines, applyEnpap); return { ...t, marca_da_bollo: t.marca_da_bollo ? 2 : 0 } },
+    preview_invoice_totals: ({ lines, applyEnpap, issueDate }) => { const t = totals(lines, applyEnpap, issueDate); return { ...t, marca_da_bollo: t.marca_da_bollo ? 2 : 0 } },
     is_ts_invoice_out_of_date: () => false,
     get_backup_file_name: () => `PSI-Fatture-backup-${todayIso}.db`,
     export_backup: () => null,
@@ -428,7 +430,7 @@
       return Object.entries(by).map(([cid, list]) => {
         const svc = services.find((s) => s.id === list[0].service_id)
         const lines = [{ service_id: svc.id, description: `${svc.name} — ${MONTHS[month - 1].toLowerCase()} ${year}`, quantity: list.length, unit_price: svc.default_price, vat_rate: 0 }]
-        const t = totals(lines, true)
+        const t = totals(lines, true, iso(year, month, 1))
         return { client_id: Number(cid), client_name: list[0].client_name, appointment_count: list.length, lines, estimated_net: t.total_net, estimated_due: t.total_due, missing_price: false }
       }).sort((a, b) => a.client_name.localeCompare(b.client_name))
     },

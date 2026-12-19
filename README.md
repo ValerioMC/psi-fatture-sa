@@ -281,10 +281,12 @@ Solo il backend (`src-tauri/src/app/model/tax/tax_calculator.rs`) calcola i tota
 riepilogo del modulo li chiede mentre scrivi al comando `preview_invoice_totals`
 (`src/features/invoice/composables/useInvoiceTotals.ts`), lo stesso codice che poi salva la fattura.
 
-- **Base ENPAP 2%**: nel forfettario la marca da bollo addebitata al paziente è compenso
-  (Interpello AdE) e concorre alla base; nell'ordinario la base è il solo imponibile.
-  Impostazioni → Fatturazione → *Escludi la marca da bollo dal calcolo ENPAP* toglie il
-  bollo dalla base anche nel forfettario.
+- **Contributo ENPAP**: 2% per le fatture emesse fino al 31/12/2026, 4% dal 01/01/2027
+  (riforma ENPAP approvata il 04/11/2026). Il backend sceglie l'aliquota dall'anno della data di
+  emissione e la salva in `invoices.enpap_rate`: una fattura già emessa non cambia aliquota se la
+  data resta nello stesso anno. Nel forfettario la marca da bollo addebitata al paziente è
+  compenso (Interpello AdE) e concorre sempre alla base; nell'ordinario la base è il solo
+  imponibile.
 - **Importo a mano**: ogni riga ha un campo *Importo* che vale quantità × prezzo finché non
   lo si scrive a mano; da lì l'importo scritto (`invoice_lines.amount_override`) sostituisce
   il prodotto in tutti i calcoli, e in fattura la riga non mostra il prezzo unitario.
