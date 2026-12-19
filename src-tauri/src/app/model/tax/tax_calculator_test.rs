@@ -9,19 +9,16 @@ fn line(quantity: i64, unit_price: f64, vat_rate: f64) -> InvoiceLineData {
     }
 }
 
-fn profile(tax_regime: TaxRegime, enpap_excludes_bollo: bool) -> TaxProfile {
-    TaxProfile {
-        tax_regime,
-        enpap_excludes_bollo,
-    }
+fn profile(tax_regime: TaxRegime) -> TaxProfile {
+    TaxProfile { tax_regime }
 }
 
 fn forfettario() -> TaxRules {
-    rules_for(&profile(TaxRegime::Forfettario, false), true)
+    rules_for(&profile(TaxRegime::Forfettario), true)
 }
 
 fn ordinario() -> TaxRules {
-    rules_for(&profile(TaxRegime::Ordinario, false), true)
+    rules_for(&profile(TaxRegime::Ordinario), true)
 }
 
 #[test]
@@ -37,24 +34,13 @@ fn forfettario_invoice_with_enpap_and_bollo() {
 }
 
 #[test]
-fn forfettario_can_leave_bollo_out_of_enpap_base() {
-    let rules = rules_for(&profile(TaxRegime::Forfettario, true), true);
-    let totals = calculate_invoice_totals(&[line(4, 70.0, 0.0)], &rules);
-    assert_eq!(totals.contributo_enpap, 5.60);
-    assert_eq!(totals.marca_da_bollo, 2.0);
-    assert_eq!(totals.total_due, 287.60);
-}
-
-#[test]
 fn ordinario_never_puts_bollo_in_enpap_base() {
     assert!(!ordinario().enpap_includes_bollo);
-    let opted_out = rules_for(&profile(TaxRegime::Ordinario, true), true);
-    assert!(!opted_out.enpap_includes_bollo);
 }
 
 #[test]
 fn enpap_rate_is_zero_when_not_applied() {
-    let rules = rules_for(&profile(TaxRegime::Forfettario, false), false);
+    let rules = rules_for(&profile(TaxRegime::Forfettario), false);
     let totals = calculate_invoice_totals(&[line(1, 100.0, 0.0)], &rules);
     assert_eq!(totals.contributo_enpap, 0.0);
     assert_eq!(totals.total_due, 102.0);
@@ -107,7 +93,7 @@ fn empty_lines_produce_zero_totals() {
 #[test]
 fn per_line_rounding_matches_stored_line_totals() {
     // 3 × 33.335 rounds per line first (100.01), not 100.005 → 100.0
-    let rules = rules_for(&profile(TaxRegime::Forfettario, false), false);
+    let rules = rules_for(&profile(TaxRegime::Forfettario), false);
     let totals = calculate_invoice_totals(&[line(3, 33.335, 0.0)], &rules);
     assert_eq!(totals.total_net, 100.01);
 }

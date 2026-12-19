@@ -88,7 +88,7 @@ describe('formFromInvoice', () => {
 
 describe('enpapDescription', () => {
   it('says whether the bollo enters the ENPAP base', () => {
-    expect(enpapDescription({ tax_regime: 'forfettario', enpap_excludes_bollo: false })).toContain('imponibile e marca da bollo')
-    expect(enpapDescription({ tax_regime: 'ordinario', enpap_excludes_bollo: false })).toContain('senza la marca da bollo')
+    expect(enpapDescription({ tax_regime: 'forfettario' })).toContain('imponibile e marca da bollo')
+    expect(enpapDescription({ tax_regime: 'ordinario' })).toContain('senza la marca da bollo')
   })
 })

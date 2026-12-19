@@ -15,7 +15,6 @@ export interface LineData {
 /** The profile settings that decide how an invoice is taxed. */
 export interface TaxProfile {
   tax_regime: string
-  enpap_excludes_bollo: boolean
 }
 
 /** The line's taxable amount: the hand-typed one when set, otherwise quantity × unit price. */
@@ -32,10 +31,10 @@ export function hasAmountOverride(line: LineData): line is LineData & { amount_o
 
 /**
  * Whether the bollo concurs to the ENPAP base: in the forfettario regime it is
- * compenso (Interpello AdE) unless the profile opts out; in ordinario never.
+ * compenso (Interpello AdE); in ordinario never.
  */
 export function enpapIncludesBollo(profile: TaxProfile): boolean {
-  return profile.tax_regime === 'forfettario' && !profile.enpap_excludes_bollo
+  return profile.tax_regime === 'forfettario'
 }
 
 /**

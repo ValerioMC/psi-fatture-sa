@@ -11,6 +11,7 @@ mod m20240801_add_terms_acceptances;
 mod m20240901_add_whatsapp;
 mod m20241001_drop_whatsapp;
 mod m20241101_add_ts_document_fingerprint;
+mod m20241201_drop_enpap_excludes_bollo;
 
 pub struct Migrator;
 
@@ -29,6 +30,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20240901_add_whatsapp::Migration),
             Box::new(m20241001_drop_whatsapp::Migration),
             Box::new(m20241101_add_ts_document_fingerprint::Migration),
+            Box::new(m20241201_drop_enpap_excludes_bollo::Migration),
         ]
     }
 }

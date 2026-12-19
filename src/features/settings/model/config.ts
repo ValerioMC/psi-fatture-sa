@@ -25,8 +25,6 @@ export interface ProfessionalConfig {
   is_psicoanalista: boolean
   specialization: string
   hide_quantity_in_invoice: boolean
-  /** Leaves the bollo out of the ENPAP base in the forfettario regime too. */
-  enpap_excludes_bollo: boolean
   initial_invoice_number: number
   created_at: string
   updated_at: string

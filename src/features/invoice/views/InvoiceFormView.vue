@@ -51,10 +51,7 @@ const clientOptions = computed<ComboOption[]>(() =>
 )
 
 const taxRegime = computed(() => configStore.config?.tax_regime ?? 'forfettario')
-const taxProfile = computed(() => ({
-  tax_regime: taxRegime.value,
-  enpap_excludes_bollo: configStore.config?.enpap_excludes_bollo ?? false,
-}))
+const taxProfile = computed(() => ({ tax_regime: taxRegime.value }))
 const totals = useInvoiceTotals(() => form.lines, () => form.apply_enpap)
 const enpapDescription = computed(() => describeEnpap(taxProfile.value))
 

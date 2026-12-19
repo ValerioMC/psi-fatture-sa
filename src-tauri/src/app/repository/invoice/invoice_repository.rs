@@ -276,30 +276,24 @@ pub async fn invoice_number_taken(
     Ok(row.map(|r| r.n).unwrap_or(0) > 0)
 }
 
-/// The profile's tax settings; a missing profile taxes as forfettario with the bollo in the ENPAP base.
+/// The profile's tax settings; a missing profile taxes as forfettario.
 pub async fn get_tax_profile(db: &impl sea_orm::ConnectionTrait) -> Result<TaxProfile, AppError> {
     #[derive(FromQueryResult)]
     struct ProfileRow {
         tax_regime: String,
-        enpap_excludes_bollo: i32,
     }
 
     let row = ProfileRow::find_by_statement(Statement::from_string(
         sea_orm::DatabaseBackend::Sqlite,
-        "SELECT tax_regime, enpap_excludes_bollo FROM professional_config WHERE id = 1".to_owned(),
+        "SELECT tax_regime FROM professional_config WHERE id = 1".to_owned(),
     ))
     .one(db)
     .await?;
 
-    Ok(match row {
-        Some(r) => TaxProfile {
-            tax_regime: TaxRegime::from(r.tax_regime),
-            enpap_excludes_bollo: r.enpap_excludes_bollo != 0,
-        },
-        None => TaxProfile {
-            tax_regime: TaxRegime::Forfettario,
-            enpap_excludes_bollo: false,
-        },
+    Ok(TaxProfile {
+        tax_regime: row
+            .map(|r| TaxRegime::from(r.tax_regime))
+            .unwrap_or(TaxRegime::Forfettario),
     })
 }
 

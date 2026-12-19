@@ -23,14 +23,12 @@ pub fn ritenuta_rate_for_regime(tax_regime: &TaxRegime) -> f64 {
 }
 
 /// The rules an invoice is taxed with. In forfettario the bollo is compenso
-/// (Interpello AdE) and joins the ENPAP base unless the profile opts out; in
-/// ordinario it never does.
+/// (Interpello AdE) and always joins the ENPAP base; in ordinario it never does.
 pub fn rules_for(profile: &TaxProfile, apply_enpap: bool) -> TaxRules {
     TaxRules {
         enpap_rate: if apply_enpap { ENPAP_RATE } else { 0.0 },
         ritenuta_rate: ritenuta_rate_for_regime(&profile.tax_regime),
-        enpap_includes_bollo: profile.tax_regime == TaxRegime::Forfettario
-            && !profile.enpap_excludes_bollo,
+        enpap_includes_bollo: profile.tax_regime == TaxRegime::Forfettario,
     }
 }
 

@@ -194,11 +194,9 @@ async fn moving_issue_date_to_another_year_updates_year_column() {
     assert_eq!(moved.year, 2025);
 }
 
-async fn set_profile(db: &DatabaseConnection, tax_regime: &str, enpap_excludes_bollo: bool) {
+async fn set_profile(db: &DatabaseConnection, tax_regime: &str) {
     db.execute_unprepared(&format!(
-        "INSERT INTO professional_config (id, tax_regime, enpap_excludes_bollo)
-         VALUES (1, '{tax_regime}', {})",
-        enpap_excludes_bollo as i32
+        "INSERT INTO professional_config (id, tax_regime) VALUES (1, '{tax_regime}')"
     ))
     .await
     .unwrap();
@@ -246,7 +244,7 @@ async fn invalid_hand_typed_amount_is_refused() {
 #[tokio::test]
 async fn ordinario_leaves_bollo_out_of_enpap() {
     let db = test_db().await;
-    set_profile(&db, "ordinario", false).await;
+    set_profile(&db, "ordinario").await;
 
     let mut input = invoice_input("2026-03-01");
     input.lines[0].unit_price = 100.0;
@@ -256,20 +254,21 @@ async fn ordinario_leaves_bollo_out_of_enpap() {
 }
 
 #[tokio::test]
-async fn forfettario_profile_can_force_bollo_out_of_enpap() {
+async fn forfettario_puts_bollo_in_enpap() {
     let db = test_db().await;
-    set_profile(&db, "forfettario", true).await;
+    set_profile(&db, "forfettario").await;
 
     let mut input = invoice_input("2026-03-01");
     input.lines[0].unit_price = 100.0;
     let invoice = create(&db, &FixedClock::default(), input).await.unwrap();
-    assert_eq!(invoice.contributo_enpap, 2.0);
+    assert!(invoice.marca_da_bollo);
+    assert_eq!(invoice.contributo_enpap, 2.04);
 }
 
 #[tokio::test]
 async fn quantity_visibility_follows_patient_then_profile() {
     let db = test_db().await;
-    set_profile(&db, "forfettario", false).await;
+    set_profile(&db, "forfettario").await;
     db.execute_unprepared("UPDATE professional_config SET hide_quantity_in_invoice = 1")
         .await
         .unwrap();

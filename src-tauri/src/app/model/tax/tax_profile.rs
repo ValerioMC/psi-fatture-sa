@@ -4,5 +4,4 @@ use crate::app::model::config::TaxRegime;
 #[derive(Debug, Clone, PartialEq)]
 pub struct TaxProfile {
     pub tax_regime: TaxRegime,
-    pub enpap_excludes_bollo: bool,
 }

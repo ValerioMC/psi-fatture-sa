@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { enpapIncludesBollo, estimateForfettarioTax, lineNetAmount, toLineInput } from './tax'
 
-const FORFETTARIO = { tax_regime: 'forfettario', enpap_excludes_bollo: false }
-const ORDINARIO = { tax_regime: 'ordinario', enpap_excludes_bollo: false }
+const FORFETTARIO = { tax_regime: 'forfettario' }
+const ORDINARIO = { tax_regime: 'ordinario' }
 
 describe('invoice line helpers', () => {
-  it('puts the bollo in the ENPAP base only for an opted-in forfettario profile', () => {
+  it('puts the bollo in the ENPAP base only in the forfettario regime', () => {
     expect(enpapIncludesBollo(FORFETTARIO)).toBe(true)
-    expect(enpapIncludesBollo({ tax_regime: 'forfettario', enpap_excludes_bollo: true })).toBe(false)
     expect(enpapIncludesBollo(ORDINARIO)).toBe(false)
   })
 
