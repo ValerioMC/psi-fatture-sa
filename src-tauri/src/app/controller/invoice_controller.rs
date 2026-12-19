@@ -15,8 +15,9 @@ pub async fn preview_invoice_totals(
     state: State<'_, AppState>,
     lines: Vec<InvoiceLineInput>,
     apply_enpap: bool,
+    issue_date: String,
 ) -> Result<InvoiceTotals, AppError> {
-    invoice_service::preview_totals(&state.db, &lines, apply_enpap).await
+    invoice_service::preview_totals(&state.db, &lines, apply_enpap, &issue_date).await
 }
 
 #[tauri::command]

@@ -18,6 +18,7 @@ pub struct Invoice {
     pub notes: String,
     pub apply_enpap: bool,
     pub contributo_enpap: f64,
+    pub enpap_rate: f64,
     pub ritenuta_acconto: f64,
     pub marca_da_bollo: bool,
     pub total_net: f64,

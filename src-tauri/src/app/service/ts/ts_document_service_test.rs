@@ -29,6 +29,7 @@ fn invoice() -> Invoice {
         notes: String::new(),
         apply_enpap: true,
         contributo_enpap: 1.64,
+        enpap_rate: 2.0,
         ritenuta_acconto: 0.0,
         marca_da_bollo: true,
         total_net: 80.0,

@@ -15,6 +15,7 @@ pub struct Model {
     pub notes: Option<String>,
     pub apply_enpap: i32,
     pub contributo_enpap: f64,
+    pub enpap_rate: f64,
     pub ritenuta_acconto: f64,
     pub marca_da_bollo: i32,
     pub total_net: f64,

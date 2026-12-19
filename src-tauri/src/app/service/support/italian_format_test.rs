@@ -28,3 +28,10 @@ fn leaves_unparseable_dates_alone() {
     assert_eq!(date_long("2026-13-01"), "2026-13-01");
     assert_eq!(date_long("ieri"), "ieri");
 }
+
+#[test]
+fn writes_whole_rates_without_decimals() {
+    assert_eq!(percent(4.0), "4%");
+    assert_eq!(percent(2.0), "2%");
+    assert_eq!(percent(2.5), "2,5%");
+}

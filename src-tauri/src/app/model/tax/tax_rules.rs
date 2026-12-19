@@ -1,8 +1,9 @@
 /// The rates and bases one invoice's totals are computed with.
 #[derive(Debug, Clone, PartialEq)]
 pub struct TaxRules {
-    /// Percent; zero when ENPAP is not charged.
+    /// Percent in force on the issue date, whether or not ENPAP is charged.
     pub enpap_rate: f64,
+    pub charges_enpap: bool,
     /// Percent; zero outside the ordinario regime.
     pub ritenuta_rate: f64,
     /// Whether the marca da bollo charged to the client concurs to the ENPAP base.

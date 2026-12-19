@@ -88,7 +88,7 @@ pub async fn update(
     let tx = db.begin().await?;
     ensure_update_allowed(&tx, &current, &content, year, number).await?;
 
-    let totals = compute_totals(&tx, content.lines, content.apply_enpap).await?;
+    let totals = compute_totals(&tx, content.lines, content.apply_enpap, year).await?;
     let hide_quantity = input.hide_quantity.unwrap_or(current.hide_quantity);
     let mut record = invoice_record(&content, year, number, &totals, hide_quantity, clock);
     record.id = Set(input.id);
@@ -108,14 +108,15 @@ pub async fn remove(db: &DatabaseConnection, id: i64) -> Result<(), AppError> {
         .map_err(AppError::from)
 }
 
-/// The totals the invoice would have with these lines under the saved tax profile:
+/// The totals the invoice would have with these lines, issued on `issue_date`, under the saved tax profile:
 /// the form's live summary, computed by the same code that saves the invoice.
 pub async fn preview_totals(
     db: &DatabaseConnection,
     lines: &[InvoiceLineInput],
     apply_enpap: bool,
+    issue_date: &str,
 ) -> Result<InvoiceTotals, AppError> {
-    compute_totals(db, lines, apply_enpap).await
+    compute_totals(db, lines, apply_enpap, extract_year(issue_date)?).await
 }
 
 pub async fn next_number(db: &DatabaseConnection, year: i64) -> Result<String, AppError> {
@@ -140,7 +141,11 @@ pub async fn preview_monthly(
     }
 
     let apply_enpap = true;
-    let rules = rules_for(&invoice_repository::get_tax_profile(db).await?, apply_enpap);
+    let rules = rules_for(
+        &invoice_repository::get_tax_profile(db).await?,
+        apply_enpap,
+        year,
+    );
     let services_by_id = load_services_by_id(db).await?;
     Ok(ClientSessions::group_by_client(appointments)
         .into_iter()
@@ -243,7 +248,7 @@ async fn create_in_tx<C: ConnectionTrait>(
     let number = invoice_repository::next_invoice_number(tx, year).await?;
     guard::ensure_chronological(tx, year, number, content.issue_date, NEW_INVOICE_ID).await?;
 
-    let totals = compute_totals(tx, content.lines, content.apply_enpap).await?;
+    let totals = compute_totals(tx, content.lines, content.apply_enpap, year).await?;
     let hide_quantity = match input.hide_quantity {
         Some(hide) => hide,
         None => invoice_repository::default_hide_quantity(tx, content.client_id).await?,
@@ -278,6 +283,7 @@ fn invoice_record(
         notes: Set(Some(content.notes.to_owned())),
         apply_enpap: Set(content.apply_enpap as i32),
         contributo_enpap: Set(totals.contributo_enpap),
+        enpap_rate: Set(totals.enpap_rate),
         ritenuta_acconto: Set(totals.ritenuta_acconto),
         marca_da_bollo: Set((totals.marca_da_bollo > 0.0) as i32),
         total_net: Set(totals.total_net),
@@ -422,11 +428,12 @@ async fn compute_totals(
     db: &impl ConnectionTrait,
     lines: &[InvoiceLineInput],
     apply_enpap: bool,
+    issue_year: i64,
 ) -> Result<InvoiceTotals, AppError> {
     let profile = invoice_repository::get_tax_profile(db).await?;
     Ok(calculate_invoice_totals(
         &to_line_data(lines),
-        &rules_for(&profile, apply_enpap),
+        &rules_for(&profile, apply_enpap, issue_year),
     ))
 }
 

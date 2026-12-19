@@ -34,6 +34,7 @@ fn document(lines: Vec<InvoiceLine>) -> InvoiceDocument {
             notes: "Sedute di marzo.\nGrazie.".into(),
             apply_enpap: true,
             contributo_enpap: total_net * 0.02,
+            enpap_rate: 2.0,
             ritenuta_acconto: 0.0,
             marca_da_bollo: true,
             total_net,
@@ -231,6 +232,18 @@ fn forfettario_and_enpap_share_one_paragraph() {
     let notes = invoice_legal_notes::legal_notes(&doc);
     assert_eq!(notes.len(), 1);
     assert!(notes[0].contains("Regime Forfettario") && notes[0].contains("ENPAP 2% (2,00 €)"));
+}
+
+#[test]
+fn an_invoice_of_2027_prints_the_four_percent_it_was_charged() {
+    let fonts = PdfFonts::shared().unwrap();
+    let mut doc = document(vec![line("Colloquio", 100.0)]);
+    doc.invoice.enpap_rate = 4.0;
+    doc.invoice.contributo_enpap = 4.0;
+    let texts = texts(&layout::layout(&doc, fonts));
+    assert!(texts.iter().any(|t| t == "Contributo ENPAP 4%"));
+    let notes = invoice_legal_notes::legal_notes(&doc);
+    assert!(notes[0].contains("ENPAP 4% (4,00 €)"));
 }
 
 #[test]

@@ -8,7 +8,7 @@ use crate::app::service::pdf::block::baseline;
 use crate::app::service::pdf::{
     Area, Block, DrawOp, Face, InvoiceDocument, PdfFonts, Rgb, TextStyle,
 };
-use crate::app::service::support::italian_format::currency;
+use crate::app::service::support::italian_format::{currency, percent};
 
 const WIDTH: f32 = 221.25;
 const BOX_LEFT: f32 = RIGHT - WIDTH;
@@ -41,7 +41,7 @@ fn total_rows(invoice: &Invoice) -> Vec<(String, String, Rgb)> {
     }
     if invoice.apply_enpap && invoice.contributo_enpap > 0.0 {
         rows.push((
-            "Contributo ENPAP 2%".into(),
+            format!("Contributo ENPAP {}", percent(invoice.enpap_rate)),
             currency(invoice.contributo_enpap),
             INK,
         ));

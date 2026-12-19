@@ -14,11 +14,11 @@ fn profile(tax_regime: TaxRegime) -> TaxProfile {
 }
 
 fn forfettario() -> TaxRules {
-    rules_for(&profile(TaxRegime::Forfettario), true)
+    rules_for(&profile(TaxRegime::Forfettario), true, 2026)
 }
 
 fn ordinario() -> TaxRules {
-    rules_for(&profile(TaxRegime::Ordinario), true)
+    rules_for(&profile(TaxRegime::Ordinario), true, 2026)
 }
 
 #[test]
@@ -39,11 +39,34 @@ fn ordinario_never_puts_bollo_in_enpap_base() {
 }
 
 #[test]
-fn enpap_rate_is_zero_when_not_applied() {
-    let rules = rules_for(&profile(TaxRegime::Forfettario), false);
+fn enpap_is_zero_when_not_applied_but_the_rate_is_still_reported() {
+    let rules = rules_for(&profile(TaxRegime::Forfettario), false, 2027);
     let totals = calculate_invoice_totals(&[line(1, 100.0, 0.0)], &rules);
     assert_eq!(totals.contributo_enpap, 0.0);
+    assert_eq!(totals.enpap_rate, 4.0);
     assert_eq!(totals.total_due, 102.0);
+}
+
+#[test]
+fn the_rate_is_two_percent_until_2026_and_four_from_2027() {
+    assert_eq!(enpap_rate_for_year(2026), 2.0);
+    assert_eq!(enpap_rate_for_year(2027), 4.0);
+}
+
+#[test]
+fn forfettario_invoice_of_2027_charges_four_percent_on_compenso_and_bollo() {
+    let rules = rules_for(&profile(TaxRegime::Forfettario), true, 2027);
+    let totals = calculate_invoice_totals(&[line(1, 100.0, 0.0)], &rules);
+    assert_eq!(totals.contributo_enpap, 4.08);
+    assert_eq!(totals.enpap_rate, 4.0);
+    assert_eq!(totals.total_due, 106.08);
+}
+
+#[test]
+fn ordinario_invoice_of_2027_charges_four_percent_on_compenso_only() {
+    let rules = rules_for(&profile(TaxRegime::Ordinario), true, 2027);
+    let totals = calculate_invoice_totals(&[line(1, 100.0, 0.0)], &rules);
+    assert_eq!(totals.contributo_enpap, 4.0);
 }
 
 #[test]
@@ -93,7 +116,7 @@ fn empty_lines_produce_zero_totals() {
 #[test]
 fn per_line_rounding_matches_stored_line_totals() {
     // 3 × 33.335 rounds per line first (100.01), not 100.005 → 100.0
-    let rules = rules_for(&profile(TaxRegime::Forfettario), false);
+    let rules = rules_for(&profile(TaxRegime::Forfettario), false, 2026);
     let totals = calculate_invoice_totals(&[line(3, 33.335, 0.0)], &rules);
     assert_eq!(totals.total_net, 100.01);
 }

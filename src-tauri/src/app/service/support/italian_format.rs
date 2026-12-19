@@ -31,6 +31,11 @@ pub fn currency(amount: f64) -> String {
     format!("{sign}{grouped},{:02} €", cents % 100)
 }
 
+/// "4%" or "2,5%": no decimals when the rate is whole.
+pub fn percent(rate: f64) -> String {
+    format!("{}%", rate).replace('.', ",")
+}
+
 /// "20 marzo 2026" from "2026-03-20"; anything unparseable comes back as given.
 pub fn date_long(iso_date: &str) -> String {
     let date = iso_date.split('T').next().unwrap_or_default();

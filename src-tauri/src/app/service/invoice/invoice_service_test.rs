@@ -266,6 +266,62 @@ async fn forfettario_puts_bollo_in_enpap() {
 }
 
 #[tokio::test]
+async fn the_issue_date_decides_the_enpap_rate_the_invoice_keeps() {
+    let db = test_db().await;
+    set_profile(&db, "forfettario").await;
+
+    let mut before = invoice_input("2026-12-31");
+    before.lines[0].unit_price = 100.0;
+    let old = create(&db, &FixedClock::default(), before).await.unwrap();
+    assert_eq!((old.enpap_rate, old.contributo_enpap), (2.0, 2.04));
+
+    let mut after = invoice_input("2027-01-15");
+    after.lines[0].unit_price = 100.0;
+    let new = create(&db, &FixedClock::default(), after).await.unwrap();
+    assert_eq!((new.enpap_rate, new.contributo_enpap), (4.0, 4.08));
+}
+
+#[tokio::test]
+async fn an_update_keeps_the_rate_of_the_date_and_follows_a_date_moved_into_2027() {
+    let db = test_db().await;
+    set_profile(&db, "forfettario").await;
+    let mut input = invoice_input("2026-12-20");
+    input.lines[0].unit_price = 100.0;
+    let created = create(&db, &FixedClock::default(), input).await.unwrap();
+
+    let unchanged = save_update(
+        &db,
+        &FixedClock::default(),
+        update_input_from(&created, None),
+    )
+    .await
+    .unwrap();
+    assert_eq!(
+        (unchanged.enpap_rate, unchanged.contributo_enpap),
+        (2.0, 2.04)
+    );
+
+    let mut move_into_2027 = update_input_from(&created, None);
+    move_into_2027.issue_date = "2027-01-05".to_string();
+    let moved = save_update(&db, &FixedClock::default(), move_into_2027)
+        .await
+        .unwrap();
+    assert_eq!((moved.enpap_rate, moved.contributo_enpap), (4.0, 4.08));
+}
+
+#[tokio::test]
+async fn the_preview_reports_the_rate_of_the_issue_date() {
+    let db = test_db().await;
+    let lines = invoice_input("2027-01-15").lines;
+
+    let totals = preview_totals(&db, &lines, true, "2027-01-15")
+        .await
+        .unwrap();
+    assert_eq!(totals.enpap_rate, 4.0);
+    assert!(preview_totals(&db, &lines, true, "").await.is_err());
+}
+
+#[tokio::test]
 async fn quantity_visibility_follows_patient_then_profile() {
     let db = test_db().await;
     set_profile(&db, "forfettario").await;

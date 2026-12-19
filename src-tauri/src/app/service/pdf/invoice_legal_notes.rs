@@ -13,7 +13,8 @@ pub fn legal_notes(document: &InvoiceDocument) -> Vec<String> {
     let forfettario = document.config.tax_regime == TaxRegime::Forfettario;
     let enpap = (invoice.apply_enpap && invoice.contributo_enpap > 0.0).then(|| {
         format!(
-            "Contributo integrativo ENPAP 2% ({}) addebitato al cliente ai sensi dell'art. 8, L. 21/86.",
+            "Contributo integrativo ENPAP {} ({}) addebitato al cliente ai sensi dell'art. 8, L. 21/86.",
+            italian_format::percent(invoice.enpap_rate),
             italian_format::currency(invoice.contributo_enpap)
         )
     });
