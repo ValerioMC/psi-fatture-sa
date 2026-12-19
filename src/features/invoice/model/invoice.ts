@@ -7,6 +7,8 @@ export interface InvoiceTotals {
   total_net: number
   total_tax: number
   contributo_enpap: number
+  /** The rate in force on the issue date, also when ENPAP is not applied. */
+  enpap_rate: number
   ritenuta_acconto: number
   marca_da_bollo: number
   total_gross: number
@@ -62,6 +64,7 @@ export interface Invoice {
   notes: string
   apply_enpap: boolean
   contributo_enpap: number
+  enpap_rate: number
   ritenuta_acconto: number
   marca_da_bollo: boolean
   total_net: number

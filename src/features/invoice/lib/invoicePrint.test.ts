@@ -7,7 +7,7 @@ import {
   printedPaymentLabel,
 } from './invoicePrint'
 
-const PLAIN = { apply_enpap: false, contributo_enpap: 0, ritenuta_acconto: 0, total_tax: 0 }
+const PLAIN = { apply_enpap: false, contributo_enpap: 0, enpap_rate: 2, ritenuta_acconto: 0, total_tax: 0 }
 
 describe('legalNotes', () => {
   it('says the VAT exemption on an ordinary-regime invoice without VAT', () => {
@@ -30,6 +30,11 @@ describe('legalNotes', () => {
     const notes = legalNotes({ ...PLAIN, apply_enpap: true, contributo_enpap: 2 }, { tax_regime: 'forfettario' })
     expect(notes).toHaveLength(1)
     expect(notes[0]).toMatch(/Imposta non dovuta\. Contributo integrativo ENPAP 2% \(.*2,00.*\) addebitato/)
+  })
+
+  it('writes the rate the invoice was issued with', () => {
+    const notes = legalNotes({ ...PLAIN, apply_enpap: true, contributo_enpap: 4, enpap_rate: 4 }, { tax_regime: 'forfettario' })
+    expect(notes[0]).toMatch(/Contributo integrativo ENPAP 4% \(.*4,00.*\) addebitato/)
   })
 
   it('keeps ENPAP as its own paragraph before the exemption on the ordinary regime', () => {

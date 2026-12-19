@@ -29,6 +29,11 @@ export function hasAmountOverride(line: LineData): line is LineData & { amount_o
   return line.amount_override !== undefined && line.amount_override !== null
 }
 
+/** The ENPAP caption for a rate; the bare name when no rate is known yet. */
+export function enpapLabel(rate: number): string {
+  return rate > 0 ? `ENPAP ${rate}%` : 'ENPAP'
+}
+
 /**
  * Whether the bollo concurs to the ENPAP base: in the forfettario regime it is
  * compenso (Interpello AdE); in ordinario never.

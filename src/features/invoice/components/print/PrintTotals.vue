@@ -4,6 +4,7 @@ import { computed } from 'vue'
 import type { Invoice } from '@/features/invoice/model/invoice'
 import { formatCurrency } from '@/common/lib/format'
 import { hasVat } from '@/features/invoice/lib/invoicePrint'
+import { enpapLabel } from '@/features/invoice/lib/tax'
 
 const props = defineProps<{ invoice: Invoice }>()
 
@@ -27,7 +28,7 @@ const hasIva = computed(() => hasVat(props.invoice))
           <td class="totals-value">{{ formatCurrency(2) }}</td>
         </tr>
         <tr v-if="invoice.apply_enpap && invoice.contributo_enpap > 0">
-          <td class="totals-label">Contributo ENPAP 2%</td>
+          <td class="totals-label">Contributo {{ enpapLabel(invoice.enpap_rate) }}</td>
           <td class="totals-value">{{ formatCurrency(invoice.contributo_enpap) }}</td>
         </tr>
         <tr v-if="invoice.ritenuta_acconto > 0" class="totals-deduct">

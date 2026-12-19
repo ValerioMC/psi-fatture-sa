@@ -3,6 +3,7 @@ import type { Client } from '@/features/client/model/client'
 import type { Invoice, PaymentMethod } from '@/features/invoice/model/invoice'
 import type { ProfessionalConfig } from '@/features/settings/model/config'
 import { formatCurrency } from '@/common/lib/format'
+import { enpapLabel } from '@/features/invoice/lib/tax'
 
 const FORFETTARIO_NOTE =
   "Operazione senza applicazione dell'IVA effettuata ai sensi dell'art. 1, commi da 54 a 89, L. n. 190 del 2014 e modificato dalla L.n. 208 del 2015 e dalla L.n. 145 del 2018 – Regime Forfettario. Imposta non dovuta."
@@ -46,13 +47,13 @@ export function hasVat(invoice: Pick<Invoice, 'total_tax'>): boolean {
  * when both apply; the VAT-exempt one is for the ordinary regime only.
  */
 export function legalNotes(
-  invoice: Pick<Invoice, 'apply_enpap' | 'contributo_enpap' | 'ritenuta_acconto' | 'total_tax'>,
+  invoice: Pick<Invoice, 'apply_enpap' | 'contributo_enpap' | 'enpap_rate' | 'ritenuta_acconto' | 'total_tax'>,
   config: Pick<ProfessionalConfig, 'tax_regime'>,
 ): string[] {
   const isForfettario = config.tax_regime === 'forfettario'
   const enpapNote =
     invoice.apply_enpap && invoice.contributo_enpap > 0
-      ? `Contributo integrativo ENPAP 2% (${formatCurrency(invoice.contributo_enpap)}) addebitato al cliente ai sensi dell'art. 8, L. 21/86.`
+      ? `Contributo integrativo ${enpapLabel(invoice.enpap_rate)} (${formatCurrency(invoice.contributo_enpap)}) addebitato al cliente ai sensi dell'art. 8, L. 21/86.`
       : ''
   const notes = isForfettario ? joinParagraph(FORFETTARIO_NOTE, enpapNote) : joinParagraph('', enpapNote)
 

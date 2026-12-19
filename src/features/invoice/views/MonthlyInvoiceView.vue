@@ -217,7 +217,7 @@ async function generate(): Promise<void> {
                 <option v-for="method in PAYMENT_METHOD_ORDER" :key="method" :value="method">{{ PAYMENT_METHOD_LABEL[method] }}</option>
               </select>
             </FormField>
-            <ToggleSwitch v-model="applyEnpap" label="ENPAP 2%" description="Contributo integrativo su ogni fattura." />
+            <ToggleSwitch v-model="applyEnpap" label="Contributo integrativo ENPAP" description="Contributo integrativo su ogni fattura." />
             <MonthlyGenerateSummary class="hidden @min-[64rem]/pane:block" variant="card" :invoices="chosen.length" :sessions="totals.sessions" :due="totals.due" @generate="confirmOpen = true" />
           </AppCard>
         </aside>

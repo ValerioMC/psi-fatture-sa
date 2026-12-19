@@ -12,8 +12,8 @@ export const updateInvoice = (input: UpdateInvoiceInput) =>
 export const deleteInvoice = (id: number) => invoke<void>('delete_invoice', { id })
 export const getNextInvoiceNumber = (year: number) =>
   invoke<string>('get_next_invoice_number', { year })
-export const previewInvoiceTotals = (lines: InvoiceLineInput[], applyEnpap: boolean) =>
-  invoke<InvoiceTotals>('preview_invoice_totals', { lines, applyEnpap })
+export const previewInvoiceTotals = (lines: InvoiceLineInput[], applyEnpap: boolean, issueDate: string) =>
+  invoke<InvoiceTotals>('preview_invoice_totals', { lines, applyEnpap, issueDate })
 export const previewMonthlyInvoices = (year: number, month: number) =>
   invoke<MonthlyInvoicePreview[]>('preview_monthly_invoices', { year, month })
 export const generateMonthlyInvoices = (input: GenerateMonthlyInput) =>

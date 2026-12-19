@@ -23,7 +23,7 @@ import ToggleSwitch from '@/components/ui/ToggleSwitch.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import type { ComboOption } from '@/components/ui/types'
 import { formatCurrency } from '@/common/lib/format'
-import { hasAmountOverride, lineNetAmount } from '@/features/invoice/lib/tax'
+import { enpapLabel, hasAmountOverride, lineNetAmount } from '@/features/invoice/lib/tax'
 import { useInvoiceTotals } from '@/features/invoice/composables/useInvoiceTotals'
 import { useInvoiceForm } from '@/features/invoice/composables/useInvoiceForm'
 import { useInvoiceFormLines } from '@/features/invoice/composables/useInvoiceFormLines'
@@ -52,7 +52,7 @@ const clientOptions = computed<ComboOption[]>(() =>
 
 const taxRegime = computed(() => configStore.config?.tax_regime ?? 'forfettario')
 const taxProfile = computed(() => ({ tax_regime: taxRegime.value }))
-const totals = useInvoiceTotals(() => form.lines, () => form.apply_enpap)
+const totals = useInvoiceTotals(() => form.lines, () => form.apply_enpap, () => form.issue_date)
 const enpapDescription = computed(() => describeEnpap(taxProfile.value))
 
 /** The production Sistema TS holds this invoice: its number, date and paid status are fixed. */
@@ -214,7 +214,7 @@ const heldBySts = computed(() => {
               <FormField v-if="form.status === 'paid'" v-slot="{ id, describedBy }" label="Pagata il" hint="Se la lasci vuota vale la data di oggi." class="max-w-60">
                 <input :id="id" v-model="form.paid_date" type="date" class="field" :aria-describedby="describedBy" />
               </FormField>
-              <ToggleSwitch v-model="form.apply_enpap" label="Contributo integrativo ENPAP 2%" :description="enpapDescription" />
+              <ToggleSwitch v-model="form.apply_enpap" :label="`Contributo integrativo ${enpapLabel(totals.enpap_rate)}`" :description="enpapDescription" />
               <ToggleSwitch
                 :model-value="form.hide_quantity"
                 label="Nascondi quantità e prezzo unitario"
@@ -237,7 +237,7 @@ const heldBySts = computed(() => {
                 <div class="flex justify-between"><dt class="text-text-muted">Imponibile</dt><dd class="tabular text-text">{{ formatCurrency(totals.total_net) }}</dd></div>
                 <div v-if="totals.total_tax > 0" class="flex justify-between"><dt class="text-text-muted">IVA</dt><dd class="tabular text-text">{{ formatCurrency(totals.total_tax) }}</dd></div>
                 <div v-if="totals.marca_da_bollo > 0" class="flex justify-between"><dt class="text-text-muted">Marca da bollo</dt><dd class="tabular text-text">{{ formatCurrency(totals.marca_da_bollo) }}</dd></div>
-                <div v-if="form.apply_enpap" class="flex justify-between"><dt class="text-text-muted">ENPAP 2%</dt><dd class="tabular text-text">{{ formatCurrency(totals.contributo_enpap) }}</dd></div>
+                <div v-if="form.apply_enpap" class="flex justify-between"><dt class="text-text-muted">{{ enpapLabel(totals.enpap_rate) }}</dt><dd class="tabular text-text">{{ formatCurrency(totals.contributo_enpap) }}</dd></div>
                 <div v-if="totals.ritenuta_acconto > 0" class="flex justify-between"><dt class="text-text-muted">Ritenuta 20%</dt><dd class="tabular text-text">−{{ formatCurrency(totals.ritenuta_acconto) }}</dd></div>
               </dl>
               <div class="receipt-total -mx-5 mt-4 px-5 py-4">
