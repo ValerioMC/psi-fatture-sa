@@ -37,3 +37,7 @@ pub fn legal_notes(document: &InvoiceDocument) -> Vec<String> {
     }
     notes
 }
+
+#[cfg(test)]
+#[path = "invoice_legal_notes_test.rs"]
+mod tests;

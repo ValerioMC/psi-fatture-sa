@@ -301,6 +301,13 @@ riepilogo del modulo li chiede mentre scrivi al comando `preview_invoice_totals`
 - **Quantità e prezzo unitario in fattura**: la scelta è salvata sulla fattura
   (`invoices.hide_quantity`). Una fattura nuova parte dall'impostazione del paziente
   (scheda paziente → *Fattura*), se c'è, altrimenti da quella in Impostazioni → Fatturazione.
+- **Diciture di legge**: dipendono dall'anno di emissione e dal regime salvato sulla fattura.
+  Fino al 2026 il forfettario cita art. 1, commi 54–89, L. n. 190/2014 (modificata da L. 208/2015
+  e L. 145/2018) e le prestazioni sanitarie esenti citano art. 10, n. 18, DPR 633/72. Dal 2027 il
+  forfettario cita art. 157 del D.Lgs. 19 gennaio 2026, n. 10 e artt. 232–243 del D.Lgs. 19 giugno
+  2026, n. 117, mentre le prestazioni esenti (ordinario e forfettario con IVA ordinaria) citano
+  art. 37, comma 1, lett. t), D.Lgs. 19 gennaio 2026, n. 10. La dicitura ENPAP (art. 8, L. 21/86)
+  e quella della ritenuta non cambiano.
 
 ## Sistema Tessera Sanitaria
 

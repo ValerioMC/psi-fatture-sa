@@ -5,6 +5,9 @@ use super::IrpefBracket;
 const FORFETTARIO_NOTE_UNTIL_2026: &str = "Operazione senza applicazione dell'IVA effettuata ai sensi dell'art. 1, commi da 54 a 89, L. n. 190 del 2014 e modificato dalla L.n. 208 del 2015 e dalla L.n. 145 del 2018 – Regime Forfettario. Imposta non dovuta.";
 const EXEMPT_NOTE_UNTIL_2026: &str =
     "Operazione esente da IVA ai sensi dell'art. 10, n. 18, DPR 633/72.";
+const FORFETTARIO_NOTE_FROM_2027: &str = "Operazione senza applicazione dell'IVA effettuata ai sensi dell'art. 157 del D.Lgs. 19 gennaio 2026, n. 10 e degli artt. da 232 a 243 del D.Lgs. 19 giugno 2026, n. 117 – Regime Forfettario. Imposta non dovuta.";
+const EXEMPT_NOTE_FROM_2027: &str =
+    "Operazione esente da IVA ai sensi dell'art. 37, comma 1, lett. t), D.Lgs. 19 gennaio 2026, n. 10.";
 
 const IRPEF_BRACKETS: &[IrpefBracket] = &[
     IrpefBracket {
@@ -96,6 +99,8 @@ const RULES_2027: FiscalYearRules = FiscalYearRules {
     forfettario_income_threshold: 100_000.0,
     forfettario_ordinary_vat_allowed: true,
     forfettario_threshold_on_collected: true,
+    forfettario_note: FORFETTARIO_NOTE_FROM_2027,
+    exempt_note: EXEMPT_NOTE_FROM_2027,
     ..RULES_2025
 };
 

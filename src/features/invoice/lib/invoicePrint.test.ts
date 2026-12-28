@@ -22,6 +22,13 @@ const RULES_2026 = {
   exempt_note: "Operazione esente da IVA ai sensi dell'art. 10, n. 18, DPR 633/72.",
   ritenuta_rate: 20,
 }
+const RULES_2027 = {
+  forfettario_note:
+    "Operazione senza applicazione dell'IVA effettuata ai sensi dell'art. 157 del D.Lgs. 19 gennaio 2026, n. 10 e degli artt. da 232 a 243 del D.Lgs. 19 giugno 2026, n. 117 – Regime Forfettario. Imposta non dovuta.",
+  exempt_note:
+    "Operazione esente da IVA ai sensi dell'art. 37, comma 1, lett. t), D.Lgs. 19 gennaio 2026, n. 10.",
+  ritenuta_rate: 20,
+}
 
 describe('legalNotes', () => {
   it('says the VAT exemption on an ordinary-regime invoice without VAT', () => {
@@ -86,6 +93,34 @@ describe('legalNotes', () => {
     const notes = legalNotes({ ...ORDINARIO, total_tax: 5, ritenuta_acconto: 14 }, RULES_2026)
     expect(notes).toHaveLength(1)
     expect(notes[0]).toMatch(/^Si richiede di operare una ritenuta d'acconto del 20% pari a .*14,00/)
+  })
+
+  it('prints the 2027 Testo Unico wording for forfettario, exempt and hybrid invoices', () => {
+    const forf = legalNotes({ ...PLAIN, apply_enpap: true, contributo_enpap: 4.08, enpap_rate: 4 }, RULES_2027)
+    expect(forf).toHaveLength(1)
+    expect(forf[0]).toContain(
+      "art. 157 del D.Lgs. 19 gennaio 2026, n. 10 e degli artt. da 232 a 243 del D.Lgs. 19 giugno 2026, n. 117 – Regime Forfettario. Imposta non dovuta.",
+    )
+    expect(forf[0]).toMatch(/Contributo integrativo ENPAP 4% \(.*4,08.*\) addebitato ai sensi|Contributo integrativo ENPAP 4% \(.*4,08.*\) addebitato al cliente ai sensi dell'art\. 8, L\. 21\/86\./)
+
+    const exemptOrd = legalNotes(ORDINARIO, RULES_2027)
+    expect(exemptOrd).toEqual([
+      "Operazione esente da IVA ai sensi dell'art. 37, comma 1, lett. t), D.Lgs. 19 gennaio 2026, n. 10.",
+    ])
+
+    const hybrid = legalNotes(
+      { ...PLAIN, tax_regime: 'forfettario_iva_ordinaria', apply_enpap: true, contributo_enpap: 4.08, enpap_rate: 4 },
+      RULES_2027,
+    )
+    expect(hybrid).toHaveLength(2)
+    expect(hybrid[0]).toContain('Contributo integrativo ENPAP 4%')
+    expect(hybrid[1]).toBe(
+      "Operazione esente da IVA ai sensi dell'art. 37, comma 1, lett. t), D.Lgs. 19 gennaio 2026, n. 10.",
+    )
+
+    const withholding2027 = legalNotes({ ...ORDINARIO, total_tax: 5, ritenuta_acconto: 14 }, RULES_2027)
+    expect(withholding2027).toHaveLength(1)
+    expect(withholding2027[0]).toMatch(/^Si richiede di operare una ritenuta d'acconto del 20% pari a .*14,00/)
   })
 })
 

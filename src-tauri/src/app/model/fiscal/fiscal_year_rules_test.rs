@@ -18,6 +18,12 @@ fn selects_latest_entry_not_after_requested_year() {
     assert!(!FiscalYearRules::for_year(2026).bollo_threshold_includes_enpap);
     assert!(!FiscalYearRules::for_year(2026).forfettario_ordinary_vat_allowed);
     assert!(!FiscalYearRules::for_year(2026).forfettario_threshold_on_collected);
+    assert!(FiscalYearRules::for_year(2026)
+        .forfettario_note
+        .contains("L. n. 190 del 2014"));
+    assert!(FiscalYearRules::for_year(2026)
+        .exempt_note
+        .contains("DPR 633/72"));
     assert_eq!(
         FiscalYearRules::for_year(2026).forfettario_income_threshold,
         85_000.0
@@ -28,6 +34,12 @@ fn selects_latest_entry_not_after_requested_year() {
     assert!(FiscalYearRules::for_year(2027).bollo_threshold_includes_enpap);
     assert!(FiscalYearRules::for_year(2027).forfettario_ordinary_vat_allowed);
     assert!(FiscalYearRules::for_year(2027).forfettario_threshold_on_collected);
+    assert!(FiscalYearRules::for_year(2027)
+        .forfettario_note
+        .contains("art. 157 del D.Lgs. 19 gennaio 2026, n. 10"));
+    assert!(FiscalYearRules::for_year(2027)
+        .exempt_note
+        .contains("art. 37, comma 1, lett. t), D.Lgs. 19 gennaio 2026, n. 10"));
     assert_eq!(
         FiscalYearRules::for_year(2027).forfettario_income_threshold,
         100_000.0
