@@ -5,6 +5,7 @@ import { ArrowRight, BarChart3, Calculator, CalendarRange, CircleCheck, FilePen,
 import { getDashboard } from '@/features/dashboard/api/dashboardApi'
 import { listInvoices, previewMonthlyInvoices } from '@/features/invoice/api/invoiceApi'
 import type { DashboardData } from '@/features/dashboard/model/dashboard'
+import type { FiscalYearRules } from '@/features/fiscal/model/fiscal'
 import type { Invoice } from '@/features/invoice/model/invoice'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import PeriodStepper from '@/components/ui/PeriodStepper.vue'
@@ -20,6 +21,7 @@ import MonthlyBars from '@/features/dashboard/components/MonthlyBars.vue'
 import ThresholdMeter from '@/features/dashboard/components/ThresholdMeter.vue'
 import TaxSplit from '@/features/dashboard/components/TaxSplit.vue'
 import { useConfigStore } from '@/features/settings/store/config'
+import { useFiscalStore } from '@/features/fiscal/store/fiscal'
 import { errorMessage } from '@/common/store/toast'
 import { formatCurrency, formatCurrencyCompact, formatDateShort, splitCurrency, ITALIAN_MONTHS } from '@/common/lib/format'
 import { collectionRate as collectionRateOf, greeting as greetingFor, previousMonth, taxEstimate as estimateTax, unbilledMonth, type UnbilledMonth } from '@/features/dashboard/lib/dashboard'
@@ -31,6 +33,7 @@ import { useTweenedNumber } from '@/common/composables/useTweenedNumber'
 
 const router = useRouter()
 const configStore = useConfigStore()
+const fiscalStore = useFiscalStore()
 
 const now = new Date()
 const currentYear = now.getFullYear()
@@ -38,6 +41,7 @@ const currentMonth = now.getMonth() + 1
 
 const selectedYear = ref(currentYear)
 const data = ref<DashboardData | null>(null)
+const fiscalRules = ref<FiscalYearRules | null>(null)
 const yearInvoices = ref<Invoice[]>([])
 const unbilled = ref<UnbilledMonth | null>(null)
 const loading = ref(true)
@@ -61,13 +65,15 @@ async function load(): Promise<void> {
   loading.value = true
   error.value = null
   try {
-    const [dashboard, invoices] = await Promise.all([
+    const [dashboard, invoices, rules] = await Promise.all([
       getDashboard(selectedYear.value),
       listInvoices({ year: selectedYear.value }),
+      fiscalStore.loadYear(selectedYear.value),
       loadUnbilled(),
     ])
     data.value = dashboard
     yearInvoices.value = invoices
+    fiscalRules.value = rules
   } catch (cause) {
     error.value = errorMessage(cause)
     data.value = null
@@ -90,8 +96,8 @@ const collectionRate = computed(() => collectionRateOf(data.value))
 const isForfettario = computed(() => configStore.config?.tax_regime !== 'ordinario')
 
 const taxEstimate = computed(() => {
-  if (!data.value || !configStore.config) return null
-  return estimateTax(data.value.total_net_revenue, configStore.config.coefficient, isForfettario.value, firstFiveYears.value)
+  if (!data.value || !configStore.config || !fiscalRules.value) return null
+  return estimateTax(data.value.total_net_revenue, configStore.config.coefficient, isForfettario.value, firstFiveYears.value, fiscalRules.value)
 })
 
 const attention = computed<Attention>(() => summariseAttention(yearInvoices.value))
@@ -104,10 +110,14 @@ const nothingToDo = computed(
   () => attention.value.overdue.count === 0 && attention.value.drafts.count === 0 && unbilled.value === null,
 )
 
-const RATE_OPTIONS = [
-  { value: true, label: '5% (primi 5 anni)' },
-  { value: false, label: '15%' },
-] as const
+const rateOptions = computed(() => {
+  const rules = fiscalRules.value
+  if (!rules) return []
+  return [
+    { value: true, label: `${rules.forfettario_tax_rate_reduced}% (primi 5 anni)` },
+    { value: false, label: `${rules.forfettario_tax_rate_standard}%` },
+  ]
+})
 
 onMounted(load)
 </script>
@@ -151,7 +161,7 @@ onMounted(load)
         <AppButton @click="load">Riprova</AppButton>
       </EmptyState>
 
-      <div v-else-if="data" class="space-y-5">
+      <div v-else-if="data && fiscalRules" class="space-y-5">
         <!-- ── The year in one sheet: the hero figure and its months ─────────── -->
         <AppCard class="grid grid-cols-1 @min-[48rem]/pane:grid-cols-[20rem_1fr]" :padded="false">
           <div class="hero-figure relative flex flex-col overflow-hidden rounded-t-card p-6 @min-[48rem]/pane:rounded-l-card @min-[48rem]/pane:rounded-tr-none">
@@ -201,7 +211,7 @@ onMounted(load)
           <AppCard v-if="isForfettario" class="flex flex-col" :padded="false">
             <CardHeader title="Soglia forfettario" :subtitle="`Compensi fatturati nel ${selectedYear}, esclusi bollo e ENPAP`" :icon="Gauge" />
             <div class="flex flex-1 flex-col px-5 pb-5">
-              <ThresholdMeter class="flex-1" :amount="data.total_net_revenue" :total-invoiced="data.total_revenue" :year="selectedYear" />
+              <ThresholdMeter class="flex-1" :amount="data.total_net_revenue" :total-invoiced="data.total_revenue" :year="selectedYear" :rules="fiscalRules" />
             </div>
           </AppCard>
 
@@ -211,7 +221,7 @@ onMounted(load)
               <template v-if="taxEstimate">
                 <TaxSplit v-bind="taxEstimate" />
                 <div v-if="isForfettario" class="mt-5">
-                  <SegmentedControl v-model="firstFiveYears" :options="RATE_OPTIONS" label="Aliquota imposta sostitutiva" size="sm" block />
+                  <SegmentedControl v-model="firstFiveYears" :options="rateOptions" label="Aliquota imposta sostitutiva" size="sm" block />
                 </div>
                 <p class="mt-auto pt-4 text-2xs text-text-subtle">Stima indicativa: non sostituisce il parere del commercialista.</p>
               </template>

@@ -27,20 +27,33 @@ describe('collectionRate', () => {
   })
 })
 
+const TAX_RULES = {
+  inps_rate: 0.2607,
+  irpef_brackets: [
+    { lower: 0, upper: 28_000, rate: 0.23 },
+    { lower: 28_000, upper: 50_000, rate: 0.35 },
+    { lower: 50_000, upper: null, rate: 0.43 },
+  ],
+  addizionale_regionale_rate: 0.0173,
+  addizionale_comunale_rate: 0.008,
+  forfettario_tax_rate_reduced: 5,
+  forfettario_tax_rate_standard: 15,
+}
+
 describe('taxEstimate', () => {
   it('names the substitute tax rate in the forfettario regime', () => {
-    expect(taxEstimate(10000, 78, true, true)?.taxLabel).toBe('Imposta sostitutiva 5%')
-    expect(taxEstimate(10000, 78, true, false)?.taxLabel).toBe('Imposta sostitutiva 15%')
+    expect(taxEstimate(10000, 78, true, true, TAX_RULES)?.taxLabel).toBe('Imposta sostitutiva 5%')
+    expect(taxEstimate(10000, 78, true, false, TAX_RULES)?.taxLabel).toBe('Imposta sostitutiva 15%')
   })
 
   it('adds IRPEF and the surcharges in the ordinario regime', () => {
-    const estimate = taxEstimate(30000, 78, false, false)
+    const estimate = taxEstimate(30000, 78, false, false, TAX_RULES)
     expect(estimate?.taxLabel).toBe('IRPEF e addizionali')
     expect(estimate?.revenue).toBe(30000)
   })
 
   it('has nothing to estimate before any revenue', () => {
-    expect(taxEstimate(0, 78, true, false)).toBeNull()
+    expect(taxEstimate(0, 78, true, false, TAX_RULES)).toBeNull()
   })
 })
 

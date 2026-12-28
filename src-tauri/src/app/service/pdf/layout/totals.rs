@@ -3,6 +3,7 @@
 use super::style::{
     ACCENT, ACCENT_STRONG, ACCENT_WASH, DEDUCTION, HAIRLINE, INK, MUTED, RIGHT, ROW_RULE, RULE,
 };
+use crate::app::model::fiscal::FiscalYearRules;
 use crate::app::model::invoice::Invoice;
 use crate::app::service::pdf::block::baseline;
 use crate::app::service::pdf::{
@@ -31,13 +32,14 @@ pub(super) fn totals<'f>(document: &InvoiceDocument, fonts: &'f PdfFonts) -> Blo
 
 /// Label, amount and colour of each row; a deduction is red and printed with a minus.
 fn total_rows(invoice: &Invoice) -> Vec<(String, String, Rgb)> {
+    let rules = FiscalYearRules::for_year(invoice.year);
     let mut rows: Vec<(String, String, Rgb)> =
         vec![("Imponibile".into(), currency(invoice.total_net), INK)];
     if invoice.total_tax > 0.0 {
         rows.push(("IVA".into(), currency(invoice.total_tax), INK));
     }
     if invoice.marca_da_bollo {
-        rows.push(("Marca da bollo".into(), currency(2.0), INK));
+        rows.push(("Marca da bollo".into(), currency(rules.bollo_amount), INK));
     }
     if invoice.apply_enpap && invoice.contributo_enpap > 0.0 {
         rows.push((
@@ -48,7 +50,7 @@ fn total_rows(invoice: &Invoice) -> Vec<(String, String, Rgb)> {
     }
     if invoice.ritenuta_acconto > 0.0 {
         rows.push((
-            "Ritenuta d'acconto 20%".into(),
+            format!("Ritenuta d'acconto {}", percent(rules.ritenuta_rate)),
             format!("− {}", currency(invoice.ritenuta_acconto)),
             DEDUCTION,
         ));

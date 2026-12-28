@@ -1,7 +1,7 @@
 /** The dashboard's own figures, computed from what the backend returns. */
 import type { DashboardData } from '@/features/dashboard/model/dashboard'
 import type { MonthlyInvoicePreview } from '@/features/invoice/model/invoice'
-import { estimateForfettarioTax, estimateOrdinarioTax } from '@/features/invoice/lib/tax'
+import { estimateForfettarioTax, estimateOrdinarioTax, type ForfettarioTaxRules, type OrdinarioTaxRules } from '@/features/invoice/lib/tax'
 
 /** Sessions of one month that were held but never invoiced, and what they would bill. */
 export interface UnbilledMonth {
@@ -39,13 +39,19 @@ export function collectionRate(data: DashboardData | null): number {
 }
 
 /** The year's estimate in the regime's terms; null before anything is invoiced. */
-export function taxEstimate(revenue: number, coefficient: number, forfettario: boolean, firstFiveYears: boolean): TaxEstimateSummary | null {
+export function taxEstimate(
+  revenue: number,
+  coefficient: number,
+  forfettario: boolean,
+  firstFiveYears: boolean,
+  rules: ForfettarioTaxRules & OrdinarioTaxRules,
+): TaxEstimateSummary | null {
   if (revenue <= 0) return null
   if (forfettario) {
-    const estimate = estimateForfettarioTax(revenue, coefficient, firstFiveYears)
+    const estimate = estimateForfettarioTax(revenue, coefficient, rules, firstFiveYears)
     return { revenue, net: estimate.netIncome, contributions: estimate.inpsContribution, tax: estimate.substituteTax, taxLabel: `Imposta sostitutiva ${estimate.substituteTaxRate}%` }
   }
-  const estimate = estimateOrdinarioTax(revenue, coefficient)
+  const estimate = estimateOrdinarioTax(revenue, coefficient, rules)
   return {
     revenue,
     net: estimate.netIncome,

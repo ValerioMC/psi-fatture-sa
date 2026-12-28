@@ -3,6 +3,7 @@
  * only by the backend (`preview_invoice_totals`); here live the per-line
  * display helpers and the annual tax estimates.
  */
+import type { FiscalYearRules, IrpefBracket } from '@/features/fiscal/model/fiscal'
 import type { InvoiceLineInput } from '@/features/invoice/model/invoice'
 
 export interface LineData {
@@ -68,7 +69,15 @@ function round2(value: number): number {
 
 // ── Annual tax estimation ──────────────────────────────────────────────────────
 
-const INPS_GESTIONE_SEPARATA_RATE = 0.2607
+export type ForfettarioTaxRules = Pick<
+  FiscalYearRules,
+  'inps_rate' | 'forfettario_tax_rate_reduced' | 'forfettario_tax_rate_standard'
+>
+
+export type OrdinarioTaxRules = Pick<
+  FiscalYearRules,
+  'inps_rate' | 'irpef_brackets' | 'addizionale_regionale_rate' | 'addizionale_comunale_rate'
+>
 
 export interface ForfettarioTaxEstimate {
   annualRevenue: number
@@ -87,11 +96,14 @@ export interface ForfettarioTaxEstimate {
 export function estimateForfettarioTax(
   annualRevenue: number,
   coefficient: number,
+  rules: ForfettarioTaxRules,
   firstFiveYears: boolean = false,
 ): ForfettarioTaxEstimate {
   const taxableIncome = round2(annualRevenue * coefficient / 100)
-  const substituteTaxRate = firstFiveYears ? 5 : 15
-  const inpsContribution = round2(taxableIncome * INPS_GESTIONE_SEPARATA_RATE)
+  const substituteTaxRate = firstFiveYears
+    ? rules.forfettario_tax_rate_reduced
+    : rules.forfettario_tax_rate_standard
+  const inpsContribution = round2(taxableIncome * rules.inps_rate)
   const taxableBaseAfterInps = round2(taxableIncome - inpsContribution)
   const substituteTax = round2(taxableBaseAfterInps * substituteTaxRate / 100)
   const totalTax = round2(inpsContribution + substituteTax)
@@ -128,14 +140,15 @@ export interface OrdinarioTaxEstimate {
 export function estimateOrdinarioTax(
   annualRevenue: number,
   coefficient: number,
+  rules: OrdinarioTaxRules,
 ): OrdinarioTaxEstimate {
   const estimatedCosts = round2(annualRevenue * (100 - coefficient) / 100)
   const taxableIncome = round2(annualRevenue * coefficient / 100)
-  const inpsContribution = round2(taxableIncome * INPS_GESTIONE_SEPARATA_RATE)
+  const inpsContribution = round2(taxableIncome * rules.inps_rate)
   const taxableBaseAfterInps = round2(taxableIncome - inpsContribution)
-  const irpef = calculateIrpef(taxableBaseAfterInps)
-  const addizionaleRegionale = round2(taxableBaseAfterInps * 0.0173)
-  const addizionaleComunale = round2(taxableBaseAfterInps * 0.008)
+  const irpef = calculateIrpef(taxableBaseAfterInps, rules.irpef_brackets)
+  const addizionaleRegionale = round2(taxableBaseAfterInps * rules.addizionale_regionale_rate)
+  const addizionaleComunale = round2(taxableBaseAfterInps * rules.addizionale_comunale_rate)
   const totalTax = round2(inpsContribution + irpef + addizionaleRegionale + addizionaleComunale)
   const netIncome = round2(annualRevenue - totalTax)
 
@@ -153,23 +166,18 @@ export function estimateOrdinarioTax(
   }
 }
 
-const IRPEF_BRACKETS: readonly [number, number, number][] = [
-  [0, 28_000, 0.23],
-  [28_000, 50_000, 0.35],
-  [50_000, Infinity, 0.43],
-]
-
 /**
- * Calculates progressive IRPEF tax using 2024 brackets.
+ * Calculates progressive IRPEF tax from the year's brackets.
  */
-function calculateIrpef(taxableIncome: number): number {
+function calculateIrpef(taxableIncome: number, brackets: readonly IrpefBracket[]): number {
   let tax = 0
   let remaining = taxableIncome
 
-  for (const [lower, upper, rate] of IRPEF_BRACKETS) {
+  for (const bracket of brackets) {
     if (remaining <= 0) break
-    const bracketSize = Math.min(upper - lower, remaining)
-    tax += round2(bracketSize * rate)
+    const span = bracket.upper === null ? remaining : bracket.upper - bracket.lower
+    const bracketSize = Math.min(span, remaining)
+    tax += round2(bracketSize * bracket.rate)
     remaining -= bracketSize
   }
 

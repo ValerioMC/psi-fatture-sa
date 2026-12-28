@@ -2,15 +2,16 @@
 /** The end of the printed invoice: fiscal notes, the Sistema TS authorisation, free notes and the professional's footer. */
 import { computed } from 'vue'
 import type { Client } from '@/features/client/model/client'
+import type { FiscalYearRules } from '@/features/fiscal/model/fiscal'
 import type { Invoice } from '@/features/invoice/model/invoice'
 import type { ProfessionalConfig } from '@/features/settings/model/config'
 import { legalNotes } from '@/features/invoice/lib/invoicePrint'
 import { professionalFullName } from '@/features/settings/lib/professional'
 
-const props = defineProps<{ invoice: Invoice; client: Client; config: ProfessionalConfig }>()
+const props = defineProps<{ invoice: Invoice; client: Client; config: ProfessionalConfig; rules: FiscalYearRules }>()
 
 const professionalName = computed(() => professionalFullName(props.config))
-const notes = computed(() => legalNotes(props.invoice, props.config))
+const notes = computed(() => legalNotes(props.invoice, props.config, props.rules))
 </script>
 
 <template>

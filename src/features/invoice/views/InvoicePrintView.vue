@@ -14,30 +14,36 @@ import { getClient } from '@/features/client/api/clientApi'
 import { getInvoice } from '@/features/invoice/api/invoiceApi'
 import { printCurrentPage } from '@/features/invoice/api/pdfApi'
 import { getConfig } from '@/features/settings/api/configApi'
+import { useFiscalStore } from '@/features/fiscal/store/fiscal'
 import type { Client } from '@/features/client/model/client'
+import type { FiscalYearRules } from '@/features/fiscal/model/fiscal'
 import type { Invoice } from '@/features/invoice/model/invoice'
 import type { ProfessionalConfig } from '@/features/settings/model/config'
 import { useSmoothScroll } from '@/common/composables/useSmoothScroll'
 
 const route = useRoute()
+const fiscalStore = useFiscalStore()
 useSmoothScroll()
 const invoiceId = Number(route.params.id)
 
 const invoice = ref<Invoice | null>(null)
 const client = ref<Client | null>(null)
 const config = ref<ProfessionalConfig | null>(null)
+const fiscalRules = ref<FiscalYearRules | null>(null)
 const loading = ref(true)
 const error = ref<string | null>(null)
 
 onMounted(async () => {
   try {
     invoice.value = await getInvoice(invoiceId)
-    const [c, cfg] = await Promise.all([
+    const [c, cfg, rules] = await Promise.all([
       getClient(invoice.value.client_id),
       getConfig(),
+      fiscalStore.loadYear(invoice.value.year),
     ])
     client.value = c
     config.value = cfg
+    fiscalRules.value = rules
   } catch (e) {
     error.value = String(e)
   } finally {
@@ -79,15 +85,15 @@ onMounted(async () => {
 
     <!-- ── Invoice document ── -->
     <div
-      v-else-if="invoice && client && config"
+      v-else-if="invoice && client && config && fiscalRules"
       class="invoice-doc"
     >
       <div class="doc-body">
         <PrintLetterhead :invoice="invoice" :config="config" />
         <PrintParties :invoice="invoice" :client="client" :config="config" />
         <PrintLines :invoice="invoice" />
-        <PrintTotals :invoice="invoice" />
-        <PrintFooter :invoice="invoice" :client="client" :config="config" />
+        <PrintTotals :invoice="invoice" :rules="fiscalRules" />
+        <PrintFooter :invoice="invoice" :client="client" :config="config" :rules="fiscalRules" />
       </div>
     </div>
 

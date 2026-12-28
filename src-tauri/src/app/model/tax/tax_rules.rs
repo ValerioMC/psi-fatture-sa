@@ -8,4 +8,8 @@ pub struct TaxRules {
     pub ritenuta_rate: f64,
     /// Whether the marca da bollo charged to the client concurs to the ENPAP base.
     pub enpap_includes_bollo: bool,
+    /// Stamp duty amount in euro when the threshold is exceeded.
+    pub bollo_amount: f64,
+    /// Threshold in euro above which stamp duty applies on VAT-exempt invoices.
+    pub bollo_threshold: f64,
 }

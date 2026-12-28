@@ -49,8 +49,14 @@ fn enpap_is_zero_when_not_applied_but_the_rate_is_still_reported() {
 
 #[test]
 fn the_rate_is_two_percent_until_2026_and_four_from_2027() {
-    assert_eq!(enpap_rate_for_year(2026), 2.0);
-    assert_eq!(enpap_rate_for_year(2027), 4.0);
+    assert_eq!(
+        rules_for(&profile(TaxRegime::Forfettario), true, 2026).enpap_rate,
+        2.0
+    );
+    assert_eq!(
+        rules_for(&profile(TaxRegime::Forfettario), true, 2027).enpap_rate,
+        4.0
+    );
 }
 
 #[test]
@@ -98,10 +104,14 @@ fn ordinario_enpap_on_compenso_and_ritenuta_on_net_plus_enpap() {
 
 #[test]
 fn ritenuta_rate_is_zero_for_forfettario() {
-    assert_eq!(ritenuta_rate_for_regime(&TaxRegime::Forfettario), 0.0);
+    let fiscal = FiscalYearRules::for_year(2026);
     assert_eq!(
-        ritenuta_rate_for_regime(&TaxRegime::Ordinario),
-        RITENUTA_ORDINARIO_RATE
+        ritenuta_rate_for_regime(&TaxRegime::Forfettario, &fiscal),
+        0.0
+    );
+    assert_eq!(
+        ritenuta_rate_for_regime(&TaxRegime::Ordinario, &fiscal),
+        fiscal.ritenuta_rate
     );
 }
 

@@ -11,6 +11,7 @@ const ALLOWED: Readonly<Record<string, readonly string[]>> = {
   client: ['settings'],
   dashboard: ['invoice'],
   email: ['invoice'],
+  fiscal: [],
   invoice: ['client', 'service', 'settings'],
   service: [],
   settings: ['terms'],

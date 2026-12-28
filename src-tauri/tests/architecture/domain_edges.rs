@@ -5,7 +5,7 @@ use super::source_file::{domain_of, SourceFile, DOMAIN_LAYERS};
 /// Which domains each domain may use, in any layer. A new edge is a design decision: change
 /// this table and the one in the README together, or change the code. `support` holds the
 /// pure helpers every domain shares.
-const ALLOWED: [(&str, &[&str]); 16] = [
+const ALLOWED: [(&str, &[&str]); 17] = [
     ("appointment", &["support"]),
     ("backup", &[]),
     ("client", &["support"]),
@@ -15,16 +15,17 @@ const ALLOWED: [(&str, &[&str]); 16] = [
         "email",
         &["client", "config", "invoice", "pdf", "secret", "support"],
     ),
+    ("fiscal", &[]),
     (
         "invoice",
         &["appointment", "config", "service", "support", "tax"],
     ),
     ("invoice_change", &["invoice", "ts"]),
-    ("pdf", &["client", "config", "invoice", "support"]),
+    ("pdf", &["client", "config", "fiscal", "invoice", "support"]),
     ("secret", &[]),
     ("service", &[]),
     ("support", &[]),
-    ("tax", &["config"]),
+    ("tax", &["config", "fiscal"]),
     ("terms", &[]),
     ("ts", &["client", "config", "invoice", "secret", "support"]),
     ("update", &[]),

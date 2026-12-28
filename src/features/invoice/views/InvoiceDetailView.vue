@@ -9,8 +9,10 @@ import { useRoute, useRouter } from 'vue-router'
 import { CircleCheck, FileDown, Pencil, Printer, Send, Trash2, TriangleAlert } from 'lucide-vue-next'
 import { save as chooseSavePath } from '@tauri-apps/plugin-dialog'
 import { getInvoicePdfName, saveInvoicePdf } from '@/features/invoice/api/pdfApi'
+import { useFiscalStore } from '@/features/fiscal/store/fiscal'
 import { useInvoicesStore } from '@/features/invoice/store/invoices'
 import { errorMessage, useToastStore } from '@/common/store/toast'
+import type { FiscalYearRules } from '@/features/fiscal/model/fiscal'
 import type { Invoice, InvoiceStatus } from '@/features/invoice/model/invoice'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import ActionButton from '@/components/ui/ActionButton.vue'
@@ -31,11 +33,13 @@ import { enpapLabel, hasAmountOverride } from '@/features/invoice/lib/tax'
 
 const route = useRoute()
 const router = useRouter()
+const fiscalStore = useFiscalStore()
 const invoicesStore = useInvoicesStore()
 const toast = useToastStore()
 
 const invoiceId = Number(route.params.id)
 const invoice = ref<Invoice | null>(null)
+const fiscalRules = ref<FiscalYearRules | null>(null)
 const loading = ref(true)
 const loadError = ref<string | null>(null)
 const updating = ref(false)
@@ -44,7 +48,9 @@ const deleting = ref(false)
 
 onMounted(async () => {
   try {
-    invoice.value = await invoicesStore.fetchInvoice(invoiceId)
+    const loaded = await invoicesStore.fetchInvoice(invoiceId)
+    invoice.value = loaded
+    fiscalRules.value = await fiscalStore.loadYear(loaded.year)
   } catch (error) {
     loadError.value = errorMessage(error)
   } finally {
@@ -216,9 +222,9 @@ const MILESTONE_DOT: Record<Milestone['state'], string> = {
             <dl class="w-80 space-y-2 text-base">
               <div class="flex justify-between"><dt class="text-text-muted">Imponibile</dt><dd class="tabular text-text">{{ formatCurrency(invoice.total_net) }}</dd></div>
               <div v-if="invoice.total_tax > 0" class="flex justify-between"><dt class="text-text-muted">IVA</dt><dd class="tabular text-text">{{ formatCurrency(invoice.total_tax) }}</dd></div>
-              <div v-if="invoice.marca_da_bollo" class="flex justify-between"><dt class="text-text-muted">Marca da bollo</dt><dd class="tabular text-text">{{ formatCurrency(2) }}</dd></div>
+              <div v-if="invoice.marca_da_bollo" class="flex justify-between"><dt class="text-text-muted">Marca da bollo</dt><dd class="tabular text-text">{{ formatCurrency(fiscalRules?.bollo_amount ?? 0) }}</dd></div>
               <div v-if="invoice.apply_enpap && invoice.contributo_enpap > 0" class="flex justify-between"><dt class="text-text-muted">Contributo {{ enpapLabel(invoice.enpap_rate) }}</dt><dd class="tabular text-text">{{ formatCurrency(invoice.contributo_enpap) }}</dd></div>
-              <div v-if="invoice.ritenuta_acconto > 0" class="flex justify-between"><dt class="text-text-muted">Ritenuta d'acconto 20%</dt><dd class="tabular text-text">−{{ formatCurrency(invoice.ritenuta_acconto) }}</dd></div>
+              <div v-if="invoice.ritenuta_acconto > 0" class="flex justify-between"><dt class="text-text-muted">Ritenuta d'acconto {{ fiscalRules ? `${fiscalRules.ritenuta_rate}%` : '' }}</dt><dd class="tabular text-text">−{{ formatCurrency(invoice.ritenuta_acconto) }}</dd></div>
               <div class="flex items-baseline justify-between border-t border-border pt-3">
                 <dt class="font-medium text-text">Totale dovuto</dt>
                 <dd class="text-2xl font-semibold tracking-[-0.01em] text-text">{{ formatCurrency(invoice.total_due) }}</dd>

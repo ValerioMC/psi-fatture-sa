@@ -4,6 +4,7 @@ pub mod client_controller;
 pub mod config_controller;
 pub mod dashboard_controller;
 pub mod email_controller;
+pub mod fiscal_controller;
 pub mod invoice_change_controller;
 pub mod invoice_controller;
 pub mod pdf_controller;

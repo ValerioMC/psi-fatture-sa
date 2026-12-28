@@ -618,13 +618,14 @@ psi-fatture-sa/
   | `config` | `support` |
   | `dashboard` | `invoice` |
   | `email` | `client`, `config`, `invoice`, `pdf`, `secret`, `support` |
+  | `fiscal` | |
   | `invoice` | `appointment`, `config`, `service`, `support`, `tax` |
   | `invoice_change` | `invoice`, `ts` |
-  | `pdf` | `client`, `config`, `invoice`, `support` |
+  | `pdf` | `client`, `config`, `fiscal`, `invoice`, `support` |
   | `secret` | |
   | `service` | |
   | `support` | |
-  | `tax` | `config` |
+  | `tax` | `config`, `fiscal` |
   | `terms` | |
   | `ts` | `client`, `config`, `invoice`, `secret`, `support` |
   | `update` | |
@@ -696,6 +697,7 @@ psi-fatture-sa/
   | `client` | `settings` |
   | `dashboard` | `invoice` |
   | `email` | `invoice` |
+  | `fiscal` | |
   | `invoice` | `client`, `service`, `settings` |
   | `service` | |
   | `settings` | `terms` |

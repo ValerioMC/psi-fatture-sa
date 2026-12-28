@@ -3,7 +3,9 @@
  * sends. Each line carries a `key` so Vue keeps its inputs while lines come and go.
  */
 import type { SegmentOption } from '@/components/ui/types'
+import type { FiscalYearRules } from '@/features/fiscal/model/fiscal'
 import type { CreateInvoiceInput, Invoice, InvoiceLineInput, InvoiceStatus, PaymentMethod, UpdateInvoiceInput } from '@/features/invoice/model/invoice'
+import { formatCurrency, formatCurrencyCompact } from '@/common/lib/format'
 import { INVOICE_STATUS, INVOICE_STATUS_ORDER } from '@/common/lib/labels'
 import { enpapIncludesBollo, hasAmountOverride, type TaxProfile } from './tax'
 
@@ -135,4 +137,14 @@ export function enpapDescription(profile: TaxProfile): string {
   return enpapIncludesBollo(profile)
     ? 'Addebitato al paziente su imponibile e marca da bollo, che nel forfettario è compenso.'
     : 'Addebitato al paziente sul solo imponibile, senza la marca da bollo.'
+}
+
+export function regimeHint(
+  regime: string,
+  rules: Pick<FiscalYearRules, 'bollo_amount' | 'bollo_threshold' | 'ritenuta_rate'>,
+): string {
+  if (regime === 'forfettario') {
+    return `Regime forfettario: niente IVA né ritenuta; bollo da ${formatCurrencyCompact(rules.bollo_amount)} sopra i ${formatCurrency(rules.bollo_threshold)}.`
+  }
+  return `Regime ordinario: la ritenuta d’acconto del ${rules.ritenuta_rate}% è calcolata in automatico.`
 }

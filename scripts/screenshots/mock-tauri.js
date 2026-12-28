@@ -88,13 +88,44 @@
   }
 
   const round2 = (v) => Math.round(v * 100) / 100
-  const enpapRateFor = (issueDate) => (Number(issueDate.slice(0, 4)) >= 2027 ? 4 : 2)
+  const FISCAL_RULES_2025 = {
+    from_year: 2025,
+    enpap_rate: 2,
+    ritenuta_rate: 20,
+    bollo_amount: 2,
+    bollo_threshold: 77.47,
+    forfettario_threshold: 85_000,
+    forfettario_hard_threshold: 100_000,
+    forfettario_note: "Operazione senza applicazione dell'IVA effettuata ai sensi dell'art. 1, commi da 54 a 89, L. n. 190 del 2014 e modificato dalla L.n. 208 del 2015 e dalla L.n. 145 del 2018 – Regime Forfettario. Imposta non dovuta.",
+    exempt_note: "Operazione esente da IVA ai sensi dell'art. 10, n. 18, DPR 633/72.",
+    inps_rate: 0.2607,
+    irpef_brackets: [
+      { lower: 0, upper: 28_000, rate: 0.23 },
+      { lower: 28_000, upper: 50_000, rate: 0.35 },
+      { lower: 50_000, upper: null, rate: 0.43 },
+    ],
+    addizionale_regionale_rate: 0.0173,
+    addizionale_comunale_rate: 0.008,
+    forfettario_tax_rate_reduced: 5,
+    forfettario_tax_rate_standard: 15,
+  }
+  const FISCAL_RULES_TABLE = [
+    FISCAL_RULES_2025,
+    { ...FISCAL_RULES_2025, from_year: 2027, enpap_rate: 4 },
+  ]
+  const fiscalRulesForYear = (year) => {
+    for (let i = FISCAL_RULES_TABLE.length - 1; i >= 0; i--) {
+      if (FISCAL_RULES_TABLE[i].from_year <= year) return FISCAL_RULES_TABLE[i]
+    }
+    return FISCAL_RULES_TABLE[0]
+  }
   const totals = (lines, enpap, issueDate) => {
     const net = round2(lines.reduce((s, l) => s + l.quantity * l.unit_price, 0))
-    const enpapRate = enpapRateFor(issueDate)
+    const rules = fiscalRulesForYear(Number(issueDate.slice(0, 4)))
+    const enpapRate = rules.enpap_rate
     const c = enpap ? round2(net * enpapRate / 100) : 0
-    const bollo = net > 77.47
-    return { total_net: net, total_tax: 0, contributo_enpap: c, enpap_rate: enpapRate, ritenuta_acconto: 0, marca_da_bollo: bollo, total_gross: round2(net + c), total_due: round2(net + c + (bollo ? 2 : 0)) }
+    const bollo = net > rules.bollo_threshold
+    return { total_net: net, total_tax: 0, contributo_enpap: c, enpap_rate: enpapRate, ritenuta_acconto: 0, marca_da_bollo: bollo, total_gross: round2(net + c), total_due: round2(net + c + (bollo ? rules.bollo_amount : 0)) }
   }
 
   const invoices = []
@@ -263,6 +294,7 @@
   let termsAcceptance = window.__MOCK_TERMS_PENDING ? null : { clauses_approved: true, accepted_at: '2026-10-01 09:00:00' }
 
   const handlers = {
+    get_fiscal_year_rules: ({ year }) => fiscalRulesForYear(year),
     get_terms_acceptance: ({ version }) => (termsAcceptance ? { ...termsAcceptance, version } : null),
     accept_terms: ({ input }) => {
       if (!input.terms_accepted) throw new Error("Per usare l'app accetta le condizioni d'uso")

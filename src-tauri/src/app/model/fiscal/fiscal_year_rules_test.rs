@@ -1,0 +1,29 @@
+use super::*;
+
+#[test]
+fn table_is_sorted_by_ascending_start_year() {
+    for pair in RULES_TABLE.windows(2) {
+        assert!(pair[0].from_year < pair[1].from_year);
+    }
+}
+
+#[test]
+fn selects_latest_entry_not_after_requested_year() {
+    assert_eq!(FiscalYearRules::for_year(2025).from_year, 2025);
+    assert_eq!(FiscalYearRules::for_year(2025).enpap_rate, 2.0);
+
+    assert_eq!(FiscalYearRules::for_year(2026).from_year, 2025);
+    assert_eq!(FiscalYearRules::for_year(2026).enpap_rate, 2.0);
+
+    assert_eq!(FiscalYearRules::for_year(2027).from_year, 2027);
+    assert_eq!(FiscalYearRules::for_year(2027).enpap_rate, 4.0);
+
+    assert_eq!(FiscalYearRules::for_year(2028).from_year, 2027);
+    assert_eq!(FiscalYearRules::for_year(2028).enpap_rate, 4.0);
+}
+
+#[test]
+fn years_before_first_entry_fall_back_to_the_first() {
+    assert_eq!(FiscalYearRules::for_year(2020), RULES_TABLE[0]);
+    assert_eq!(FiscalYearRules::for_year(2024), RULES_TABLE[0]);
+}

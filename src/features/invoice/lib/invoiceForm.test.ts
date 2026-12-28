@@ -8,6 +8,7 @@ import {
   formFromInvoice,
   invoiceFormErrors,
   lineError,
+  regimeHint,
   updateInvoiceInput,
   type InvoiceForm,
 } from './invoiceForm'
@@ -90,5 +91,17 @@ describe('enpapDescription', () => {
   it('says whether the bollo enters the ENPAP base', () => {
     expect(enpapDescription({ tax_regime: 'forfettario' })).toContain('imponibile e marca da bollo')
     expect(enpapDescription({ tax_regime: 'ordinario' })).toContain('senza la marca da bollo')
+  })
+})
+
+describe('regimeHint', () => {
+  const rules = { bollo_amount: 2, bollo_threshold: 77.47, ritenuta_rate: 20 }
+
+  it('describes bollo and no VAT/withholding for forfettario', () => {
+    expect(regimeHint('forfettario', rules)).toMatch(/bollo da 2 € sopra i 77,47\s€/)
+  })
+
+  it('describes the withholding rate for ordinario', () => {
+    expect(regimeHint('ordinario', rules)).toContain('ritenuta d’acconto del 20%')
   })
 })

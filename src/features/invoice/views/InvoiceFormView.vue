@@ -5,10 +5,11 @@
  * to the total it saves. A line's amount can be typed by hand, replacing
  * quantity × price; quantity visibility starts from the patient, then the profile.
  */
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { Check, ClipboardList, NotebookPen, Plus, Receipt, Trash2, TriangleAlert, UserRound } from 'lucide-vue-next'
 import { useClientsStore } from '@/features/client/store/clients'
+import { useFiscalStore } from '@/features/fiscal/store/fiscal'
 import { useServicesStore } from '@/features/service/store/services'
 import { useConfigStore } from '@/features/settings/store/config'
 import { useStsStore } from '@/features/sts/store/sts'
@@ -29,11 +30,12 @@ import { useInvoiceForm } from '@/features/invoice/composables/useInvoiceForm'
 import { useInvoiceFormLines } from '@/features/invoice/composables/useInvoiceFormLines'
 import { useHideQuantityDefault } from '@/features/invoice/composables/useHideQuantityDefault'
 import { clientDisplayName } from '@/features/client/lib/client'
-import { INVOICE_STATUS_OPTIONS as STATUS_OPTIONS, enpapDescription as describeEnpap } from '@/features/invoice/lib/invoiceForm'
+import { INVOICE_STATUS_OPTIONS as STATUS_OPTIONS, enpapDescription as describeEnpap, regimeHint as formatRegimeHint } from '@/features/invoice/lib/invoiceForm'
 import { PAYMENT_METHOD_LABEL, PAYMENT_METHOD_ORDER } from '@/common/lib/labels'
 
 const route = useRoute()
 const clientsStore = useClientsStore()
+const fiscalStore = useFiscalStore()
 const servicesStore = useServicesStore()
 const configStore = useConfigStore()
 const sts = useStsStore()
@@ -54,6 +56,14 @@ const taxRegime = computed(() => configStore.config?.tax_regime ?? 'forfettario'
 const taxProfile = computed(() => ({ tax_regime: taxRegime.value }))
 const totals = useInvoiceTotals(() => form.lines, () => form.apply_enpap, () => form.issue_date)
 const enpapDescription = computed(() => describeEnpap(taxProfile.value))
+
+const issueYear = computed(() => {
+  const parsed = Number(form.issue_date.slice(0, 4))
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : new Date().getFullYear()
+})
+watch(issueYear, (year) => { void fiscalStore.loadYear(year) }, { immediate: true })
+const fiscalRules = computed(() => fiscalStore.forYear(issueYear.value))
+const regimeHint = computed(() => (fiscalRules.value ? formatRegimeHint(taxRegime.value, fiscalRules.value) : ''))
 
 /** The production Sistema TS holds this invoice: its number, date and paid status are fixed. */
 const heldBySts = computed(() => {
@@ -238,7 +248,7 @@ const heldBySts = computed(() => {
                 <div v-if="totals.total_tax > 0" class="flex justify-between"><dt class="text-text-muted">IVA</dt><dd class="tabular text-text">{{ formatCurrency(totals.total_tax) }}</dd></div>
                 <div v-if="totals.marca_da_bollo > 0" class="flex justify-between"><dt class="text-text-muted">Marca da bollo</dt><dd class="tabular text-text">{{ formatCurrency(totals.marca_da_bollo) }}</dd></div>
                 <div v-if="form.apply_enpap" class="flex justify-between"><dt class="text-text-muted">{{ enpapLabel(totals.enpap_rate) }}</dt><dd class="tabular text-text">{{ formatCurrency(totals.contributo_enpap) }}</dd></div>
-                <div v-if="totals.ritenuta_acconto > 0" class="flex justify-between"><dt class="text-text-muted">Ritenuta 20%</dt><dd class="tabular text-text">−{{ formatCurrency(totals.ritenuta_acconto) }}</dd></div>
+                <div v-if="totals.ritenuta_acconto > 0" class="flex justify-between"><dt class="text-text-muted">Ritenuta {{ fiscalRules ? `${fiscalRules.ritenuta_rate}%` : '' }}</dt><dd class="tabular text-text">−{{ formatCurrency(totals.ritenuta_acconto) }}</dd></div>
               </dl>
               <div class="receipt-total -mx-5 mt-4 px-5 py-4">
                 <p class="label-quiet">Totale dovuto</p>
@@ -250,8 +260,8 @@ const heldBySts = computed(() => {
               <p v-if="Object.keys(errors).length > 0" class="mt-3 text-center text-xs text-danger" role="alert">Controlla i campi segnalati.</p>
             </div>
           </AppCard>
-          <p class="mt-3 px-1 text-xs text-text-subtle">
-            {{ taxRegime === 'forfettario' ? 'Regime forfettario: niente IVA né ritenuta; bollo da 2 € sopra i 77,47 €.' : 'Regime ordinario: la ritenuta d’acconto del 20% è calcolata in automatico.' }}
+          <p v-if="regimeHint" class="mt-3 px-1 text-xs text-text-subtle">
+            {{ regimeHint }}
           </p>
         </aside>
       </form>

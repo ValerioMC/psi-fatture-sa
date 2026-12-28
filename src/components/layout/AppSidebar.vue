@@ -19,9 +19,10 @@ import { listAppointments } from '@/features/appointment/api/appointmentApi'
 import { getDashboard } from '@/features/dashboard/api/dashboardApi'
 import { listInvoices } from '@/features/invoice/api/invoiceApi'
 import { useConfigStore } from '@/features/settings/store/config'
+import { useFiscalStore } from '@/features/fiscal/store/fiscal'
 import { useStsStore } from '@/features/sts/store/sts'
 import { summariseAttention } from '@/features/invoice/lib/attention'
-import { FORFETTARIO_THRESHOLD, readThreshold } from '@/features/dashboard/lib/forfettario'
+import { readThreshold } from '@/features/dashboard/lib/forfettario'
 import { formatCurrencyCompact, todayIso } from '@/common/lib/format'
 import { TAX_REGIME_LABEL } from '@/common/lib/labels'
 import { shortcutLabel } from '@/common/lib/platform'
@@ -30,6 +31,7 @@ defineEmits<{ openPalette: [] }>()
 
 const route = useRoute()
 const configStore = useConfigStore()
+const fiscalStore = useFiscalStore()
 const sts = useStsStore()
 
 type Badge = { value: number; tone: 'accent' | 'danger' | 'neutral'; title: string }
@@ -47,6 +49,7 @@ async function refreshPulse(): Promise<void> {
       listAppointments(today, today),
       listInvoices({ year }),
       getDashboard(year),
+      fiscalStore.loadYear(year),
     ])
     todaySessions.value = appointments.filter((appointment) => appointment.status !== 'cancelled').length
     const attention = summariseAttention(invoices)
@@ -158,10 +161,13 @@ const regimeLabel = computed(() => {
 })
 
 const ceiling = computed(() => {
-  if (configStore.config?.tax_regime !== 'forfettario' || yearRevenue.value === null) return null
-  const reading = readThreshold(yearRevenue.value, new Date().getFullYear())
+  const year = new Date().getFullYear()
+  const rules = fiscalStore.forYear(year)
+  if (configStore.config?.tax_regime !== 'forfettario' || yearRevenue.value === null || !rules) return null
+  const reading = readThreshold(yearRevenue.value, year, rules)
   return {
     amount: reading.amount,
+    threshold: rules.forfettario_threshold,
     percent: Math.min(100, Math.round(reading.ratio * 100)),
     level: reading.level,
   }
@@ -252,7 +258,7 @@ const CEILING_FILL = {
       v-if="ceiling"
       to="/dashboard"
       class="ceiling-card group mx-3 mb-3 block rail:hidden rounded-card border border-border p-3 transition-[border-color,box-shadow] hover:border-border-strong focus-ring"
-      :title="`Compensi ${new Date().getFullYear()} rispetto alla soglia di ${formatCurrencyCompact(FORFETTARIO_THRESHOLD)}`"
+      :title="`Compensi ${new Date().getFullYear()} rispetto alla soglia di ${formatCurrencyCompact(ceiling.threshold)}`"
     >
       <span class="flex items-baseline justify-between gap-2">
         <span class="text-2xs font-medium text-text-subtle">Soglia forfettario</span>
@@ -262,7 +268,7 @@ const CEILING_FILL = {
         >{{ ceiling.percent }}%</span>
       </span>
       <span class="tabular mt-0.5 block text-sm font-semibold text-text">
-        {{ formatCurrencyCompact(ceiling.amount) }} <span class="font-normal text-text-subtle">/ {{ formatCurrencyCompact(FORFETTARIO_THRESHOLD) }}</span>
+        {{ formatCurrencyCompact(ceiling.amount) }} <span class="font-normal text-text-subtle">/ {{ formatCurrencyCompact(ceiling.threshold) }}</span>
       </span>
       <span class="mt-2 block h-1.5 overflow-hidden rounded-full bg-surface-sunken">
         <span

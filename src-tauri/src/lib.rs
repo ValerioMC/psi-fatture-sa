@@ -13,9 +13,9 @@ use app::app_state::AppState;
 use app::common::SystemClock;
 use app::controller::{
     appointment_controller::*, backup_controller::*, client_controller::*, config_controller::*,
-    dashboard_controller::*, email_controller::*, invoice_change_controller::*,
-    invoice_controller::*, pdf_controller::*, service_controller::*, terms_controller::*,
-    ts::ts_controller::*, update_controller::*,
+    dashboard_controller::*, email_controller::*, fiscal_controller::*,
+    invoice_change_controller::*, invoice_controller::*, pdf_controller::*, service_controller::*,
+    terms_controller::*, ts::ts_controller::*, update_controller::*,
 };
 use app::repository::email::LettreMailGateway;
 use app::repository::secret::{EncryptedFileSecretStore, OsMachineId, SecretStore};
@@ -113,6 +113,7 @@ pub fn run() {
             get_invoice_pdf_name,
             get_terms_acceptance,
             accept_terms,
+            get_fiscal_year_rules,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

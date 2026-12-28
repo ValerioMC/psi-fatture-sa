@@ -1,12 +1,13 @@
 <script setup lang="ts">
 /** The totals box at the right: one row per amount that applies, then the total due. */
 import { computed } from 'vue'
+import type { FiscalYearRules } from '@/features/fiscal/model/fiscal'
 import type { Invoice } from '@/features/invoice/model/invoice'
 import { formatCurrency } from '@/common/lib/format'
 import { hasVat } from '@/features/invoice/lib/invoicePrint'
 import { enpapLabel } from '@/features/invoice/lib/tax'
 
-const props = defineProps<{ invoice: Invoice }>()
+const props = defineProps<{ invoice: Invoice; rules: FiscalYearRules }>()
 
 const hasIva = computed(() => hasVat(props.invoice))
 </script>
@@ -25,14 +26,14 @@ const hasIva = computed(() => hasVat(props.invoice))
         </tr>
         <tr v-if="invoice.marca_da_bollo">
           <td class="totals-label">Marca da bollo</td>
-          <td class="totals-value">{{ formatCurrency(2) }}</td>
+          <td class="totals-value">{{ formatCurrency(rules.bollo_amount) }}</td>
         </tr>
         <tr v-if="invoice.apply_enpap && invoice.contributo_enpap > 0">
           <td class="totals-label">Contributo {{ enpapLabel(invoice.enpap_rate) }}</td>
           <td class="totals-value">{{ formatCurrency(invoice.contributo_enpap) }}</td>
         </tr>
         <tr v-if="invoice.ritenuta_acconto > 0" class="totals-deduct">
-          <td class="totals-label">Ritenuta d'acconto 20%</td>
+          <td class="totals-label">Ritenuta d'acconto {{ rules.ritenuta_rate }}%</td>
           <td class="totals-value">− {{ formatCurrency(invoice.ritenuta_acconto) }}</td>
         </tr>
         <tr class="totals-separator"><td colspan="2" /></tr>

@@ -4,6 +4,7 @@ pub mod client;
 pub mod config;
 pub mod dashboard;
 pub mod email;
+pub mod fiscal;
 pub mod invoice;
 pub mod service;
 pub mod tax;

@@ -4,10 +4,8 @@
  * psychologist on forfettario watches this number more than any other.
  */
 
+import type { FiscalYearRules } from '@/features/fiscal/model/fiscal'
 import { formatCurrency } from '@/common/lib/format'
-
-export const FORFETTARIO_THRESHOLD = 85_000
-export const FORFETTARIO_HARD_THRESHOLD = 100_000
 
 /** Share of the threshold at which the meter starts warning. */
 const NEAR_RATIO = 0.85
@@ -46,13 +44,19 @@ export function projectYearEnd(amountSoFar: number, year: number, today: Date = 
 }
 
 /** Reads the meter: where the year stands and where it is heading. */
-export function readThreshold(amountSoFar: number, year: number, today: Date = new Date()): ThresholdReading {
+export function readThreshold(
+  amountSoFar: number,
+  year: number,
+  rules: Pick<FiscalYearRules, 'forfettario_threshold'>,
+  today: Date = new Date(),
+): ThresholdReading {
+  const threshold = rules.forfettario_threshold
   const projection = projectYearEnd(amountSoFar, year, today)
-  const ratio = amountSoFar / FORFETTARIO_THRESHOLD
+  const ratio = amountSoFar / threshold
   const heading = projection ?? amountSoFar
   let level: ThresholdLevel = 'ok'
-  if (amountSoFar > FORFETTARIO_THRESHOLD) level = 'over'
-  else if (heading > FORFETTARIO_THRESHOLD || ratio >= NEAR_RATIO) level = 'near'
+  if (amountSoFar > threshold) level = 'over'
+  else if (heading > threshold || ratio >= NEAR_RATIO) level = 'near'
   return { amount: amountSoFar, projection, level, ratio }
 }
 

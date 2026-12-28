@@ -32,9 +32,15 @@ describe('invoice line helpers', () => {
   })
 })
 
+const TAX_RULES = {
+  inps_rate: 0.2607,
+  forfettario_tax_rate_reduced: 5,
+  forfettario_tax_rate_standard: 15,
+}
+
 describe('estimateForfettarioTax', () => {
   it('estimates taxes from annual revenue', () => {
-    const estimate = estimateForfettarioTax(50_000, 78)
+    const estimate = estimateForfettarioTax(50_000, 78, TAX_RULES)
     expect(estimate.taxableIncome).toBe(39_000)
     expect(estimate.inpsContribution).toBe(10_167.3)
     expect(estimate.substituteTaxRate).toBe(15)
@@ -42,6 +48,6 @@ describe('estimateForfettarioTax', () => {
   })
 
   it('uses the reduced 5% rate for the first five years', () => {
-    expect(estimateForfettarioTax(50_000, 78, true).substituteTaxRate).toBe(5)
+    expect(estimateForfettarioTax(50_000, 78, TAX_RULES, true).substituteTaxRate).toBe(5)
   })
 })

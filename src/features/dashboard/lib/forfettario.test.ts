@@ -17,23 +17,25 @@ describe('projectYearEnd', () => {
   })
 })
 
+const RULES = { forfettario_threshold: 85_000 }
+
 describe('readThreshold', () => {
   it('is calm while far from the ceiling', () => {
-    expect(readThreshold(30_000, 2026, new Date(2026, 8, 24)).level).toBe('ok')
+    expect(readThreshold(30_000, 2026, RULES, new Date(2026, 8, 24)).level).toBe('ok')
   })
 
   it('warns when the pace leads past 85.000 €', () => {
-    const reading = readThreshold(70_000, 2026, new Date(2026, 8, 24))
+    const reading = readThreshold(70_000, 2026, RULES, new Date(2026, 8, 24))
     expect(reading.projection).toBeGreaterThan(85_000)
     expect(reading.level).toBe('near')
   })
 
   it('warns at 85% of the ceiling even without a projection', () => {
-    expect(readThreshold(73_000, 2025, new Date(2026, 8, 24)).level).toBe('near')
+    expect(readThreshold(73_000, 2025, RULES, new Date(2026, 8, 24)).level).toBe('near')
   })
 
   it('reports the ceiling as passed', () => {
-    const reading = readThreshold(86_000, 2025, new Date(2026, 8, 24))
+    const reading = readThreshold(86_000, 2025, RULES, new Date(2026, 8, 24))
     expect(reading.level).toBe('over')
     expect(reading.ratio).toBeGreaterThan(1)
   })
