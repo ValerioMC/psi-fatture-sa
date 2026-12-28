@@ -22,7 +22,7 @@ import { useConfigStore } from '@/features/settings/store/config'
 import { useFiscalStore } from '@/features/fiscal/store/fiscal'
 import { useStsStore } from '@/features/sts/store/sts'
 import { summariseAttention } from '@/features/invoice/lib/attention'
-import { readThreshold } from '@/features/dashboard/lib/forfettario'
+import { readThreshold, thresholdAmount } from '@/features/dashboard/lib/forfettario'
 import { formatCurrencyCompact, todayIso } from '@/common/lib/format'
 import { TAX_REGIME_LABEL } from '@/common/lib/labels'
 import { shortcutLabel } from '@/common/lib/platform'
@@ -39,7 +39,7 @@ type Badge = { value: number; tone: 'accent' | 'danger' | 'neutral'; title: stri
 const todaySessions = ref(0)
 const overdue = ref(0)
 const drafts = ref(0)
-const yearRevenue = ref<number | null>(null)
+const yearDashboard = ref<{ total_net_revenue: number; collected_compensi: number } | null>(null)
 
 async function refreshPulse(): Promise<void> {
   const today = todayIso()
@@ -55,7 +55,10 @@ async function refreshPulse(): Promise<void> {
     const attention = summariseAttention(invoices)
     overdue.value = attention.overdue.count
     drafts.value = attention.drafts.count
-    yearRevenue.value = dashboard.total_net_revenue
+    yearDashboard.value = {
+      total_net_revenue: dashboard.total_net_revenue,
+      collected_compensi: dashboard.collected_compensi,
+    }
     await sts.load()
   } catch {
     // The pulse is a courtesy: a failed read leaves the last known values in place.
@@ -163,13 +166,30 @@ const regimeLabel = computed(() => {
 const ceiling = computed(() => {
   const year = new Date().getFullYear()
   const rules = fiscalStore.forYear(year)
-  if (configStore.config?.tax_regime !== 'forfettario' || yearRevenue.value === null || !rules) return null
-  const reading = readThreshold(yearRevenue.value, year, rules)
+  if (configStore.config?.tax_regime !== 'forfettario' || yearDashboard.value === null || !rules) return null
+  const amount = thresholdAmount(yearDashboard.value, rules)
+  const reading = readThreshold(amount, year, rules)
+  const threshold = rules.forfettario_threshold_on_collected
+    ? rules.forfettario_income_threshold
+    : rules.forfettario_threshold
+  const vatThreshold = rules.forfettario_threshold
+  const title = rules.forfettario_threshold_on_collected
+    ? `Compensi incassati ${year} rispetto alle soglie di ${formatCurrencyCompact(vatThreshold)} (IVA) e ${formatCurrencyCompact(threshold)}`
+    : `Compensi ${year} rispetto alla soglia di ${formatCurrencyCompact(threshold)}`
+  const note = rules.forfettario_threshold_on_collected
+    ? reading.band === 'over_income'
+      ? 'IVA dovuta da subito'
+      : reading.band === 'ordinary_vat_next_year'
+        ? "IVA dall'anno prossimo"
+        : null
+    : null
   return {
     amount: reading.amount,
-    threshold: rules.forfettario_threshold,
+    threshold,
     percent: Math.min(100, Math.round(reading.ratio * 100)),
     level: reading.level,
+    title,
+    note,
   }
 })
 
@@ -258,7 +278,7 @@ const CEILING_FILL = {
       v-if="ceiling"
       to="/dashboard"
       class="ceiling-card group mx-3 mb-3 block rail:hidden rounded-card border border-border p-3 transition-[border-color,box-shadow] hover:border-border-strong focus-ring"
-      :title="`Compensi ${new Date().getFullYear()} rispetto alla soglia di ${formatCurrencyCompact(ceiling.threshold)}`"
+      :title="ceiling.title"
     >
       <span class="flex items-baseline justify-between gap-2">
         <span class="text-2xs font-medium text-text-subtle">Soglia forfettario</span>
@@ -276,6 +296,9 @@ const CEILING_FILL = {
           :class="CEILING_FILL[ceiling.level]"
           :style="{ width: `${ceiling.percent}%` }"
         />
+      </span>
+      <span v-if="ceiling.note" class="mt-1.5 block text-2xs font-medium" :class="ceiling.level === 'over' ? 'text-danger' : 'text-warn'">
+        {{ ceiling.note }}
       </span>
     </RouterLink>
 

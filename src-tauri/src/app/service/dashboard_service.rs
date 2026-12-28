@@ -28,11 +28,14 @@ const MONTH_NAMES: [&str; 12] = [
 
 /// Returns aggregated dashboard analytics for the given year.
 pub async fn get(db: &DatabaseConnection, year: i64) -> Result<DashboardData, AppError> {
+    let rules = FiscalYearRules::for_year(year);
     let month_totals = dashboard_repository::paid_totals_by_month(db, year).await?;
     Ok(DashboardData {
         year,
         total_revenue: dashboard_repository::revenue(db, year).await?,
         total_net_revenue: dashboard_repository::net_revenue(db, year).await?,
+        collected_compensi: dashboard_repository::collected_compensi(db, year, rules.bollo_amount)
+            .await?,
         paid_revenue: dashboard_repository::paid_revenue(db, year).await?,
         unpaid_revenue: dashboard_repository::unpaid_revenue(db, year).await?,
         total_invoices: dashboard_repository::invoice_count(db, year).await?,

@@ -25,6 +25,7 @@ import { useFiscalStore } from '@/features/fiscal/store/fiscal'
 import { errorMessage } from '@/common/store/toast'
 import { formatCurrency, formatCurrencyCompact, formatDateShort, splitCurrency, ITALIAN_MONTHS } from '@/common/lib/format'
 import { collectionRate as collectionRateOf, greeting as greetingFor, previousMonth, taxEstimate as estimateTax, unbilledMonth, type UnbilledMonth } from '@/features/dashboard/lib/dashboard'
+import { thresholdAmount, thresholdSubtitle } from '@/features/dashboard/lib/forfettario'
 import { issuedAverage, monthColumns } from '@/features/dashboard/lib/monthlyChart'
 import { summariseAttention, type Attention } from '@/features/invoice/lib/attention'
 import { draftByMonth, pendingByMonth } from '@/features/invoice/lib/monthlyPending'
@@ -239,9 +240,9 @@ onMounted(load)
         <!-- ── Two instruments: ceiling and tax ────────────────────────────── -->
         <div class="grid grid-cols-1 gap-5 @min-[44rem]/pane:grid-cols-2">
           <AppCard v-if="isForfettario" class="flex flex-col" :padded="false">
-            <CardHeader title="Soglia forfettario" :subtitle="`Compensi fatturati nel ${selectedYear}, esclusi bollo e ENPAP`" :icon="Gauge" />
+            <CardHeader title="Soglia forfettario" :subtitle="thresholdSubtitle(selectedYear, fiscalRules)" :icon="Gauge" />
             <div class="flex flex-1 flex-col px-5 pb-5">
-              <ThresholdMeter class="flex-1" :amount="data.total_net_revenue" :total-invoiced="data.total_revenue" :year="selectedYear" :rules="fiscalRules" />
+              <ThresholdMeter class="flex-1" :amount="thresholdAmount(data, fiscalRules)" :total-invoiced="data.total_revenue" :year="selectedYear" :rules="fiscalRules" />
             </div>
           </AppCard>
 

@@ -47,6 +47,8 @@ pub struct FiscalYearRules {
     pub forfettario_hard_threshold: f64,
     /// Whether forfettario taxpayers can confirm ordinary VAT for this year.
     pub forfettario_ordinary_vat_allowed: bool,
+    /// Whether the forfettario threshold is measured on collected compensi (true) or invoiced net (false).
+    pub forfettario_threshold_on_collected: bool,
     /// Legal sentence printed on forfettario invoices.
     pub forfettario_note: &'static str,
     /// Legal sentence printed on VAT-exempt invoices outside forfettario.
@@ -76,6 +78,7 @@ const RULES_2025: FiscalYearRules = FiscalYearRules {
     forfettario_income_threshold: 85_000.0,
     forfettario_hard_threshold: 100_000.0,
     forfettario_ordinary_vat_allowed: false,
+    forfettario_threshold_on_collected: false,
     forfettario_note: FORFETTARIO_NOTE_UNTIL_2026,
     exempt_note: EXEMPT_NOTE_UNTIL_2026,
     inps_rate: 0.2607,
@@ -92,6 +95,7 @@ const RULES_2027: FiscalYearRules = FiscalYearRules {
     bollo_threshold_includes_enpap: true,
     forfettario_income_threshold: 100_000.0,
     forfettario_ordinary_vat_allowed: true,
+    forfettario_threshold_on_collected: true,
     ..RULES_2025
 };
 

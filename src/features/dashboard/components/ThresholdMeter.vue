@@ -7,7 +7,7 @@
  */
 import { computed } from 'vue'
 import type { FiscalYearRules } from '@/features/fiscal/model/fiscal'
-import { readThreshold, thresholdBasisNote } from '@/features/dashboard/lib/forfettario'
+import { readThreshold, thresholdBasisNote, thresholdSentence } from '@/features/dashboard/lib/forfettario'
 import { formatCurrency, formatCurrencyCompact } from '@/common/lib/format'
 import { useTweenedNumber } from '@/common/composables/useTweenedNumber'
 
@@ -21,7 +21,12 @@ const props = defineProps<{
 }>()
 
 const shownAmount = useTweenedNumber(() => props.amount)
-const threshold = computed(() => props.rules.forfettario_threshold)
+const vatThreshold = computed(() => props.rules.forfettario_threshold)
+const displayThreshold = computed(() =>
+  props.rules.forfettario_threshold_on_collected
+    ? props.rules.forfettario_income_threshold
+    : props.rules.forfettario_threshold,
+)
 const hardThreshold = computed(() => props.rules.forfettario_hard_threshold)
 const reading = computed(() => readThreshold(props.amount, props.year, props.rules))
 
@@ -35,8 +40,13 @@ const projectionWidth = computed(() => {
   if (projection === null) return 0
   return Math.max(0, share(projection) - fillWidth.value)
 })
-const markerLeft = computed(() => share(threshold.value))
-const markerLabel = computed(() => `soglia ${Math.round(threshold.value / 1000)}k`)
+const markerLeft = computed(() => share(vatThreshold.value))
+const markerLabel = computed(() =>
+  props.rules.forfettario_threshold_on_collected
+    ? `${Math.round(vatThreshold.value / 1000)}k`
+    : `soglia ${Math.round(vatThreshold.value / 1000)}k`,
+)
+const hardLabel = computed(() => `${Math.round(hardThreshold.value / 1000)}k`)
 
 const TONE = {
   ok: { fill: 'bg-accent', track: 'bg-accent/12', text: 'text-accent' },
@@ -45,23 +55,15 @@ const TONE = {
 } as const
 
 const tone = computed(() => TONE[reading.value.level])
-const basisNote = computed(() => thresholdBasisNote(props.amount, props.totalInvoiced))
-
-const sentence = computed(() => {
-  const { projection, level, amount } = reading.value
-  const limit = threshold.value
-  if (level === 'over') return `Soglia superata di ${formatCurrency(amount - limit)}.`
-  if (projection === null) return `Margine residuo: ${formatCurrency(limit - amount)}.`
-  if (projection > limit) return `A questo ritmo chiuderai l'anno a circa ${formatCurrency(projection)}, oltre la soglia.`
-  return `A questo ritmo chiuderai l'anno a circa ${formatCurrency(projection)}.`
-})
+const basisNote = computed(() => thresholdBasisNote(props.amount, props.totalInvoiced, props.rules))
+const sentence = computed(() => thresholdSentence(reading.value, props.rules))
 
 /** Three facts under the meter: what is left, where the pace leads, and the pace itself. */
 const facts = computed(() => {
   const { amount, projection } = reading.value
   const monthsElapsed = props.year === new Date().getFullYear() ? new Date().getMonth() + 1 : 12
   return [
-    { label: 'Margine', value: formatCurrencyCompact(Math.max(0, threshold.value - amount)) },
+    { label: 'Margine', value: formatCurrencyCompact(Math.max(0, displayThreshold.value - amount)) },
     { label: 'Proiezione', value: projection === null ? '—' : formatCurrencyCompact(projection) },
     { label: 'Media mensile', value: formatCurrencyCompact(amount / monthsElapsed) },
   ]
@@ -72,16 +74,16 @@ const facts = computed(() => {
   <div class="flex flex-col">
     <p class="tabular text-2xl font-semibold tracking-[-0.01em] text-text">
       {{ formatCurrency(shownAmount) }}
-      <span class="text-base font-normal text-text-subtle">su {{ formatCurrencyCompact(threshold) }}</span>
+      <span class="text-base font-normal text-text-subtle">su {{ formatCurrencyCompact(displayThreshold) }}</span>
     </p>
 
     <div
       class="relative mt-4 h-2.5"
       role="meter"
       :aria-valuemin="0"
-      :aria-valuemax="threshold"
+      :aria-valuemax="displayThreshold"
       :aria-valuenow="Math.round(amount)"
-      :aria-valuetext="`${formatCurrency(amount)} su ${formatCurrency(threshold)}`"
+      :aria-valuetext="`${formatCurrency(amount)} su ${formatCurrency(displayThreshold)}`"
       aria-label="Compensi rispetto alla soglia del forfettario"
     >
       <div class="absolute inset-0 overflow-hidden rounded-full" :class="tone.track">
@@ -99,6 +101,7 @@ const facts = computed(() => {
     <div class="relative mt-1.5 h-4 text-2xs text-text-subtle tabular" aria-hidden="true">
       <span class="absolute left-0">0</span>
       <span class="absolute -translate-x-1/2 whitespace-nowrap font-medium text-text-muted" :style="{ left: `${markerLeft}%` }">{{ markerLabel }}</span>
+      <span v-if="rules.forfettario_threshold_on_collected" class="absolute right-0">{{ hardLabel }}</span>
     </div>
 
     <p class="mt-3 text-sm text-text-muted">{{ sentence }}</p>

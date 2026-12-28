@@ -1,24 +1,40 @@
 /**
- * The forfettario revenue ceiling. Above €85.000 of compensi in a year the
- * regime ends (from the following year; immediately above €100.000), so a
- * psychologist on forfettario watches this number more than any other.
+ * The forfettario revenue ceiling, with two year-dependent regimes:
+ * - Up to 2026 (`forfettario_threshold_on_collected: false`): measured on invoiced net
+ *   against the €85.000 threshold (immediate exit above €100.000).
+ * - From 2027 (`forfettario_threshold_on_collected: true`): measured on collected compensi
+ *   (paid invoices by `paid_date`, stamp duty included, excluding ENPAP and VAT) across three
+ *   bands: up to €85.000 (full forfettario), above €85.000 up to €100.000 (ordinary VAT from
+ *   the next year while remaining forfettario for income tax), and above €100.000 (VAT due immediately).
  */
 
 import type { FiscalYearRules } from '@/features/fiscal/model/fiscal'
-import { formatCurrency } from '@/common/lib/format'
+import type { DashboardData } from '@/features/dashboard/model/dashboard'
+import { formatCurrency, formatCurrencyCompact } from '@/common/lib/format'
 
 /** Share of the threshold at which the meter starts warning. */
 const NEAR_RATIO = 0.85
 
 export type ThresholdLevel = 'ok' | 'near' | 'over'
 
+export type ThresholdBand = 'within_vat' | 'ordinary_vat_next_year' | 'over_income'
+
+export type ThresholdRules = Pick<FiscalYearRules, 'forfettario_threshold'> &
+  Partial<
+    Pick<
+      FiscalYearRules,
+      'forfettario_income_threshold' | 'forfettario_hard_threshold' | 'forfettario_threshold_on_collected'
+    >
+  >
+
 export interface ThresholdReading {
-  /** Compensi so far in the year. */
+  /** Compensi so far in the year (invoiced net up to 2026, collected compensi from 2027). */
   amount: number
   /** Linear projection to 31 December; null for a year that is already over or not started. */
   projection: number | null
   level: ThresholdLevel
-  /** amount / threshold, not clamped: 1.1 means 10% over. */
+  band: ThresholdBand
+  /** amount / active ceiling, not clamped: 1.1 means 10% over. */
   ratio: number
 }
 
@@ -43,28 +59,102 @@ export function projectYearEnd(amountSoFar: number, year: number, today: Date = 
   return Math.round((amountSoFar / elapsedDays) * daysInYear(year))
 }
 
-/** Reads the meter: where the year stands and where it is heading. */
+/** Picks the dashboard figure the year's rules measure the threshold against. */
+export function thresholdAmount(
+  data: Pick<DashboardData, 'total_net_revenue' | 'collected_compensi'>,
+  rules: Pick<FiscalYearRules, 'forfettario_threshold_on_collected'>,
+): number {
+  return rules.forfettario_threshold_on_collected ? data.collected_compensi : data.total_net_revenue
+}
+
+/** Card subtitle naming what the threshold meter measures for the displayed year. */
+export function thresholdSubtitle(
+  year: number,
+  rules: Pick<FiscalYearRules, 'forfettario_threshold_on_collected'>,
+): string {
+  if (rules.forfettario_threshold_on_collected) {
+    return `Compensi incassati nel ${year}, bollo compreso, esclusi ENPAP e IVA`
+  }
+  return `Compensi fatturati nel ${year}, esclusi bollo e ENPAP`
+}
+
+/** Reads the meter: where the year stands, which band it falls in, and where it is heading. */
 export function readThreshold(
   amountSoFar: number,
   year: number,
-  rules: Pick<FiscalYearRules, 'forfettario_threshold'>,
+  rules: ThresholdRules,
   today: Date = new Date(),
 ): ThresholdReading {
-  const threshold = rules.forfettario_threshold
+  const vatLimit = rules.forfettario_threshold
+  const onCollected = rules.forfettario_threshold_on_collected ?? false
+  const incomeLimit = rules.forfettario_income_threshold ?? vatLimit
   const projection = projectYearEnd(amountSoFar, year, today)
-  const ratio = amountSoFar / threshold
   const heading = projection ?? amountSoFar
-  let level: ThresholdLevel = 'ok'
-  if (amountSoFar > threshold) level = 'over'
-  else if (heading > threshold || ratio >= NEAR_RATIO) level = 'near'
-  return { amount: amountSoFar, projection, level, ratio }
+
+  if (!onCollected) {
+    const ratio = amountSoFar / vatLimit
+    let level: ThresholdLevel = 'ok'
+    if (amountSoFar > vatLimit) level = 'over'
+    else if (heading > vatLimit || ratio >= NEAR_RATIO) level = 'near'
+    const band: ThresholdBand = amountSoFar > vatLimit ? 'over_income' : 'within_vat'
+    return { amount: amountSoFar, projection, level, band, ratio }
+  }
+
+  const ratio = amountSoFar / incomeLimit
+  if (amountSoFar > incomeLimit) {
+    return { amount: amountSoFar, projection, level: 'over', band: 'over_income', ratio }
+  }
+  if (amountSoFar > vatLimit) {
+    return { amount: amountSoFar, projection, level: 'near', band: 'ordinary_vat_next_year', ratio }
+  }
+  const level: ThresholdLevel = heading > vatLimit || amountSoFar / vatLimit >= NEAR_RATIO ? 'near' : 'ok'
+  return { amount: amountSoFar, projection, level, band: 'within_vat', ratio }
+}
+
+/** Main explanatory line under the meter, driven by the year's rules and band. */
+export function thresholdSentence(
+  reading: ThresholdReading,
+  rules: Pick<
+    FiscalYearRules,
+    'forfettario_threshold' | 'forfettario_income_threshold' | 'forfettario_threshold_on_collected'
+  >,
+): string {
+  const { projection, level, band, amount } = reading
+  const vatLimit = rules.forfettario_threshold
+  const incomeLimit = rules.forfettario_income_threshold
+
+  if (!rules.forfettario_threshold_on_collected) {
+    if (level === 'over') return `Soglia superata di ${formatCurrency(amount - vatLimit)}.`
+    if (projection === null) return `Margine residuo: ${formatCurrency(vatLimit - amount)}.`
+    if (projection > vatLimit) return `A questo ritmo chiuderai l'anno a circa ${formatCurrency(projection)}, oltre la soglia.`
+    return `A questo ritmo chiuderai l'anno a circa ${formatCurrency(projection)}.`
+  }
+
+  if (band === 'over_income') return 'IVA dovuta da subito: senti il commercialista.'
+  if (band === 'ordinary_vat_next_year') return "Dall'anno prossimo applichi l'IVA; resti forfettario per le imposte."
+  if (projection === null) return `Margine residuo sulla soglia IVA: ${formatCurrency(vatLimit - amount)}.`
+  if (projection > incomeLimit) {
+    return `A questo ritmo chiuderai l'anno a circa ${formatCurrency(projection)}, oltre i ${formatCurrencyCompact(incomeLimit)}.`
+  }
+  if (projection > vatLimit) {
+    return `A questo ritmo chiuderai l'anno a circa ${formatCurrency(projection)}, oltre la soglia IVA di ${formatCurrencyCompact(vatLimit)}.`
+  }
+  return `A questo ritmo chiuderai l'anno a circa ${formatCurrency(projection)}.`
 }
 
 /**
- * Why the meter's figure is lower than the year's invoiced total: stamp duty and the ENPAP
- * contribution are invoiced but are not compensi. Null when the two figures coincide.
+ * Explains what the threshold figure includes. On invoiced net (up to 2026) it clarifies why
+ * the total invoiced is higher (bollo and ENPAP); on collected compensi (from 2027) it states
+ * that only collected invoices count, bollo included, excluding ENPAP and VAT.
  */
-export function thresholdBasisNote(compensi: number, totalInvoiced: number): string | null {
+export function thresholdBasisNote(
+  compensi: number,
+  totalInvoiced: number,
+  rules?: Pick<FiscalYearRules, 'forfettario_threshold_on_collected'>,
+): string | null {
+  if (rules?.forfettario_threshold_on_collected) {
+    return "Conta solo l'incassato dell'anno, bollo compreso; sono esclusi contributo ENPAP e IVA."
+  }
   if (totalInvoiced - compensi < 0.005) return null
   return `Il totale fatturato (${formatCurrency(totalInvoiced)}) comprende anche bollo e contributo ENPAP, che non contano per la soglia.`
 }

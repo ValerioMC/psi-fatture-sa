@@ -17,6 +17,7 @@ export interface FiscalYearRules {
   forfettario_income_threshold: number
   forfettario_hard_threshold: number
   forfettario_ordinary_vat_allowed: boolean
+  forfettario_threshold_on_collected: boolean
   forfettario_note: string
   exempt_note: string
   inps_rate: number

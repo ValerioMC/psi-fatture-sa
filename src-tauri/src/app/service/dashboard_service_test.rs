@@ -266,3 +266,53 @@ async fn collected_compensi_counts_only_paid_in_target_year_with_bollo_only() {
     let status = ordinary_vat_status(&db, &clock).await.unwrap();
     assert_eq!(status.previous_year_collected, 1_502.0);
 }
+
+#[tokio::test]
+async fn dashboard_exposes_collected_compensi_separately_from_net_revenue() {
+    let db = setup_db("forfettario").await;
+    // Paid in 2027 with bollo (issued in 2026): counts in 2027 collected_compensi (200 + 2), not in 2027 total_net_revenue.
+    insert_invoice(
+        &db,
+        "001",
+        2026,
+        "paid",
+        Some("2027-01-12"),
+        200.0,
+        true,
+        4.04,
+        0.0,
+    )
+    .await;
+    // Issued and paid in 2027 with bollo: counts in both (300 + 2 collected, 300 net).
+    insert_invoice(
+        &db,
+        "002",
+        2027,
+        "paid",
+        Some("2027-03-10"),
+        300.0,
+        true,
+        12.08,
+        0.0,
+    )
+    .await;
+    // Issued in 2027, still unpaid: excluded from collected_compensi, included in total_net_revenue (400).
+    insert_invoice(&db, "003", 2027, "issued", None, 400.0, true, 16.08, 0.0).await;
+    // Issued in 2027, paid in 2028: excluded from 2027 collected_compensi, included in 2027 total_net_revenue (500).
+    insert_invoice(
+        &db,
+        "004",
+        2027,
+        "paid",
+        Some("2028-01-05"),
+        500.0,
+        true,
+        20.08,
+        0.0,
+    )
+    .await;
+
+    let dashboard = get(&db, 2027).await.unwrap();
+    assert_eq!(dashboard.collected_compensi, 504.0);
+    assert_eq!(dashboard.total_net_revenue, 1_200.0);
+}

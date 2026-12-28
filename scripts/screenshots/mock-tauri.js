@@ -99,6 +99,7 @@
     forfettario_income_threshold: 85_000,
     forfettario_hard_threshold: 100_000,
     forfettario_ordinary_vat_allowed: false,
+    forfettario_threshold_on_collected: false,
     forfettario_note: "Operazione senza applicazione dell'IVA effettuata ai sensi dell'art. 1, commi da 54 a 89, L. n. 190 del 2014 e modificato dalla L.n. 208 del 2015 e dalla L.n. 145 del 2018 – Regime Forfettario. Imposta non dovuta.",
     exempt_note: "Operazione esente da IVA ai sensi dell'art. 10, n. 18, DPR 633/72.",
     inps_rate: 0.2607,
@@ -121,6 +122,7 @@
       bollo_threshold_includes_enpap: true,
       forfettario_income_threshold: 100_000,
       forfettario_ordinary_vat_allowed: true,
+      forfettario_threshold_on_collected: true,
     },
   ]
   const vatYears = new Map(window.__MOCK_VAT_YEARS ?? [])
@@ -534,7 +536,8 @@
       const sum = (arr, k) => round2(arr.reduce((s, i) => s + i[k], 0))
       const paid = list.filter((i) => i.status === 'paid')
       return {
-        year, total_revenue: sum(list, 'total_due'), total_net_revenue: sum(list, 'total_net'), paid_revenue: sum(paid, 'total_due'),
+        year, total_revenue: sum(list, 'total_due'), total_net_revenue: sum(list, 'total_net'),
+        collected_compensi: collectedCompensi(year), paid_revenue: sum(paid, 'total_due'),
         unpaid_revenue: sum(list.filter((i) => i.status === 'issued' || i.status === 'overdue'), 'total_due'),
         total_invoices: list.length, paid_invoices: paid.length, draft_invoices: list.filter((i) => i.status === 'draft').length,
         monthly_revenue: MONTHS.map((name, idx) => { const ms = paid.filter((i) => Number(i.issue_date.slice(5, 7)) === idx + 1); return { month: idx + 1, month_name: name, revenue: sum(ms, 'total_due'), invoice_count: ms.length } }),

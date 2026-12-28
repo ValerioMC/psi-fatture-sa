@@ -11,6 +11,7 @@ export interface DashboardData {
   year: number
   total_revenue: number
   total_net_revenue: number
+  collected_compensi: number
   paid_revenue: number
   unpaid_revenue: number
   total_invoices: number
