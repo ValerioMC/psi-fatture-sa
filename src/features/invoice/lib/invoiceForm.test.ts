@@ -95,13 +95,20 @@ describe('enpapDescription', () => {
 })
 
 describe('regimeHint', () => {
-  const rules = { bollo_amount: 2, bollo_threshold: 77.47, ritenuta_rate: 20 }
+  const rules2026 = { bollo_amount: 2, bollo_threshold: 77.47, bollo_threshold_includes_enpap: false, ritenuta_rate: 20 }
+  const rules2027 = { ...rules2026, bollo_threshold_includes_enpap: true }
 
   it('describes bollo and no VAT/withholding for forfettario', () => {
-    expect(regimeHint('forfettario', rules)).toMatch(/bollo da 2 € sopra i 77,47\s€/)
+    const hint = regimeHint('forfettario', rules2026)
+    expect(hint).toMatch(/bollo da 2 € sopra i 77,47\s€\./)
+    expect(hint).not.toContain('ENPAP')
+  })
+
+  it('mentions ENPAP in the bollo threshold when the year rules include it', () => {
+    expect(regimeHint('forfettario', rules2027)).toMatch(/sopra i 77,47\s€ \(incluso il contributo ENPAP\)\./)
   })
 
   it('describes the withholding rate for ordinario', () => {
-    expect(regimeHint('ordinario', rules)).toContain('ritenuta d’acconto del 20%')
+    expect(regimeHint('ordinario', rules2026)).toContain('ritenuta d’acconto del 20%')
   })
 })

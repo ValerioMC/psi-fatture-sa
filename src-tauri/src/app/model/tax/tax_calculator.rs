@@ -26,6 +26,7 @@ pub fn rules_for(profile: &TaxProfile, apply_enpap: bool, issue_year: i64) -> Ta
         enpap_includes_bollo: profile.tax_regime == TaxRegime::Forfettario,
         bollo_amount: fiscal.bollo_amount,
         bollo_threshold: fiscal.bollo_threshold,
+        bollo_threshold_includes_enpap: fiscal.bollo_threshold_includes_enpap,
     }
 }
 
@@ -69,7 +70,15 @@ pub fn calculate_invoice_totals(lines: &[InvoiceLineData], rules: &TaxRules) -> 
 }
 
 fn marca_da_bollo_due(total_net: f64, total_tax: f64, rules: &TaxRules) -> f64 {
-    if total_tax == 0.0 && total_net > rules.bollo_threshold {
+    if total_tax != 0.0 {
+        return 0.0;
+    }
+    let enpap_for_threshold = if rules.bollo_threshold_includes_enpap && rules.charges_enpap {
+        round_cents(total_net * rules.enpap_rate / 100.0)
+    } else {
+        0.0
+    };
+    if total_net + enpap_for_threshold > rules.bollo_threshold {
         rules.bollo_amount
     } else {
         0.0

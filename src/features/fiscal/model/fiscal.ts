@@ -12,6 +12,7 @@ export interface FiscalYearRules {
   ritenuta_rate: number
   bollo_amount: number
   bollo_threshold: number
+  bollo_threshold_includes_enpap: boolean
   forfettario_threshold: number
   forfettario_hard_threshold: number
   forfettario_note: string

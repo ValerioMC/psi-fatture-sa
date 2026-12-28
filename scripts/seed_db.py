@@ -145,13 +145,20 @@ def enpap_rate_for_year(year: int) -> float:
     return 4.0 if year >= 2027 else 2.0
 
 
+def bollo_threshold_includes_enpap(year: int) -> bool:
+    """From 2027 the ENPAP contribution on net counts toward the stamp duty threshold."""
+    return year >= 2027
+
+
 def calc_invoice_totals(total_net: float, year: int, apply_enpap: bool = True) -> dict:
     """Compute forfettario invoice totals (no VAT, ENPAP at the issue year's rate, marca da bollo)."""
     enpap_rate   = enpap_rate_for_year(year)
-    enpap        = r2(total_net * enpap_rate / 100) if apply_enpap else 0.0
+    enpap_on_net = r2(total_net * enpap_rate / 100) if apply_enpap else 0.0
+    bollo_base   = total_net + enpap_on_net if bollo_threshold_includes_enpap(year) else total_net
+    bollo        = 2.00 if bollo_base > 77.47 else 0.0
+    enpap        = r2((total_net + bollo) * enpap_rate / 100) if apply_enpap else 0.0
     total_gross  = r2(total_net + enpap)
     ritenuta     = 0.0
-    bollo        = 2.00 if total_net > 77.47 else 0.0
     total_due    = r2(total_gross + bollo)
     return {
         "total_net":        r2(total_net),

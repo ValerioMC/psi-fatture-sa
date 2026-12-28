@@ -12,4 +12,6 @@ pub struct TaxRules {
     pub bollo_amount: f64,
     /// Threshold in euro above which stamp duty applies on VAT-exempt invoices.
     pub bollo_threshold: f64,
+    /// Whether ENPAP on net joins the comparison against `bollo_threshold`.
+    pub bollo_threshold_includes_enpap: bool,
 }

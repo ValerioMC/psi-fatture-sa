@@ -322,6 +322,24 @@ async fn the_preview_reports_the_rate_of_the_issue_date() {
 }
 
 #[tokio::test]
+async fn bollo_counts_enpap_in_2027_but_not_in_2026() {
+    let db = test_db().await;
+    set_profile(&db, "forfettario").await;
+
+    let mut in_2026 = invoice_input("2026-06-15");
+    in_2026.lines[0].unit_price = 76.0;
+    let inv_2026 = create(&db, &FixedClock::default(), in_2026).await.unwrap();
+    assert!(!inv_2026.marca_da_bollo);
+
+    let mut in_2027 = invoice_input("2027-01-15");
+    in_2027.lines[0].unit_price = 75.0;
+    let inv_2027 = create(&db, &FixedClock::default(), in_2027).await.unwrap();
+    assert!(inv_2027.marca_da_bollo);
+    assert_eq!(inv_2027.contributo_enpap, 3.08);
+    assert_eq!(inv_2027.total_due, 80.08);
+}
+
+#[tokio::test]
 async fn quantity_visibility_follows_patient_then_profile() {
     let db = test_db().await;
     set_profile(&db, "forfettario").await;

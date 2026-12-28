@@ -141,10 +141,16 @@ export function enpapDescription(profile: TaxProfile): string {
 
 export function regimeHint(
   regime: string,
-  rules: Pick<FiscalYearRules, 'bollo_amount' | 'bollo_threshold' | 'ritenuta_rate'>,
+  rules: Pick<
+    FiscalYearRules,
+    'bollo_amount' | 'bollo_threshold' | 'bollo_threshold_includes_enpap' | 'ritenuta_rate'
+  >,
 ): string {
   if (regime === 'forfettario') {
-    return `Regime forfettario: niente IVA né ritenuta; bollo da ${formatCurrencyCompact(rules.bollo_amount)} sopra i ${formatCurrency(rules.bollo_threshold)}.`
+    const thresholdNote = rules.bollo_threshold_includes_enpap
+      ? `sopra i ${formatCurrency(rules.bollo_threshold)} (incluso il contributo ENPAP)`
+      : `sopra i ${formatCurrency(rules.bollo_threshold)}`
+    return `Regime forfettario: niente IVA né ritenuta; bollo da ${formatCurrencyCompact(rules.bollo_amount)} ${thresholdNote}.`
   }
   return `Regime ordinario: la ritenuta d’acconto del ${rules.ritenuta_rate}% è calcolata in automatico.`
 }

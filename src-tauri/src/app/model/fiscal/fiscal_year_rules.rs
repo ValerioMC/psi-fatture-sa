@@ -37,6 +37,8 @@ pub struct FiscalYearRules {
     pub bollo_amount: f64,
     /// Threshold in euro above which stamp duty applies on VAT-exempt invoices.
     pub bollo_threshold: f64,
+    /// Whether the ENPAP contribution (on net) counts toward `bollo_threshold`.
+    pub bollo_threshold_includes_enpap: bool,
     /// Annual compensi threshold for remaining in the forfettario regime.
     pub forfettario_threshold: f64,
     /// Immediate exit threshold for the forfettario regime.
@@ -65,6 +67,7 @@ const RULES_2025: FiscalYearRules = FiscalYearRules {
     ritenuta_rate: 20.0,
     bollo_amount: 2.0,
     bollo_threshold: 77.47,
+    bollo_threshold_includes_enpap: false,
     forfettario_threshold: 85_000.0,
     forfettario_hard_threshold: 100_000.0,
     forfettario_note: FORFETTARIO_NOTE_UNTIL_2026,
@@ -80,6 +83,7 @@ const RULES_2025: FiscalYearRules = FiscalYearRules {
 const RULES_2027: FiscalYearRules = FiscalYearRules {
     from_year: 2027,
     enpap_rate: 4.0,
+    bollo_threshold_includes_enpap: true,
     ..RULES_2025
 };
 

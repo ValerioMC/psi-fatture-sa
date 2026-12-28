@@ -82,6 +82,33 @@ fn no_bollo_below_threshold() {
 }
 
 #[test]
+fn bollo_threshold_counts_enpap_from_2027_in_forfettario() {
+    let rules = rules_for(&profile(TaxRegime::Forfettario), true, 2027);
+    let totals = calculate_invoice_totals(&[line(1, 75.0, 0.0)], &rules);
+    assert_eq!(totals.marca_da_bollo, 2.0);
+    assert_eq!(totals.contributo_enpap, 3.08);
+    assert_eq!(totals.total_due, 80.08);
+}
+
+#[test]
+fn bollo_threshold_in_2027_stays_on_net_when_enpap_is_not_charged() {
+    let rules = rules_for(&profile(TaxRegime::Forfettario), false, 2027);
+    let totals = calculate_invoice_totals(&[line(1, 75.0, 0.0)], &rules);
+    assert_eq!(totals.marca_da_bollo, 0.0);
+    assert_eq!(totals.contributo_enpap, 0.0);
+    assert_eq!(totals.total_due, 75.0);
+}
+
+#[test]
+fn bollo_threshold_in_2026_ignores_enpap_and_triggers_above_77_47() {
+    let below = calculate_invoice_totals(&[line(1, 76.0, 0.0)], &forfettario());
+    assert_eq!(below.marca_da_bollo, 0.0);
+
+    let above = calculate_invoice_totals(&[line(1, 78.0, 0.0)], &forfettario());
+    assert_eq!(above.marca_da_bollo, 2.0);
+}
+
+#[test]
 fn no_bollo_when_vat_applies() {
     let totals = calculate_invoice_totals(&[line(1, 100.0, 22.0)], &forfettario());
     assert_eq!(totals.total_tax, 22.0);

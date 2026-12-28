@@ -11,15 +11,19 @@ fn table_is_sorted_by_ascending_start_year() {
 fn selects_latest_entry_not_after_requested_year() {
     assert_eq!(FiscalYearRules::for_year(2025).from_year, 2025);
     assert_eq!(FiscalYearRules::for_year(2025).enpap_rate, 2.0);
+    assert!(!FiscalYearRules::for_year(2025).bollo_threshold_includes_enpap);
 
     assert_eq!(FiscalYearRules::for_year(2026).from_year, 2025);
     assert_eq!(FiscalYearRules::for_year(2026).enpap_rate, 2.0);
+    assert!(!FiscalYearRules::for_year(2026).bollo_threshold_includes_enpap);
 
     assert_eq!(FiscalYearRules::for_year(2027).from_year, 2027);
     assert_eq!(FiscalYearRules::for_year(2027).enpap_rate, 4.0);
+    assert!(FiscalYearRules::for_year(2027).bollo_threshold_includes_enpap);
 
     assert_eq!(FiscalYearRules::for_year(2028).from_year, 2027);
     assert_eq!(FiscalYearRules::for_year(2028).enpap_rate, 4.0);
+    assert!(FiscalYearRules::for_year(2028).bollo_threshold_includes_enpap);
 }
 
 #[test]

@@ -94,6 +94,7 @@
     ritenuta_rate: 20,
     bollo_amount: 2,
     bollo_threshold: 77.47,
+    bollo_threshold_includes_enpap: false,
     forfettario_threshold: 85_000,
     forfettario_hard_threshold: 100_000,
     forfettario_note: "Operazione senza applicazione dell'IVA effettuata ai sensi dell'art. 1, commi da 54 a 89, L. n. 190 del 2014 e modificato dalla L.n. 208 del 2015 e dalla L.n. 145 del 2018 – Regime Forfettario. Imposta non dovuta.",
@@ -111,7 +112,7 @@
   }
   const FISCAL_RULES_TABLE = [
     FISCAL_RULES_2025,
-    { ...FISCAL_RULES_2025, from_year: 2027, enpap_rate: 4 },
+    { ...FISCAL_RULES_2025, from_year: 2027, enpap_rate: 4, bollo_threshold_includes_enpap: true },
   ]
   const fiscalRulesForYear = (year) => {
     for (let i = FISCAL_RULES_TABLE.length - 1; i >= 0; i--) {
@@ -123,9 +124,13 @@
     const net = round2(lines.reduce((s, l) => s + l.quantity * l.unit_price, 0))
     const rules = fiscalRulesForYear(Number(issueDate.slice(0, 4)))
     const enpapRate = rules.enpap_rate
-    const c = enpap ? round2(net * enpapRate / 100) : 0
-    const bollo = net > rules.bollo_threshold
-    return { total_net: net, total_tax: 0, contributo_enpap: c, enpap_rate: enpapRate, ritenuta_acconto: 0, marca_da_bollo: bollo, total_gross: round2(net + c), total_due: round2(net + c + (bollo ? rules.bollo_amount : 0)) }
+    const enpapOnNet = enpap ? round2(net * enpapRate / 100) : 0
+    const bolloBase = rules.bollo_threshold_includes_enpap ? net + enpapOnNet : net
+    const bollo = bolloBase > rules.bollo_threshold
+    const bolloAmount = bollo ? rules.bollo_amount : 0
+    const enpapBase = config.tax_regime === 'forfettario' ? net + bolloAmount : net
+    const c = enpap ? round2(enpapBase * enpapRate / 100) : 0
+    return { total_net: net, total_tax: 0, contributo_enpap: c, enpap_rate: enpapRate, ritenuta_acconto: 0, marca_da_bollo: bollo, total_gross: round2(net + c), total_due: round2(net + c + bolloAmount) }
   }
 
   const invoices = []
