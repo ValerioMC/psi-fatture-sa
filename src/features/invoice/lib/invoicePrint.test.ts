@@ -7,7 +7,15 @@ import {
   printedPaymentLabel,
 } from './invoicePrint'
 
-const PLAIN = { apply_enpap: false, contributo_enpap: 0, enpap_rate: 2, ritenuta_acconto: 0, total_tax: 0 }
+const PLAIN = {
+  tax_regime: 'forfettario' as const,
+  apply_enpap: false,
+  contributo_enpap: 0,
+  enpap_rate: 2,
+  ritenuta_acconto: 0,
+  total_tax: 0,
+}
+const ORDINARIO = { ...PLAIN, tax_regime: 'ordinario' as const }
 const RULES_2026 = {
   forfettario_note:
     "Operazione senza applicazione dell'IVA effettuata ai sensi dell'art. 1, commi da 54 a 89, L. n. 190 del 2014 e modificato dalla L.n. 208 del 2015 e dalla L.n. 145 del 2018 – Regime Forfettario. Imposta non dovuta.",
@@ -17,46 +25,46 @@ const RULES_2026 = {
 
 describe('legalNotes', () => {
   it('says the VAT exemption on an ordinary-regime invoice without VAT', () => {
-    expect(legalNotes(PLAIN, { tax_regime: 'ordinario' }, RULES_2026)).toEqual([
+    expect(legalNotes(ORDINARIO, RULES_2026)).toEqual([
       "Operazione esente da IVA ai sensi dell'art. 10, n. 18, DPR 633/72.",
     ])
   })
 
   it('says nothing about exemption when the invoice carries VAT', () => {
-    expect(legalNotes({ ...PLAIN, total_tax: 12 }, { tax_regime: 'ordinario' }, RULES_2026)).toEqual([])
+    expect(legalNotes({ ...ORDINARIO, total_tax: 12 }, RULES_2026)).toEqual([])
   })
 
   it('cites the forfettario regime instead of the exemption', () => {
-    const notes = legalNotes(PLAIN, { tax_regime: 'forfettario' }, RULES_2026)
+    const notes = legalNotes(PLAIN, RULES_2026)
     expect(notes).toHaveLength(1)
     expect(notes[0]).toContain('Regime Forfettario. Imposta non dovuta.')
   })
 
   it('puts forfettario and ENPAP in one paragraph', () => {
-    const notes = legalNotes({ ...PLAIN, apply_enpap: true, contributo_enpap: 2 }, { tax_regime: 'forfettario' }, RULES_2026)
+    const notes = legalNotes({ ...PLAIN, apply_enpap: true, contributo_enpap: 2 }, RULES_2026)
     expect(notes).toHaveLength(1)
     expect(notes[0]).toMatch(/Imposta non dovuta\. Contributo integrativo ENPAP 2% \(.*2,00.*\) addebitato/)
   })
 
   it('writes the rate the invoice was issued with', () => {
-    const notes = legalNotes({ ...PLAIN, apply_enpap: true, contributo_enpap: 4, enpap_rate: 4 }, { tax_regime: 'forfettario' }, RULES_2026)
+    const notes = legalNotes({ ...PLAIN, apply_enpap: true, contributo_enpap: 4, enpap_rate: 4 }, RULES_2026)
     expect(notes[0]).toMatch(/Contributo integrativo ENPAP 4% \(.*4,00.*\) addebitato/)
   })
 
   it('keeps ENPAP as its own paragraph before the exemption on the ordinary regime', () => {
-    const notes = legalNotes({ ...PLAIN, apply_enpap: true, contributo_enpap: 2 }, { tax_regime: 'ordinario' }, RULES_2026)
+    const notes = legalNotes({ ...ORDINARIO, apply_enpap: true, contributo_enpap: 2 }, RULES_2026)
     expect(notes).toHaveLength(2)
     expect(notes[0]).toContain('Contributo integrativo ENPAP')
     expect(notes[1]).toContain('esente da IVA')
   })
 
   it('omits ENPAP when it was not applied or amounts to nothing', () => {
-    expect(legalNotes({ ...PLAIN, apply_enpap: true, contributo_enpap: 0, total_tax: 5 }, { tax_regime: 'ordinario' }, RULES_2026)).toEqual([])
-    expect(legalNotes({ ...PLAIN, apply_enpap: false, contributo_enpap: 2, total_tax: 5 }, { tax_regime: 'ordinario' }, RULES_2026)).toEqual([])
+    expect(legalNotes({ ...ORDINARIO, apply_enpap: true, contributo_enpap: 0, total_tax: 5 }, RULES_2026)).toEqual([])
+    expect(legalNotes({ ...ORDINARIO, apply_enpap: false, contributo_enpap: 2, total_tax: 5 }, RULES_2026)).toEqual([])
   })
 
   it('asks for the withholding with its amount only when there is one', () => {
-    const notes = legalNotes({ ...PLAIN, total_tax: 5, ritenuta_acconto: 14 }, { tax_regime: 'ordinario' }, RULES_2026)
+    const notes = legalNotes({ ...ORDINARIO, total_tax: 5, ritenuta_acconto: 14 }, RULES_2026)
     expect(notes).toHaveLength(1)
     expect(notes[0]).toMatch(/^Si richiede di operare una ritenuta d'acconto del 20% pari a .*14,00/)
   })

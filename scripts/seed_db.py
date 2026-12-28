@@ -519,9 +519,9 @@ def insert_invoices(
             INSERT INTO invoices
                 (client_id, invoice_number, year, issue_date, due_date, status,
                  payment_method, notes, apply_enpap,
-                 contributo_enpap, enpap_rate, ritenuta_acconto, marca_da_bollo,
+                 contributo_enpap, enpap_rate, tax_regime, ritenuta_acconto, marca_da_bollo,
                  total_net, total_tax, total_gross, total_due, paid_date)
-            VALUES (?,?,?,?,NULL,?,?,?,1,?,?,?,?,?,?,?,?,?)
+            VALUES (?,?,?,?,NULL,?,?,?,1,?,?,'forfettario',?,?,?,?,?,?,?)
         """, (
             client_id, inv_number, year, issue_date, status,
             payment, "",

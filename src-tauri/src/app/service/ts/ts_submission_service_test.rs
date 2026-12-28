@@ -264,3 +264,19 @@ async fn a_submission_without_fingerprint_never_reports_a_change() {
 
     assert!(!invoice_out_of_date(&db, 1).await.unwrap());
 }
+
+#[tokio::test]
+async fn changing_the_profile_regime_does_not_alter_sent_invoice_natura_or_fingerprint() {
+    let db = setup().await;
+    let sent = enqueue_invio(&db, &FixedClock::default(), 1).await.unwrap();
+    accept_as_sent(&db, sent.id).await;
+
+    db.execute_unprepared(
+        "INSERT INTO professional_config (id, tax_regime) VALUES (1, 'ordinario')
+         ON CONFLICT(id) DO UPDATE SET tax_regime = 'ordinario'",
+    )
+    .await
+    .unwrap();
+
+    assert!(!invoice_out_of_date(&db, 1).await.unwrap());
+}

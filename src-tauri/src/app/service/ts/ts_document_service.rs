@@ -8,11 +8,11 @@ use sea_orm::ConnectionTrait;
 
 use crate::app::common::AppError;
 use crate::app::model::client::{Client, ClientType};
-use crate::app::model::config::TaxRegime;
+use crate::app::model::config::InvoiceRegime;
 use crate::app::model::invoice::{Invoice, InvoiceStatus, PaymentMethod};
 use crate::app::model::ts::{TsDocumentId, TsExpenseDocument, TsExpenseItem, TsVatTreatment};
+use crate::app::repository::client_repository;
 use crate::app::repository::invoice::invoice_repository;
-use crate::app::repository::{client_repository, config_repository};
 use crate::app::service::{client_service, support::validation as validate};
 
 const FORFETTARIO_NATURA: &str = "N2.2";
@@ -29,14 +29,9 @@ pub async fn build(
 ) -> Result<TsExpenseDocument, AppError> {
     let invoice = invoice_repository::require(db, invoice_id).await?;
     let client = client_repository::require(db, invoice.client_id).await?;
-    let regime = config_repository::find(db)
-        .await?
-        .map(|c| TaxRegime::from(c.tax_regime))
-        .unwrap_or(TaxRegime::Forfettario);
     document_from(
         &invoice,
         &client_service::into_domain(client),
-        &regime,
         vat_number,
         id,
     )
@@ -45,7 +40,6 @@ pub async fn build(
 pub fn document_from(
     invoice: &Invoice,
     client: &Client,
-    regime: &TaxRegime,
     vat_number: &str,
     id: Option<TsDocumentId>,
 ) -> Result<TsExpenseDocument, AppError> {
@@ -63,7 +57,7 @@ pub fn document_from(
         id,
         payment_date,
         citizen_fiscal_code,
-        items: items_of(invoice, regime)?,
+        items: items_of(invoice)?,
         traced_payment: !matches!(
             invoice.payment_method,
             PaymentMethod::Contanti | PaymentMethod::Altro
@@ -125,7 +119,7 @@ fn document_number_of(invoice: &Invoice) -> Result<String, AppError> {
 
 /// One item per VAT rate. ENPAP follows each group's share of the net, and
 /// the last group absorbs rounding so the items add up to `total_gross`.
-fn items_of(invoice: &Invoice, regime: &TaxRegime) -> Result<Vec<TsExpenseItem>, AppError> {
+fn items_of(invoice: &Invoice) -> Result<Vec<TsExpenseItem>, AppError> {
     let total = round2(invoice.total_gross);
     ensure_amount_in_range(total)?;
 
@@ -133,7 +127,7 @@ fn items_of(invoice: &Invoice, regime: &TaxRegime) -> Result<Vec<TsExpenseItem>,
     let net_total: f64 = net_by_rate.values().sum();
     if net_by_rate.len() <= 1 || net_total <= 0.0 {
         let rate = net_by_rate.keys().next().copied().unwrap_or(0);
-        return Ok(vec![item(total, rate, regime)]);
+        return Ok(vec![item(total, rate, invoice.tax_regime)]);
     }
 
     let last = net_by_rate.len() - 1;
@@ -147,7 +141,7 @@ fn items_of(invoice: &Invoice, regime: &TaxRegime) -> Result<Vec<TsExpenseItem>,
             round2(gross + invoice.contributo_enpap * net / net_total)
         };
         allotted += amount;
-        items.push(item(amount, rate, regime));
+        items.push(item(amount, rate, invoice.tax_regime));
     }
     Ok(items)
 }
@@ -174,14 +168,14 @@ fn net_by_vat_rate(invoice: &Invoice) -> BTreeMap<i64, f64> {
     net_by_rate
 }
 
-fn item(amount: f64, rate_key: i64, regime: &TaxRegime) -> TsExpenseItem {
+fn item(amount: f64, rate_key: i64, regime: InvoiceRegime) -> TsExpenseItem {
     let vat = if rate_key > 0 {
         TsVatTreatment::Rate(rate_key as f64 / 100.0)
     } else {
         TsVatTreatment::Natura(
             match regime {
-                TaxRegime::Forfettario => FORFETTARIO_NATURA,
-                TaxRegime::Ordinario => EXEMPT_NATURA,
+                InvoiceRegime::Forfettario => FORFETTARIO_NATURA,
+                InvoiceRegime::Ordinario => EXEMPT_NATURA,
             }
             .to_string(),
         )

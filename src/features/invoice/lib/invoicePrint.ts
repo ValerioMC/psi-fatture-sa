@@ -2,7 +2,6 @@
 import type { Client } from '@/features/client/model/client'
 import type { FiscalYearRules } from '@/features/fiscal/model/fiscal'
 import type { Invoice, PaymentMethod } from '@/features/invoice/model/invoice'
-import type { ProfessionalConfig } from '@/features/settings/model/config'
 import { formatCurrency } from '@/common/lib/format'
 import { enpapLabel } from '@/features/invoice/lib/tax'
 
@@ -43,14 +42,13 @@ export function hasVat(invoice: Pick<Invoice, 'total_tax'>): boolean {
 
 /**
  * The legal sentences under the totals. The forfettario and ENPAP ones share a paragraph
- * when both apply; the VAT-exempt one is for the ordinary regime only.
+ * when both apply; the VAT-exempt one is for invoices outside forfettario.
  */
 export function legalNotes(
-  invoice: Pick<Invoice, 'apply_enpap' | 'contributo_enpap' | 'enpap_rate' | 'ritenuta_acconto' | 'total_tax'>,
-  config: Pick<ProfessionalConfig, 'tax_regime'>,
+  invoice: Pick<Invoice, 'tax_regime' | 'apply_enpap' | 'contributo_enpap' | 'enpap_rate' | 'ritenuta_acconto' | 'total_tax'>,
   rules: LegalNoteRules,
 ): string[] {
-  const isForfettario = config.tax_regime === 'forfettario'
+  const isForfettario = invoice.tax_regime === 'forfettario'
   const enpapNote =
     invoice.apply_enpap && invoice.contributo_enpap > 0
       ? `Contributo integrativo ${enpapLabel(invoice.enpap_rate)} (${formatCurrency(invoice.contributo_enpap)}) addebitato al cliente ai sensi dell'art. 8, L. 21/86.`

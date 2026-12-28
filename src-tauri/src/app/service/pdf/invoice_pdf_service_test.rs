@@ -1,7 +1,7 @@
 use super::super::{invoice_legal_notes, layout, DrawOp, Face};
 use super::*;
 use crate::app::model::client::{Client, ClientType};
-use crate::app::model::config::{Profession, ProfessionalConfig, TaxRegime};
+use crate::app::model::config::{InvoiceRegime, Profession, ProfessionalConfig, TaxRegime};
 use crate::app::model::invoice::{InvoiceLine, InvoiceStatus, PaymentMethod};
 
 fn line(description: &str, total: f64) -> InvoiceLine {
@@ -35,6 +35,7 @@ fn document(lines: Vec<InvoiceLine>) -> InvoiceDocument {
             apply_enpap: true,
             contributo_enpap: total_net * 0.02,
             enpap_rate: 2.0,
+            tax_regime: InvoiceRegime::Forfettario,
             ritenuta_acconto: 0.0,
             marca_da_bollo: true,
             total_net,
@@ -249,13 +250,23 @@ fn an_invoice_of_2027_prints_the_four_percent_it_was_charged() {
 #[test]
 fn ordinario_without_vat_is_exempt_and_asks_for_the_withholding() {
     let mut doc = document(vec![line("Colloquio", 100.0)]);
-    doc.config.tax_regime = TaxRegime::Ordinario;
+    doc.invoice.tax_regime = InvoiceRegime::Ordinario;
     doc.invoice.apply_enpap = false;
     doc.invoice.ritenuta_acconto = 20.0;
     let notes = invoice_legal_notes::legal_notes(&doc);
     assert_eq!(notes.len(), 2);
     assert!(notes[0].contains("esente da IVA"));
     assert!(notes[1].contains("20,00 €"));
+}
+
+#[test]
+fn legal_notes_follow_the_invoice_regime_even_when_the_profile_changes() {
+    let mut doc = document(vec![line("Colloquio", 100.0)]);
+    doc.invoice.tax_regime = InvoiceRegime::Forfettario;
+    doc.config.tax_regime = TaxRegime::Ordinario;
+    let notes = invoice_legal_notes::legal_notes(&doc);
+    assert_eq!(notes.len(), 1);
+    assert!(notes[0].contains("Regime Forfettario"));
 }
 
 #[test]

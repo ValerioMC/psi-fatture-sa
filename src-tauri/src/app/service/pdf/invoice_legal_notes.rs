@@ -1,15 +1,15 @@
-use crate::app::model::config::TaxRegime;
+use crate::app::model::config::InvoiceRegime;
 use crate::app::model::fiscal::FiscalYearRules;
 use crate::app::service::support::italian_format;
 
 use super::InvoiceDocument;
 
-/// The fiscal wording the regime and the totals call for, as the print view writes it:
+/// The fiscal wording the invoice's own regime and totals call for, as the print view writes it:
 /// the forfettario and ENPAP sentences share a paragraph when both apply.
 pub fn legal_notes(document: &InvoiceDocument) -> Vec<String> {
     let invoice = &document.invoice;
     let rules = FiscalYearRules::for_year(invoice.year);
-    let forfettario = document.config.tax_regime == TaxRegime::Forfettario;
+    let forfettario = invoice.tax_regime == InvoiceRegime::Forfettario;
     let enpap = (invoice.apply_enpap && invoice.contributo_enpap > 0.0).then(|| {
         format!(
             "Contributo integrativo ENPAP {} ({}) addebitato al cliente ai sensi dell'art. 8, L. 21/86.",

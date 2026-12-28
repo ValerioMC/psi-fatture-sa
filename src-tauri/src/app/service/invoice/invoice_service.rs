@@ -8,6 +8,7 @@ use super::{
 use crate::app::common::{AppError, Clock};
 use crate::app::entity::invoice as invoices;
 use crate::app::entity::service as services;
+use crate::app::model::config::InvoiceRegime;
 use crate::app::model::invoice::invoice_number::format_invoice_number;
 use crate::app::model::invoice::{
     BulkUpdateStatusInput, CreateInvoiceInput, GenerateMonthlyInput, Invoice, InvoiceFilters,
@@ -88,9 +89,18 @@ pub async fn update(
     let tx = db.begin().await?;
     ensure_update_allowed(&tx, &current, &content, year, number).await?;
 
-    let totals = compute_totals(&tx, content.lines, content.apply_enpap, year).await?;
+    let regime = resolve_update_regime(&tx, &current, year).await?;
+    let totals = compute_totals_for_regime(content.lines, content.apply_enpap, year, regime);
     let hide_quantity = input.hide_quantity.unwrap_or(current.hide_quantity);
-    let mut record = invoice_record(&content, year, number, &totals, hide_quantity, clock);
+    let mut record = invoice_record(
+        &content,
+        year,
+        number,
+        &totals,
+        regime,
+        hide_quantity,
+        clock,
+    );
     record.id = Set(input.id);
     record.updated_at = Set(clock.timestamp());
 
@@ -141,11 +151,8 @@ pub async fn preview_monthly(
     }
 
     let apply_enpap = true;
-    let rules = rules_for(
-        &invoice_repository::get_tax_profile(db).await?,
-        apply_enpap,
-        year,
-    );
+    let regime = current_regime(db).await?;
+    let rules = rules_for(regime, apply_enpap, year);
     let services_by_id = load_services_by_id(db).await?;
     Ok(ClientSessions::group_by_client(appointments)
         .into_iter()
@@ -248,12 +255,21 @@ async fn create_in_tx<C: ConnectionTrait>(
     let number = invoice_repository::next_invoice_number(tx, year).await?;
     guard::ensure_chronological(tx, year, number, content.issue_date, NEW_INVOICE_ID).await?;
 
-    let totals = compute_totals(tx, content.lines, content.apply_enpap, year).await?;
+    let regime = current_regime(tx).await?;
+    let totals = compute_totals_for_regime(content.lines, content.apply_enpap, year, regime);
     let hide_quantity = match input.hide_quantity {
         Some(hide) => hide,
         None => invoice_repository::default_hide_quantity(tx, content.client_id).await?,
     };
-    let mut record = invoice_record(&content, year, number, &totals, hide_quantity, clock);
+    let mut record = invoice_record(
+        &content,
+        year,
+        number,
+        &totals,
+        regime,
+        hide_quantity,
+        clock,
+    );
     let now = clock.timestamp();
     record.created_at = Set(now.clone());
     record.updated_at = Set(now);
@@ -269,6 +285,7 @@ fn invoice_record(
     year: i64,
     number: i64,
     totals: &InvoiceTotals,
+    regime: InvoiceRegime,
     hide_quantity: bool,
     clock: &dyn Clock,
 ) -> invoices::ActiveModel {
@@ -284,6 +301,7 @@ fn invoice_record(
         apply_enpap: Set(content.apply_enpap as i32),
         contributo_enpap: Set(totals.contributo_enpap),
         enpap_rate: Set(totals.enpap_rate),
+        tax_regime: Set(regime.as_str().to_owned()),
         ritenuta_acconto: Set(totals.ritenuta_acconto),
         marca_da_bollo: Set((totals.marca_da_bollo > 0.0) as i32),
         total_net: Set(totals.total_net),
@@ -424,16 +442,49 @@ fn last_day_of_month(year: i64, month: i64) -> Result<String, AppError> {
         .ok_or_else(|| AppError::Invalid(format!("Data non valida: {year}-{month}")))
 }
 
+async fn current_regime(db: &impl ConnectionTrait) -> Result<InvoiceRegime, AppError> {
+    Ok(InvoiceRegime::from(
+        invoice_repository::get_profile_regime(db).await?,
+    ))
+}
+
+/// Non-draft invoices keep their stored regime when staying in the same issue year.
+async fn resolve_update_regime(
+    db: &impl ConnectionTrait,
+    current: &Invoice,
+    new_year: i64,
+) -> Result<InvoiceRegime, AppError> {
+    if current.status != InvoiceStatus::Draft && current.year == new_year {
+        Ok(current.tax_regime)
+    } else {
+        current_regime(db).await
+    }
+}
+
+fn compute_totals_for_regime(
+    lines: &[InvoiceLineInput],
+    apply_enpap: bool,
+    issue_year: i64,
+    regime: InvoiceRegime,
+) -> InvoiceTotals {
+    calculate_invoice_totals(
+        &to_line_data(lines),
+        &rules_for(regime, apply_enpap, issue_year),
+    )
+}
+
 async fn compute_totals(
     db: &impl ConnectionTrait,
     lines: &[InvoiceLineInput],
     apply_enpap: bool,
     issue_year: i64,
 ) -> Result<InvoiceTotals, AppError> {
-    let profile = invoice_repository::get_tax_profile(db).await?;
-    Ok(calculate_invoice_totals(
-        &to_line_data(lines),
-        &rules_for(&profile, apply_enpap, issue_year),
+    let regime = current_regime(db).await?;
+    Ok(compute_totals_for_regime(
+        lines,
+        apply_enpap,
+        issue_year,
+        regime,
     ))
 }
 

@@ -13,6 +13,7 @@ mod m20241001_drop_whatsapp;
 mod m20241101_add_ts_document_fingerprint;
 mod m20241201_drop_enpap_excludes_bollo;
 mod m20250101_add_invoice_enpap_rate;
+mod m20250201_add_invoice_tax_regime;
 
 pub struct Migrator;
 
@@ -33,6 +34,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20241101_add_ts_document_fingerprint::Migration),
             Box::new(m20241201_drop_enpap_excludes_bollo::Migration),
             Box::new(m20250101_add_invoice_enpap_rate::Migration),
+            Box::new(m20250201_add_invoice_tax_regime::Migration),
         ]
     }
 }

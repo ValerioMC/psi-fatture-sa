@@ -11,7 +11,7 @@ import { professionalFullName } from '@/features/settings/lib/professional'
 const props = defineProps<{ invoice: Invoice; client: Client; config: ProfessionalConfig; rules: FiscalYearRules }>()
 
 const professionalName = computed(() => professionalFullName(props.config))
-const notes = computed(() => legalNotes(props.invoice, props.config, props.rules))
+const notes = computed(() => legalNotes(props.invoice, props.rules))
 </script>
 
 <template>

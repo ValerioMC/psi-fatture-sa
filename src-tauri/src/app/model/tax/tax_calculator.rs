@@ -3,27 +3,27 @@
 //! Handles forfettario and ordinario regimes, ENPAP, ritenuta d'acconto,
 //! and marca da bollo.
 
-use crate::app::model::config::TaxRegime;
+use crate::app::model::config::InvoiceRegime;
 use crate::app::model::fiscal::FiscalYearRules;
-use crate::app::model::tax::{round_cents, InvoiceLineData, InvoiceTotals, TaxProfile, TaxRules};
+use crate::app::model::tax::{round_cents, InvoiceLineData, InvoiceTotals, TaxRules};
 
-/// Returns the ritenuta d'acconto rate (percent) for the given tax regime and year rules.
-pub fn ritenuta_rate_for_regime(tax_regime: &TaxRegime, fiscal: &FiscalYearRules) -> f64 {
-    match tax_regime {
-        TaxRegime::Ordinario => fiscal.ritenuta_rate,
-        TaxRegime::Forfettario => 0.0,
+/// Returns the ritenuta d'acconto rate (percent) for the given invoice regime and year rules.
+pub fn ritenuta_rate_for_regime(regime: InvoiceRegime, fiscal: &FiscalYearRules) -> f64 {
+    match regime {
+        InvoiceRegime::Ordinario => fiscal.ritenuta_rate,
+        InvoiceRegime::Forfettario => 0.0,
     }
 }
 
 /// The rules an invoice issued in `issue_year` is taxed with. In forfettario the bollo is compenso
 /// (Interpello AdE) and always joins the ENPAP base; in ordinario it never does.
-pub fn rules_for(profile: &TaxProfile, apply_enpap: bool, issue_year: i64) -> TaxRules {
+pub fn rules_for(regime: InvoiceRegime, apply_enpap: bool, issue_year: i64) -> TaxRules {
     let fiscal = FiscalYearRules::for_year(issue_year);
     TaxRules {
         enpap_rate: fiscal.enpap_rate,
         charges_enpap: apply_enpap,
-        ritenuta_rate: ritenuta_rate_for_regime(&profile.tax_regime, &fiscal),
-        enpap_includes_bollo: profile.tax_regime == TaxRegime::Forfettario,
+        ritenuta_rate: ritenuta_rate_for_regime(regime, &fiscal),
+        enpap_includes_bollo: regime == InvoiceRegime::Forfettario,
         bollo_amount: fiscal.bollo_amount,
         bollo_threshold: fiscal.bollo_threshold,
         bollo_threshold_includes_enpap: fiscal.bollo_threshold_includes_enpap,

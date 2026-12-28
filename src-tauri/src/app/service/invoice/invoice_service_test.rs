@@ -196,7 +196,8 @@ async fn moving_issue_date_to_another_year_updates_year_column() {
 
 async fn set_profile(db: &DatabaseConnection, tax_regime: &str) {
     db.execute_unprepared(&format!(
-        "INSERT INTO professional_config (id, tax_regime) VALUES (1, '{tax_regime}')"
+        "INSERT INTO professional_config (id, tax_regime) VALUES (1, '{tax_regime}')
+         ON CONFLICT(id) DO UPDATE SET tax_regime = excluded.tax_regime"
     ))
     .await
     .unwrap();
@@ -503,4 +504,139 @@ async fn a_new_invoice_is_stamped_by_the_clock() {
 
     assert_eq!(invoice.created_at, "2026-05-04 08:30:00");
     assert_eq!(invoice.updated_at, "2026-05-04 08:30:00");
+}
+
+#[tokio::test]
+async fn issued_invoice_keeps_its_regime_after_profile_change_while_draft_takes_the_new_one() {
+    let db = test_db().await;
+    set_profile(&db, "forfettario").await;
+
+    let mut issued_in = invoice_input("2026-03-01");
+    issued_in.lines[0].unit_price = 100.0;
+    let issued = create(&db, &FixedClock::default(), issued_in)
+        .await
+        .unwrap();
+    assert_eq!(issued.tax_regime, InvoiceRegime::Forfettario);
+
+    let mut draft_in = invoice_input("2026-03-02");
+    draft_in.status = InvoiceStatus::Draft;
+    draft_in.lines[0].unit_price = 100.0;
+    let draft = create(&db, &FixedClock::default(), draft_in).await.unwrap();
+    assert_eq!(draft.tax_regime, InvoiceRegime::Forfettario);
+
+    set_profile(&db, "ordinario").await;
+
+    // Updating the issued invoice in the same year preserves forfettario and its totals.
+    let updated_issued = save_update(
+        &db,
+        &FixedClock::default(),
+        update_input_from(&issued, None),
+    )
+    .await
+    .unwrap();
+    assert_eq!(updated_issued.tax_regime, InvoiceRegime::Forfettario);
+    assert_eq!(updated_issued.ritenuta_acconto, 0.0);
+    assert_eq!(updated_issued.contributo_enpap, 2.04);
+
+    // Updating a draft picks up the new profile regime (ordinario) and recomputes totals.
+    let updated_draft = save_update(&db, &FixedClock::default(), update_input_from(&draft, None))
+        .await
+        .unwrap();
+    assert_eq!(updated_draft.tax_regime, InvoiceRegime::Ordinario);
+    assert_eq!(updated_draft.ritenuta_acconto, 20.4);
+    assert_eq!(updated_draft.contributo_enpap, 2.0);
+
+    // Moving the issued invoice to another year adopts the current profile regime.
+    let mut moved_in = update_input_from(&updated_issued, None);
+    moved_in.issue_date = "2027-01-10".to_string();
+    let moved = save_update(&db, &FixedClock::default(), moved_in)
+        .await
+        .unwrap();
+    assert_eq!(moved.tax_regime, InvoiceRegime::Ordinario);
+    assert!(moved.ritenuta_acconto > 0.0);
+}
+
+#[tokio::test]
+async fn bulk_status_update_does_not_change_the_invoice_regime() {
+    let db = test_db().await;
+    set_profile(&db, "forfettario").await;
+
+    let mut draft_in = invoice_input("2026-03-01");
+    draft_in.status = InvoiceStatus::Draft;
+    let draft = create(&db, &FixedClock::default(), draft_in).await.unwrap();
+
+    set_profile(&db, "ordinario").await;
+
+    bulk_update_status(
+        &db,
+        &FixedClock::default(),
+        BulkUpdateStatusInput {
+            ids: vec![draft.id],
+            status: InvoiceStatus::Issued,
+            paid_date: None,
+        },
+    )
+    .await
+    .unwrap();
+
+    let reloaded = get(&db, draft.id).await.unwrap();
+    assert_eq!(reloaded.status, InvoiceStatus::Issued);
+    assert_eq!(reloaded.tax_regime, InvoiceRegime::Forfettario);
+}
+
+#[tokio::test]
+async fn unknown_stored_tax_regime_returns_an_error() {
+    let db = test_db().await;
+    let invoice = create(&db, &FixedClock::default(), invoice_input("2026-03-01"))
+        .await
+        .unwrap();
+    db.execute_unprepared(&format!(
+        "UPDATE invoices SET tax_regime = 'inventato' WHERE id = {}",
+        invoice.id
+    ))
+    .await
+    .unwrap();
+
+    let err = get(&db, invoice.id).await.unwrap_err();
+    assert!(matches!(err, AppError::Invalid(_)));
+}
+
+#[tokio::test]
+async fn migration_backfills_invoice_regime_from_profile_or_defaults_to_forfettario() {
+    use sea_orm::Database;
+    use sea_orm_migration::MigratorTrait;
+
+    for (profile_regime, expected) in [
+        (Some("ordinario"), InvoiceRegime::Ordinario),
+        (None, InvoiceRegime::Forfettario),
+    ] {
+        let db = Database::connect("sqlite::memory:").await.unwrap();
+        crate::migration::Migrator::up(&db, Some(13)).await.unwrap();
+        db.execute_unprepared(
+            "INSERT INTO clients (client_type, first_name, last_name, fiscal_code,
+             address, city, province, zip_code, phone, sts_authorization)
+             VALUES ('persona_fisica', 'Luca', 'Bianchi', 'BNCLCU85B02H501K',
+             'Via Milano 2', 'Roma', 'RM', '00100', '', 0)",
+        )
+        .await
+        .unwrap();
+        if let Some(regime) = profile_regime {
+            set_profile(&db, regime).await;
+        }
+        db.execute_unprepared(
+            "INSERT INTO invoices
+             (client_id, invoice_number, year, issue_date, status, payment_method, notes,
+              apply_enpap, contributo_enpap, enpap_rate, ritenuta_acconto, marca_da_bollo,
+              total_net, total_tax, total_gross, total_due, hide_quantity, created_at, updated_at)
+             VALUES (1, '001', 2026, '2026-03-01', 'paid', 'bonifico', '',
+              1, 2.0, 2.0, 0.0, 1, 100.0, 0.0, 102.0, 104.0, 0, '2026-03-01', '2026-03-01')",
+        )
+        .await
+        .unwrap();
+
+        crate::migration::Migrator::up(&db, None).await.unwrap();
+
+        let migrated = get(&db, 1).await.unwrap();
+        assert_eq!(migrated.tax_regime, expected);
+    }
 }

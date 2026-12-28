@@ -1,5 +1,7 @@
 export type InvoiceStatus = 'draft' | 'issued' | 'paid' | 'overdue' | 'cancelled'
 
+export type InvoiceRegime = 'forfettario' | 'ordinario'
+
 export type PaymentMethod = 'bonifico' | 'contanti' | 'pos' | 'altro'
 
 /** Every amount of an invoice, as the backend computes and stores it. */
@@ -65,6 +67,7 @@ export interface Invoice {
   apply_enpap: boolean
   contributo_enpap: number
   enpap_rate: number
+  tax_regime: InvoiceRegime
   ritenuta_acconto: number
   marca_da_bollo: boolean
   total_net: number

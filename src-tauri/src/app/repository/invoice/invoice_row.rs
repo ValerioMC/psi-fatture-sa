@@ -1,5 +1,7 @@
 use sea_orm::FromQueryResult;
 
+use crate::app::common::AppError;
+use crate::app::model::config::InvoiceRegime;
 use crate::app::model::invoice::{Invoice, InvoiceLine, InvoiceStatus, PaymentMethod};
 
 /// An `invoices` row joined with its client's name, before the lines are attached.
@@ -18,6 +20,7 @@ pub(super) struct InvoiceRow {
     apply_enpap: i32,
     contributo_enpap: f64,
     enpap_rate: f64,
+    tax_regime: String,
     ritenuta_acconto: f64,
     marca_da_bollo: i32,
     total_net: f64,
@@ -31,8 +34,9 @@ pub(super) struct InvoiceRow {
 }
 
 impl InvoiceRow {
-    pub(super) fn into_invoice(self, lines: Vec<InvoiceLine>) -> Invoice {
-        Invoice {
+    pub(super) fn into_invoice(self, lines: Vec<InvoiceLine>) -> Result<Invoice, AppError> {
+        let tax_regime: InvoiceRegime = self.tax_regime.parse()?;
+        Ok(Invoice {
             id: self.id,
             client_id: self.client_id,
             client_name: self.client_name,
@@ -46,6 +50,7 @@ impl InvoiceRow {
             apply_enpap: self.apply_enpap != 0,
             contributo_enpap: self.contributo_enpap,
             enpap_rate: self.enpap_rate,
+            tax_regime,
             ritenuta_acconto: self.ritenuta_acconto,
             marca_da_bollo: self.marca_da_bollo != 0,
             total_net: self.total_net,
@@ -57,6 +62,6 @@ impl InvoiceRow {
             lines,
             created_at: self.created_at,
             updated_at: self.updated_at,
-        }
+        })
     }
 }

@@ -157,7 +157,7 @@
         const t = totals(lines, true, issue)
         invoices.push({
           id: nextId, client_id: c.id, client_name: clientName(c), invoice_number: String(counters[y]), year: y, issue_date: issue, due_date: due,
-          status, payment_method: rand() < 0.8 ? 'bonifico' : 'pos', notes: '', apply_enpap: true, hide_quantity: false, ...t,
+          status, payment_method: rand() < 0.8 ? 'bonifico' : 'pos', notes: '', apply_enpap: true, tax_regime: config.tax_regime, hide_quantity: false, ...t,
           paid_date: status === 'paid' ? [addDays(issue, Math.floor(rand() * 20)), todayIso].sort()[0] : undefined, lines, created_at: issue, updated_at: issue,
         })
         nextId++
@@ -170,7 +170,7 @@
     const lines = [{ id: nextId * 10, service_id: 1, description: svc.name, quantity: 1, unit_price: 80, vat_rate: 0, line_total: 80 }]
     counters[TY] = (counters[TY] ?? 0) + 1
     invoices.push({ id: nextId, client_id: c.id, client_name: clientName(c), invoice_number: String(counters[TY]), year: TY, issue_date: iso(TY, TM, Math.max(1, TD - 3)), due_date: undefined,
-      status: c.id === 47 ? 'cancelled' : 'draft', payment_method: 'bonifico', notes: '', apply_enpap: true, hide_quantity: false, ...totals(lines, true, iso(TY, TM, Math.max(1, TD - 3))), lines, created_at: todayIso, updated_at: todayIso })
+      status: c.id === 47 ? 'cancelled' : 'draft', payment_method: 'bonifico', notes: '', apply_enpap: true, tax_regime: config.tax_regime, hide_quantity: false, ...totals(lines, true, iso(TY, TM, Math.max(1, TD - 3))), lines, created_at: todayIso, updated_at: todayIso })
     nextId++
   }
 
@@ -437,8 +437,15 @@
     list_invoices: ({ filters }) => invoices.filter((i) => (!filters.year || i.year === filters.year) && (!filters.status || i.status === filters.status) && (!filters.client_id || i.client_id === filters.client_id) && (!filters.search || (i.client_name + i.invoice_number).toLowerCase().includes(filters.search.toLowerCase())))
       .sort((a, b) => b.issue_date.localeCompare(a.issue_date) || Number(b.invoice_number) - Number(a.invoice_number)),
     get_invoice: ({ id }) => invoices.find((i) => i.id === id),
-    update_invoice: ({ input }) => { const i = invoices.findIndex((x) => x.id === input.id); invoices[i] = { ...invoices[i], ...input, lines: input.lines.map((l) => ({ ...l, line_total: l.quantity * l.unit_price })), ...totals(input.lines, input.apply_enpap, input.issue_date) }; return invoices[i] },
-    create_invoice: ({ input }) => { const inv = { hide_quantity: false, ...input, id: nextId++, invoice_number: String(++counters[TY]), year: TY, client_name: clientName(clients.find((c) => c.id === input.client_id)), lines: input.lines.map((l) => ({ ...l, line_total: l.quantity * l.unit_price })), ...totals(input.lines, input.apply_enpap, input.issue_date) }; invoices.push(inv); return inv },
+    update_invoice: ({ input }) => {
+      const i = invoices.findIndex((x) => x.id === input.id)
+      const current = invoices[i]
+      const newYear = Number(input.issue_date.slice(0, 4))
+      const taxRegime = current.status !== 'draft' && current.year === newYear ? current.tax_regime : config.tax_regime
+      invoices[i] = { ...current, ...input, year: newYear, tax_regime: taxRegime, lines: input.lines.map((l) => ({ ...l, line_total: l.quantity * l.unit_price })), ...totals(input.lines, input.apply_enpap, input.issue_date) }
+      return invoices[i]
+    },
+    create_invoice: ({ input }) => { const inv = { hide_quantity: false, tax_regime: config.tax_regime, ...input, id: nextId++, invoice_number: String(++counters[TY]), year: TY, client_name: clientName(clients.find((c) => c.id === input.client_id)), lines: input.lines.map((l) => ({ ...l, line_total: l.quantity * l.unit_price })), ...totals(input.lines, input.apply_enpap, input.issue_date) }; invoices.push(inv); return inv },
     delete_invoice: ({ id }) => { invoices.splice(invoices.findIndex((i) => i.id === id), 1) },
     preview_invoice_totals: ({ lines, applyEnpap, issueDate }) => { const t = totals(lines, applyEnpap, issueDate); return { ...t, marca_da_bollo: t.marca_da_bollo ? 2 : 0 } },
     is_ts_invoice_out_of_date: () => false,

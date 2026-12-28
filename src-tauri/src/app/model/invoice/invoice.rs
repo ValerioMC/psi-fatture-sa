@@ -1,5 +1,7 @@
 use serde::{Deserialize, Serialize};
 
+use crate::app::model::config::InvoiceRegime;
+
 use super::invoice_line::InvoiceLine;
 use super::invoice_status::InvoiceStatus;
 use super::payment_method::PaymentMethod;
@@ -19,6 +21,7 @@ pub struct Invoice {
     pub apply_enpap: bool,
     pub contributo_enpap: f64,
     pub enpap_rate: f64,
+    pub tax_regime: InvoiceRegime,
     pub ritenuta_acconto: f64,
     pub marca_da_bollo: bool,
     pub total_net: f64,

@@ -10,7 +10,7 @@ use crate::app::common::AppError;
 use crate::app::entity::{invoice as invoices, invoice_line};
 use crate::app::model::config::TaxRegime;
 use crate::app::model::invoice::{Invoice, InvoiceFilters, InvoiceLine, InvoiceLineInput};
-use crate::app::model::tax::{round_cents, InvoiceLineData, TaxProfile};
+use crate::app::model::tax::{round_cents, InvoiceLineData};
 
 /// Returns invoice ids matching the given filters.
 pub async fn find_ids(
@@ -91,7 +91,7 @@ pub async fn require(db: &impl ConnectionTrait, id: i64) -> Result<Invoice, AppE
     .ok_or_else(|| AppError::NotFound(format!("Fattura {id} non trovata")))?;
 
     let lines = load_lines(db, id).await?;
-    Ok(row.into_invoice(lines))
+    row.into_invoice(lines)
 }
 
 fn in_clause_of(ids: &[i64]) -> (String, Vec<sea_orm::Value>) {
@@ -136,7 +136,7 @@ pub async fn load_invoices(
 
     let rows = find_rows(db, ids).await?;
     let line_models = find_line_models(db, ids).await?;
-    Ok(in_requested_order(ids, rows, lines_by_invoice(line_models)))
+    in_requested_order(ids, rows, lines_by_invoice(line_models))
 }
 
 fn lines_by_invoice(line_models: Vec<invoice_line::Model>) -> HashMap<i64, Vec<InvoiceLine>> {
@@ -152,7 +152,7 @@ fn in_requested_order(
     ids: &[i64],
     rows: Vec<InvoiceRow>,
     mut lines: HashMap<i64, Vec<InvoiceLine>>,
-) -> Vec<Invoice> {
+) -> Result<Vec<Invoice>, AppError> {
     let mut by_id: HashMap<i64, InvoiceRow> = rows.into_iter().map(|r| (r.id, r)).collect();
     ids.iter()
         .filter_map(|id| {
@@ -276,8 +276,8 @@ pub async fn invoice_number_taken(
     Ok(row.map(|r| r.n).unwrap_or(0) > 0)
 }
 
-/// The profile's tax settings; a missing profile taxes as forfettario.
-pub async fn get_tax_profile(db: &impl sea_orm::ConnectionTrait) -> Result<TaxProfile, AppError> {
+/// The profile's tax regime; a missing profile taxes as forfettario.
+pub async fn get_profile_regime(db: &impl sea_orm::ConnectionTrait) -> Result<TaxRegime, AppError> {
     #[derive(FromQueryResult)]
     struct ProfileRow {
         tax_regime: String,
@@ -290,11 +290,9 @@ pub async fn get_tax_profile(db: &impl sea_orm::ConnectionTrait) -> Result<TaxPr
     .one(db)
     .await?;
 
-    Ok(TaxProfile {
-        tax_regime: row
-            .map(|r| TaxRegime::from(r.tax_regime))
-            .unwrap_or(TaxRegime::Forfettario),
-    })
+    Ok(row
+        .map(|r| TaxRegime::from(r.tax_regime))
+        .unwrap_or(TaxRegime::Forfettario))
 }
 
 /// Whether a new invoice for this client hides quantity and unit price:
