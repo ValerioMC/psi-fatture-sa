@@ -277,20 +277,49 @@ e usa la lavanda come accento. Tutti i testi stanno sopra 4,5:1 di contrasto.
 
 ## Calcolo della fattura
 
-Solo il backend (`src-tauri/src/app/model/tax/tax_calculator.rs`) calcola i totali: il
-riepilogo del modulo li chiede mentre scrivi al comando `preview_invoice_totals`
-(`src/features/invoice/composables/useInvoiceTotals.ts`), lo stesso codice che poi salva la fattura.
+Solo il backend calcola i totali: il riepilogo del modulo li chiede mentre scrivi al comando
+`preview_invoice_totals`, lo stesso codice che poi salva la fattura. Tutti i parametri che
+cambiano di anno in anno (aliquota ENPAP, ritenuta, soglia della marca da bollo, soglie e
+regole del forfettario, diciture di legge, parametri della stima fiscale) sono raccolti in
+un'unica tabella read-only sul backend (`FiscalYearRules`, ordinata per anno di decorrenza)
+che il frontend legge in cache per anno. Per aggiungere le regole di un nuovo anno basta
+aggiungere una voce in coda alla tabella con il relativo `from_year`, senza introdurre
+confronti con l'anno altrove nel codice.
 
 - **Contributo ENPAP**: 2% per le fatture emesse fino al 31/12/2026, 4% dal 01/01/2027
   (riforma ENPAP approvata il 04/11/2026). Il backend sceglie l'aliquota dall'anno della data di
-  emissione e la salva in `invoices.enpap_rate`: una fattura già emessa non cambia aliquota se la
-  data resta nello stesso anno. Nel forfettario la marca da bollo addebitata al paziente è
-  compenso (Interpello AdE) e concorre sempre alla base; nell'ordinario la base è il solo
-  imponibile.
+  emissione e la salva sulla fattura: una fattura già emessa non cambia aliquota se la data
+  resta nello stesso anno. Nel forfettario (anche con IVA ordinaria) la marca da bollo
+  addebitata al paziente è compenso (Interpello AdE) e concorre sempre alla base; nell'ordinario
+  la base è il solo imponibile.
+- **Soglia della marca da bollo (2 € sulle fatture senza IVA)**: fino al 2026 il bollo scatta
+  quando il solo imponibile supera 77,47 €. Dal 2027, se il contributo ENPAP è applicato, la
+  soglia di 77,47 € confronta l'imponibile sommato al contributo ENPAP calcolato sul solo
+  imponibile; una volta dovuto, nel forfettario il bollo rientra comunque nella base ENPAP.
+- **Regime fiscale salvato sulla fattura**: ogni fattura registra il regime con cui è emessa
+  (`forfettario`, `forfettario_iva_ordinaria` o `ordinario`), separato dal regime del profilo.
+  Una fattura non bozza modificata nello stesso anno di emissione conserva il proprio regime;
+  nuove fatture, bozze e cambi d'anno prendono il regime attuale. Diciture di stampa, PDF e
+  natura IVA verso il Sistema TS leggono sempre il regime salvato sulla fattura.
+- **Forfettario con IVA ordinaria (dal 2027)**: fino al 2026 non è previsto e ogni conferma
+  per anni precedenti al 2027 viene rifiutata. Dal 2027, se il profilo è forfettario e i
+  compensi incassati nell'anno precedente (fatture pagate per data di pagamento, imponibile più
+  bollo, esclusi ENPAP e IVA) superano 85.000 € fino a 100.000 €, la Panoramica mostra un
+  avviso che porta a Impostazioni → Fatturazione per confermare o declinare l'IVA ordinaria
+  per l'anno corrente (qualsiasi risposta esplicita spegne l'avviso; l'interruttore è comunque
+  attivabile o disattivabile a mano sugli anni ammessi). Le fatture emesse in un anno
+  confermato mantengono i totali del forfettario (nessuna ritenuta, bollo nella base ENPAP,
+  IVA presa dalle righe), stampano la dicitura di esenzione al posto di quella forfettaria
+  quando l'IVA è zero e trasmettono natura `N4` al Sistema TS sulle righe esenti.
+- **Soglie del forfettario in Panoramica e barra laterale**: fino al 2026 il riquadro e la
+  barra laterale misurano il fatturato netto dell'anno rispetto agli 85.000 €. Dal 2027
+  misurano invece i compensi incassati dell'anno (bollo compreso, esclusi ENPAP e IVA) su tre
+  fasce: fino a 85.000 €, oltre 85.000 € fino a 100.000 € (IVA ordinaria dall'anno successivo,
+  forfettario per le imposte) e oltre 100.000 € (IVA dovuta da subito). La stima fiscale resta
+  sul fatturato netto dell'anno.
 - **Importo a mano**: ogni riga ha un campo *Importo* che vale quantità × prezzo finché non
-  lo si scrive a mano; da lì l'importo scritto (`invoice_lines.amount_override`) sostituisce
-  il prodotto in tutti i calcoli, e in fattura la riga non mostra il prezzo unitario.
-  *Ricalcola* torna al prodotto.
+  lo si scrive a mano; da lì l'importo scritto sostituisce il prodotto in tutti i calcoli, e
+  in fattura la riga non mostra il prezzo unitario. *Ricalcola* torna al prodotto.
 - **Importo minimo**: una fattura con totale zero non si salva. Nella fatturazione
   mensile le sedute senza prestazione o con prezzo zero sono segnalate e non si
   possono fatturare finché non si assegna una prestazione in agenda.
@@ -298,9 +327,9 @@ riepilogo del modulo li chiede mentre scrivi al comando `preview_invoice_totals`
   nuova non può avere una data precedente all'ultima emessa, e una rinumerata deve
   restare tra le date dei numeri vicini. La fatturazione mensile propone come data
   l'ultimo giorno del mese, modificabile.
-- **Quantità e prezzo unitario in fattura**: la scelta è salvata sulla fattura
-  (`invoices.hide_quantity`). Una fattura nuova parte dall'impostazione del paziente
-  (scheda paziente → *Fattura*), se c'è, altrimenti da quella in Impostazioni → Fatturazione.
+- **Quantità e prezzo unitario in fattura**: la scelta è salvata sulla fattura. Una fattura
+  nuova parte dall'impostazione del paziente (scheda paziente → *Fattura*), se c'è, altrimenti
+  da quella in Impostazioni → Fatturazione.
 - **Diciture di legge**: dipendono dall'anno di emissione e dal regime salvato sulla fattura.
   Fino al 2026 il forfettario cita art. 1, commi 54–89, L. n. 190/2014 (modificata da L. 208/2015
   e L. 145/2018) e le prestazioni sanitarie esenti citano art. 10, n. 18, DPR 633/72. Dal 2027 il
@@ -350,7 +379,7 @@ nella risposta. Tutto gira nel binario Rust: nessun servizio di terze parti.
   sostituito con quello del nuovo kit). L'host di test usa la CA *Sogei Certification
   Authority Test*, inclusa in `SogeiTestCA.pem` e accettata solo per quell'ambiente.
 - **Cosa si invia**: tipo spesa `SP`, importo = onorario + contributo ENPAP (senza
-  bollo), natura IVA `N2.2` (forfettario) o `N4` (ordinario, esente), pagamento
+  bollo), natura IVA `N2.2` (forfettario) o `N4` (ordinario e forfettario con IVA ordinaria, esente), pagamento
   tracciato per bonifico e POS, opposizione del paziente senza codice fiscale.
 - **Coda offline**: tabella `ts_submissions` (`invio` / `sostituzione` /
   `annullamento`; stati `non_inviata → inviata → accettata | scartata`, poi

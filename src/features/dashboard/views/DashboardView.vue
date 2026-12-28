@@ -170,10 +170,10 @@ onMounted(load)
       <div v-else-if="data && fiscalRules" class="space-y-5">
         <div
           v-if="ordinaryVat?.should_propose && ordinaryVatRules"
-          class="flex flex-wrap items-center justify-between gap-4 rounded-card border border-warn-line bg-warn-soft px-5 py-4"
+          class="flex flex-wrap items-center justify-between gap-4 rounded-card border border-warn-line bg-warn-soft px-5 py-4 @min-[48rem]/pane:flex-nowrap"
           role="status"
         >
-          <div class="flex min-w-0 items-start gap-3">
+          <div class="flex min-w-0 flex-1 items-start gap-3">
             <span class="icon-chip shrink-0" style="--chip: var(--warn)" aria-hidden="true">
               <TriangleAlert :size="16" :stroke-width="1.8" />
             </span>

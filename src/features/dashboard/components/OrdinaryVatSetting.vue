@@ -80,10 +80,10 @@ onMounted(load)
   <div v-if="visible && status" class="mt-5 border-t border-border pt-5">
     <div
       v-if="status.should_propose"
-      class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-control border border-warn-line bg-warn-soft px-3.5 py-2.5"
+      class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-control border border-warn-line bg-warn-soft px-3.5 py-2.5 @min-[36rem]/settings:flex-nowrap"
       role="status"
     >
-      <div class="flex min-w-0 items-start gap-2.5">
+      <div class="flex min-w-0 flex-1 items-start gap-2.5">
         <TriangleAlert :size="16" :stroke-width="1.8" class="mt-0.5 shrink-0 text-warn" aria-hidden="true" />
         <p class="text-sm text-text">
           Conferma se per il <span class="tabular font-medium">{{ status.year }}</span> devi applicare l’IVA ordinaria sulle nuove fatture.

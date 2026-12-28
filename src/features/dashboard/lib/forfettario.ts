@@ -73,7 +73,7 @@ export function thresholdSubtitle(
   rules: Pick<FiscalYearRules, 'forfettario_threshold_on_collected'>,
 ): string {
   if (rules.forfettario_threshold_on_collected) {
-    return `Compensi incassati nel ${year}, bollo compreso, esclusi ENPAP e IVA`
+    return `Compensi incassati nel ${year}`
   }
   return `Compensi fatturati nel ${year}, esclusi bollo e ENPAP`
 }

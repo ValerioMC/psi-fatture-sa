@@ -85,7 +85,7 @@ describe('thresholdAmount, subtitle and sentences', () => {
     expect(thresholdAmount(data, RULES_2026)).toBe(60_000)
     expect(thresholdAmount(data, RULES_2027)).toBe(52_000)
     expect(thresholdSubtitle(2026, RULES_2026)).toBe('Compensi fatturati nel 2026, esclusi bollo e ENPAP')
-    expect(thresholdSubtitle(2027, RULES_2027)).toBe('Compensi incassati nel 2027, bollo compreso, esclusi ENPAP e IVA')
+    expect(thresholdSubtitle(2027, RULES_2027)).toBe('Compensi incassati nel 2027')
   })
 
   it('writes the two-threshold messages on collected compensi without changing 2026', () => {

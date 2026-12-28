@@ -55,32 +55,36 @@ async fn setup_db(profile_regime: &str) -> DatabaseConnection {
     db
 }
 
-async fn insert_invoice(
-    db: &DatabaseConnection,
-    number: &str,
+struct TestInvoice<'a> {
+    number: &'a str,
     issue_year: i64,
-    status: &str,
-    paid_date: Option<&str>,
+    status: &'a str,
+    paid_date: Option<&'a str>,
     total_net: f64,
     marca_da_bollo: bool,
     enpap: f64,
     tax: f64,
-) {
+}
+
+async fn insert_invoice(db: &DatabaseConnection, inv: TestInvoice<'_>) {
     use sea_orm::ConnectionTrait;
 
-    let paid_sql = paid_date.map_or_else(|| "NULL".to_string(), |d| format!("'{d}'"));
-    let bollo_flag = i32::from(marca_da_bollo);
-    let bollo_eur = if marca_da_bollo { 2.0 } else { 0.0 };
-    let total_gross = total_net + tax + enpap;
+    let paid_sql = inv
+        .paid_date
+        .map_or_else(|| "NULL".to_string(), |d| format!("'{d}'"));
+    let bollo_flag = i32::from(inv.marca_da_bollo);
+    let bollo_eur = if inv.marca_da_bollo { 2.0 } else { 0.0 };
+    let total_gross = inv.total_net + inv.tax + inv.enpap;
     let total_due = total_gross + bollo_eur;
     db.execute_unprepared(&format!(
         "INSERT INTO invoices
          (client_id, invoice_number, year, issue_date, status, payment_method, notes,
           apply_enpap, contributo_enpap, enpap_rate, tax_regime, ritenuta_acconto, marca_da_bollo,
           total_net, total_tax, total_gross, total_due, paid_date, hide_quantity, created_at, updated_at)
-         VALUES (1, '{number}', {issue_year}, '{issue_year}-06-15', '{status}', 'bonifico', '',
-          1, {enpap}, 2.0, 'forfettario', 0.0, {bollo_flag},
-          {total_net}, {tax}, {total_gross}, {total_due}, {paid_sql}, 0, '2026-06-15', '2026-06-15')"
+         VALUES (1, '{}', {}, '{}-06-15', '{}', 'bonifico', '',
+          1, {}, 2.0, 'forfettario', 0.0, {bollo_flag},
+          {}, {}, {total_gross}, {total_due}, {paid_sql}, 0, '2026-06-15', '2026-06-15')",
+        inv.number, inv.issue_year, inv.issue_year, inv.status, inv.enpap, inv.total_net, inv.tax
     ))
     .await
     .unwrap();
@@ -102,14 +106,16 @@ async fn ordinary_vat_proposal_respects_85k_and_100k_boundaries() {
         let db = setup_db("forfettario").await;
         insert_invoice(
             &db,
-            "001",
-            2026,
-            "paid",
-            Some("2026-10-10"),
-            collected_net,
-            bollo,
-            2_000.0,
-            500.0,
+            TestInvoice {
+                number: "001",
+                issue_year: 2026,
+                status: "paid",
+                paid_date: Some("2026-10-10"),
+                total_net: collected_net,
+                marca_da_bollo: bollo,
+                enpap: 2_000.0,
+                tax: 500.0,
+            },
         )
         .await;
 
@@ -128,14 +134,16 @@ async fn ordinary_vat_proposal_is_off_in_2026_and_for_ordinario_profile() {
     let db_2026 = setup_db("forfettario").await;
     insert_invoice(
         &db_2026,
-        "001",
-        2025,
-        "paid",
-        Some("2025-11-01"),
-        90_000.0,
-        false,
-        0.0,
-        0.0,
+        TestInvoice {
+            number: "001",
+            issue_year: 2025,
+            status: "paid",
+            paid_date: Some("2025-11-01"),
+            total_net: 90_000.0,
+            marca_da_bollo: false,
+            enpap: 0.0,
+            tax: 0.0,
+        },
     )
     .await;
     let status_2026 = ordinary_vat_status(
@@ -150,14 +158,16 @@ async fn ordinary_vat_proposal_is_off_in_2026_and_for_ordinario_profile() {
     let db_ord = setup_db("ordinario").await;
     insert_invoice(
         &db_ord,
-        "001",
-        2026,
-        "paid",
-        Some("2026-11-01"),
-        90_000.0,
-        false,
-        0.0,
-        0.0,
+        TestInvoice {
+            number: "001",
+            issue_year: 2026,
+            status: "paid",
+            paid_date: Some("2026-11-01"),
+            total_net: 90_000.0,
+            marca_da_bollo: false,
+            enpap: 0.0,
+            tax: 0.0,
+        },
     )
     .await;
     let status_ord = ordinary_vat_status(
@@ -175,14 +185,16 @@ async fn explicit_answer_even_negative_turns_off_the_proposal() {
     let db = setup_db("forfettario").await;
     insert_invoice(
         &db,
-        "001",
-        2026,
-        "paid",
-        Some("2026-11-01"),
-        90_000.0,
-        false,
-        0.0,
-        0.0,
+        TestInvoice {
+            number: "001",
+            issue_year: 2026,
+            status: "paid",
+            paid_date: Some("2026-11-01"),
+            total_net: 90_000.0,
+            marca_da_bollo: false,
+            enpap: 0.0,
+            tax: 0.0,
+        },
     )
     .await;
     let clock = crate::test_support::FixedClock::at("2027-02-01 09:00:00");
@@ -210,55 +222,76 @@ async fn collected_compensi_counts_only_paid_in_target_year_with_bollo_only() {
     // Issued in 2025, paid in 2026: counts in 2026 (1000 + 2 bollo, ignores ENPAP & VAT).
     insert_invoice(
         &db,
-        "001",
-        2025,
-        "paid",
-        Some("2026-01-10"),
-        1_000.0,
-        true,
-        20.04,
-        220.0,
+        TestInvoice {
+            number: "001",
+            issue_year: 2025,
+            status: "paid",
+            paid_date: Some("2026-01-10"),
+            total_net: 1_000.0,
+            marca_da_bollo: true,
+            enpap: 20.04,
+            tax: 220.0,
+        },
     )
     .await;
     // Issued and paid in 2026 without bollo: counts (500).
     insert_invoice(
         &db,
-        "002",
-        2026,
-        "paid",
-        Some("2026-05-10"),
-        500.0,
-        false,
-        10.0,
-        0.0,
+        TestInvoice {
+            number: "002",
+            issue_year: 2026,
+            status: "paid",
+            paid_date: Some("2026-05-10"),
+            total_net: 500.0,
+            marca_da_bollo: false,
+            enpap: 10.0,
+            tax: 0.0,
+        },
     )
     .await;
     // Issued in 2026, paid in 2027: excluded from 2026.
     insert_invoice(
         &db,
-        "003",
-        2026,
-        "paid",
-        Some("2027-01-05"),
-        800.0,
-        true,
-        16.0,
-        0.0,
+        TestInvoice {
+            number: "003",
+            issue_year: 2026,
+            status: "paid",
+            paid_date: Some("2027-01-05"),
+            total_net: 800.0,
+            marca_da_bollo: true,
+            enpap: 16.0,
+            tax: 0.0,
+        },
     )
     .await;
     // Issued in 2026, still unpaid: excluded.
-    insert_invoice(&db, "004", 2026, "issued", None, 900.0, true, 18.0, 0.0).await;
+    insert_invoice(
+        &db,
+        TestInvoice {
+            number: "004",
+            issue_year: 2026,
+            status: "issued",
+            paid_date: None,
+            total_net: 900.0,
+            marca_da_bollo: true,
+            enpap: 18.0,
+            tax: 0.0,
+        },
+    )
+    .await;
     // Cancelled in 2026: excluded.
     insert_invoice(
         &db,
-        "005",
-        2026,
-        "cancelled",
-        Some("2026-06-01"),
-        700.0,
-        true,
-        14.0,
-        0.0,
+        TestInvoice {
+            number: "005",
+            issue_year: 2026,
+            status: "cancelled",
+            paid_date: Some("2026-06-01"),
+            total_net: 700.0,
+            marca_da_bollo: true,
+            enpap: 14.0,
+            tax: 0.0,
+        },
     )
     .await;
 
@@ -273,42 +306,61 @@ async fn dashboard_exposes_collected_compensi_separately_from_net_revenue() {
     // Paid in 2027 with bollo (issued in 2026): counts in 2027 collected_compensi (200 + 2), not in 2027 total_net_revenue.
     insert_invoice(
         &db,
-        "001",
-        2026,
-        "paid",
-        Some("2027-01-12"),
-        200.0,
-        true,
-        4.04,
-        0.0,
+        TestInvoice {
+            number: "001",
+            issue_year: 2026,
+            status: "paid",
+            paid_date: Some("2027-01-12"),
+            total_net: 200.0,
+            marca_da_bollo: true,
+            enpap: 4.04,
+            tax: 0.0,
+        },
     )
     .await;
     // Issued and paid in 2027 with bollo: counts in both (300 + 2 collected, 300 net).
     insert_invoice(
         &db,
-        "002",
-        2027,
-        "paid",
-        Some("2027-03-10"),
-        300.0,
-        true,
-        12.08,
-        0.0,
+        TestInvoice {
+            number: "002",
+            issue_year: 2027,
+            status: "paid",
+            paid_date: Some("2027-03-10"),
+            total_net: 300.0,
+            marca_da_bollo: true,
+            enpap: 12.08,
+            tax: 0.0,
+        },
     )
     .await;
     // Issued in 2027, still unpaid: excluded from collected_compensi, included in total_net_revenue (400).
-    insert_invoice(&db, "003", 2027, "issued", None, 400.0, true, 16.08, 0.0).await;
+    insert_invoice(
+        &db,
+        TestInvoice {
+            number: "003",
+            issue_year: 2027,
+            status: "issued",
+            paid_date: None,
+            total_net: 400.0,
+            marca_da_bollo: true,
+            enpap: 16.08,
+            tax: 0.0,
+        },
+    )
+    .await;
     // Issued in 2027, paid in 2028: excluded from 2027 collected_compensi, included in 2027 total_net_revenue (500).
     insert_invoice(
         &db,
-        "004",
-        2027,
-        "paid",
-        Some("2028-01-05"),
-        500.0,
-        true,
-        20.08,
-        0.0,
+        TestInvoice {
+            number: "004",
+            issue_year: 2027,
+            status: "paid",
+            paid_date: Some("2028-01-05"),
+            total_net: 500.0,
+            marca_da_bollo: true,
+            enpap: 20.08,
+            tax: 0.0,
+        },
     )
     .await;
 
