@@ -7,6 +7,16 @@ fn parses_known_regimes_and_rejects_unknown_values() {
         InvoiceRegime::Forfettario
     );
     assert_eq!(
+        "forfettario_iva_ordinaria"
+            .parse::<InvoiceRegime>()
+            .unwrap(),
+        InvoiceRegime::ForfettarioIvaOrdinaria
+    );
+    assert_eq!(
+        InvoiceRegime::ForfettarioIvaOrdinaria.as_str(),
+        "forfettario_iva_ordinaria"
+    );
+    assert_eq!(
         "ordinario".parse::<InvoiceRegime>().unwrap(),
         InvoiceRegime::Ordinario
     );

@@ -11,19 +11,22 @@ use crate::app::model::tax::{round_cents, InvoiceLineData, InvoiceTotals, TaxRul
 pub fn ritenuta_rate_for_regime(regime: InvoiceRegime, fiscal: &FiscalYearRules) -> f64 {
     match regime {
         InvoiceRegime::Ordinario => fiscal.ritenuta_rate,
-        InvoiceRegime::Forfettario => 0.0,
+        InvoiceRegime::Forfettario | InvoiceRegime::ForfettarioIvaOrdinaria => 0.0,
     }
 }
 
-/// The rules an invoice issued in `issue_year` is taxed with. In forfettario the bollo is compenso
-/// (Interpello AdE) and always joins the ENPAP base; in ordinario it never does.
+/// The rules an invoice issued in `issue_year` is taxed with. In forfettario (with or without
+/// ordinary VAT) the bollo is compenso (Interpello AdE) and joins the ENPAP base; in ordinario it never does.
 pub fn rules_for(regime: InvoiceRegime, apply_enpap: bool, issue_year: i64) -> TaxRules {
     let fiscal = FiscalYearRules::for_year(issue_year);
     TaxRules {
         enpap_rate: fiscal.enpap_rate,
         charges_enpap: apply_enpap,
         ritenuta_rate: ritenuta_rate_for_regime(regime, &fiscal),
-        enpap_includes_bollo: regime == InvoiceRegime::Forfettario,
+        enpap_includes_bollo: matches!(
+            regime,
+            InvoiceRegime::Forfettario | InvoiceRegime::ForfettarioIvaOrdinaria
+        ),
         bollo_amount: fiscal.bollo_amount,
         bollo_threshold: fiscal.bollo_threshold,
         bollo_threshold_includes_enpap: fiscal.bollo_threshold_includes_enpap,

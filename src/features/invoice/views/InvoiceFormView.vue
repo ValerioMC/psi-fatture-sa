@@ -5,9 +5,11 @@
  * to the total it saves. A line's amount can be typed by hand, replacing
  * quantity × price; quantity visibility starts from the patient, then the profile.
  */
-import { computed, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { Check, ClipboardList, NotebookPen, Plus, Receipt, Trash2, TriangleAlert, UserRound } from 'lucide-vue-next'
+import { getVatYear } from '@/features/settings/api/configApi'
+import type { InvoiceRegime } from '@/features/invoice/model/invoice'
 import { useClientsStore } from '@/features/client/store/clients'
 import { useFiscalStore } from '@/features/fiscal/store/fiscal'
 import { useServicesStore } from '@/features/service/store/services'
@@ -42,7 +44,7 @@ const sts = useStsStore()
 
 const editId = route.params.id ? Number(route.params.id) : null
 const isEdit = editId !== null
-const { form, errors, loading, loadError, saving, nextNumber, nextKey, onSubmit } = useInvoiceForm(editId, () =>
+const { form, errors, loading, loadError, saving, nextNumber, savedInvoice, nextKey, onSubmit } = useInvoiceForm(editId, () =>
   isEdit && !sts.loaded ? sts.load() : Promise.resolve(),
 )
 const { addLine, removeLine, applyService, typeAmount, commitAmount, resetAmount } = useInvoiceFormLines(form, nextKey)
@@ -53,17 +55,32 @@ const clientOptions = computed<ComboOption[]>(() =>
 )
 
 const taxRegime = computed(() => configStore.config?.tax_regime ?? 'forfettario')
-const taxProfile = computed(() => ({ tax_regime: taxRegime.value }))
 const totals = useInvoiceTotals(() => form.lines, () => form.apply_enpap, () => form.issue_date)
-const enpapDescription = computed(() => describeEnpap(taxProfile.value))
 
 const issueYear = computed(() => {
   const parsed = Number(form.issue_date.slice(0, 4))
   return Number.isInteger(parsed) && parsed > 0 ? parsed : new Date().getFullYear()
 })
-watch(issueYear, (year) => { void fiscalStore.loadYear(year) }, { immediate: true })
+const yearOrdinaryVat = ref(false)
+watch(issueYear, async (year) => {
+  void fiscalStore.loadYear(year)
+  try {
+    const vatYear = await getVatYear(year)
+    if (issueYear.value === year) yearOrdinaryVat.value = vatYear?.ordinary_vat ?? false
+  } catch {
+    if (issueYear.value === year) yearOrdinaryVat.value = false
+  }
+}, { immediate: true })
+
+const effectiveRegime = computed<InvoiceRegime>(() => {
+  const saved = savedInvoice.value
+  if (saved && saved.status !== 'draft' && saved.year === issueYear.value) return saved.tax_regime
+  if (taxRegime.value === 'forfettario' && yearOrdinaryVat.value) return 'forfettario_iva_ordinaria'
+  return taxRegime.value
+})
+const enpapDescription = computed(() => describeEnpap({ tax_regime: effectiveRegime.value }))
 const fiscalRules = computed(() => fiscalStore.forYear(issueYear.value))
-const regimeHint = computed(() => (fiscalRules.value ? formatRegimeHint(taxRegime.value, fiscalRules.value) : ''))
+const regimeHint = computed(() => (fiscalRules.value ? formatRegimeHint(effectiveRegime.value, fiscalRules.value) : ''))
 
 /** The production Sistema TS holds this invoice: its number, date and paid status are fixed. */
 const heldBySts = computed(() => {

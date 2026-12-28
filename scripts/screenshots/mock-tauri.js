@@ -96,7 +96,9 @@
     bollo_threshold: 77.47,
     bollo_threshold_includes_enpap: false,
     forfettario_threshold: 85_000,
+    forfettario_income_threshold: 85_000,
     forfettario_hard_threshold: 100_000,
+    forfettario_ordinary_vat_allowed: false,
     forfettario_note: "Operazione senza applicazione dell'IVA effettuata ai sensi dell'art. 1, commi da 54 a 89, L. n. 190 del 2014 e modificato dalla L.n. 208 del 2015 e dalla L.n. 145 del 2018 – Regime Forfettario. Imposta non dovuta.",
     exempt_note: "Operazione esente da IVA ai sensi dell'art. 10, n. 18, DPR 633/72.",
     inps_rate: 0.2607,
@@ -112,8 +114,28 @@
   }
   const FISCAL_RULES_TABLE = [
     FISCAL_RULES_2025,
-    { ...FISCAL_RULES_2025, from_year: 2027, enpap_rate: 4, bollo_threshold_includes_enpap: true },
+    {
+      ...FISCAL_RULES_2025,
+      from_year: 2027,
+      enpap_rate: 4,
+      bollo_threshold_includes_enpap: true,
+      forfettario_income_threshold: 100_000,
+      forfettario_ordinary_vat_allowed: true,
+    },
   ]
+  const vatYears = new Map(window.__MOCK_VAT_YEARS ?? [])
+  const collectedCompensi = (year) => {
+    const rules = fiscalRulesForYear(year)
+    return round2(
+      invoices
+        .filter((i) => i.status === 'paid' && i.paid_date && Number(i.paid_date.slice(0, 4)) === year)
+        .reduce((sum, i) => sum + i.total_net + (i.marca_da_bollo ? rules.bollo_amount : 0), 0),
+    )
+  }
+  const effectiveRegimeForYear = (year) =>
+    config.tax_regime === 'forfettario' && vatYears.get(year) === true
+      ? 'forfettario_iva_ordinaria'
+      : config.tax_regime
   const fiscalRulesForYear = (year) => {
     for (let i = FISCAL_RULES_TABLE.length - 1; i >= 0; i--) {
       if (FISCAL_RULES_TABLE[i].from_year <= year) return FISCAL_RULES_TABLE[i]
@@ -300,6 +322,29 @@
 
   const handlers = {
     get_fiscal_year_rules: ({ year }) => fiscalRulesForYear(year),
+    get_vat_year: ({ year }) => (vatYears.has(year) ? { year, ordinary_vat: vatYears.get(year) } : null),
+    set_vat_year: ({ year, ordinaryVat }) => {
+      if (!fiscalRulesForYear(year).forfettario_ordinary_vat_allowed) {
+        throw new Error(`L'IVA ordinaria nel regime forfettario non è prevista per il ${year}`)
+      }
+      vatYears.set(year, Boolean(ordinaryVat))
+      return { year, ordinary_vat: Boolean(ordinaryVat) }
+    },
+    get_ordinary_vat_status: () => {
+      const year = window.__MOCK_CURRENT_YEAR ?? TY
+      const rules = fiscalRulesForYear(year)
+      const allowed = config.tax_regime === 'forfettario' && rules.forfettario_ordinary_vat_allowed
+      const previous = window.__MOCK_PREV_COLLECTED ?? collectedCompensi(year - 1)
+      const confirmed = vatYears.has(year) ? vatYears.get(year) : null
+      const inBand = previous > rules.forfettario_threshold && previous <= rules.forfettario_income_threshold
+      return {
+        year,
+        allowed,
+        previous_year_collected: previous,
+        confirmed,
+        should_propose: allowed && confirmed === null && inBand,
+      }
+    },
     get_terms_acceptance: ({ version }) => (termsAcceptance ? { ...termsAcceptance, version } : null),
     accept_terms: ({ input }) => {
       if (!input.terms_accepted) throw new Error("Per usare l'app accetta le condizioni d'uso")
@@ -441,11 +486,11 @@
       const i = invoices.findIndex((x) => x.id === input.id)
       const current = invoices[i]
       const newYear = Number(input.issue_date.slice(0, 4))
-      const taxRegime = current.status !== 'draft' && current.year === newYear ? current.tax_regime : config.tax_regime
+      const taxRegime = current.status !== 'draft' && current.year === newYear ? current.tax_regime : effectiveRegimeForYear(newYear)
       invoices[i] = { ...current, ...input, year: newYear, tax_regime: taxRegime, lines: input.lines.map((l) => ({ ...l, line_total: l.quantity * l.unit_price })), ...totals(input.lines, input.apply_enpap, input.issue_date) }
       return invoices[i]
     },
-    create_invoice: ({ input }) => { const inv = { hide_quantity: false, tax_regime: config.tax_regime, ...input, id: nextId++, invoice_number: String(++counters[TY]), year: TY, client_name: clientName(clients.find((c) => c.id === input.client_id)), lines: input.lines.map((l) => ({ ...l, line_total: l.quantity * l.unit_price })), ...totals(input.lines, input.apply_enpap, input.issue_date) }; invoices.push(inv); return inv },
+    create_invoice: ({ input }) => { const invYear = Number(input.issue_date.slice(0, 4)); const inv = { hide_quantity: false, tax_regime: effectiveRegimeForYear(invYear), ...input, id: nextId++, invoice_number: String(++counters[TY]), year: invYear, client_name: clientName(clients.find((c) => c.id === input.client_id)), lines: input.lines.map((l) => ({ ...l, line_total: l.quantity * l.unit_price })), ...totals(input.lines, input.apply_enpap, input.issue_date) }; invoices.push(inv); return inv },
     delete_invoice: ({ id }) => { invoices.splice(invoices.findIndex((i) => i.id === id), 1) },
     preview_invoice_totals: ({ lines, applyEnpap, issueDate }) => { const t = totals(lines, applyEnpap, issueDate); return { ...t, marca_da_bollo: t.marca_da_bollo ? 2 : 0 } },
     is_ts_invoice_out_of_date: () => false,

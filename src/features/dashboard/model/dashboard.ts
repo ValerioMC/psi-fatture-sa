@@ -19,3 +19,11 @@ export interface DashboardData {
   monthly_revenue: MonthlyRevenue[]
   recent_invoices: Invoice[]
 }
+
+export interface OrdinaryVatStatus {
+  year: number
+  allowed: boolean
+  previous_year_collected: number
+  confirmed: boolean | null
+  should_propose: boolean
+}

@@ -615,8 +615,8 @@ psi-fatture-sa/
   | `appointment` | `support` |
   | `backup` | |
   | `client` | `support` |
-  | `config` | `support` |
-  | `dashboard` | `invoice` |
+  | `config` | `fiscal`, `support` |
+  | `dashboard` | `config`, `fiscal`, `invoice` |
   | `email` | `client`, `config`, `invoice`, `pdf`, `secret`, `support` |
   | `fiscal` | |
   | `invoice` | `appointment`, `config`, `service`, `support`, `tax` |
@@ -695,7 +695,7 @@ psi-fatture-sa/
   |---|---|
   | `appointment` | `client`, `service` |
   | `client` | `settings` |
-  | `dashboard` | `invoice` |
+  | `dashboard` | `fiscal`, `invoice`, `settings` |
   | `email` | `invoice` |
   | `fiscal` | |
   | `invoice` | `client`, `service`, `settings` |

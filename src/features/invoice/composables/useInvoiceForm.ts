@@ -6,6 +6,7 @@
 import { onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { getInvoice } from '@/features/invoice/api/invoiceApi'
+import type { Invoice } from '@/features/invoice/model/invoice'
 import { useClientsStore } from '@/features/client/store/clients'
 import { useConfigStore } from '@/features/settings/store/config'
 import { useInvoicesStore } from '@/features/invoice/store/invoices'
@@ -38,6 +39,7 @@ export function useInvoiceForm(editId: number | null, waitFor: () => Promise<voi
   const loadError = ref<string | null>(null)
   const saving = ref(false)
   const nextNumber = ref<string | null>(null)
+  const savedInvoice = ref<Pick<Invoice, 'tax_regime' | 'status' | 'year'> | null>(null)
   let lineKey = 0
   const nextKey = (): number => lineKey++
   const form = reactive<InvoiceForm>(blankInvoiceForm(blankLine(nextKey()), todayIso()))
@@ -58,7 +60,9 @@ export function useInvoiceForm(editId: number | null, waitFor: () => Promise<voi
         nextNumber.value = await invoicesStore.nextNumber(new Date().getFullYear())
         return
       }
-      Object.assign(form, formFromInvoice(await getInvoice(editId), nextKey))
+      const loaded = await getInvoice(editId)
+      savedInvoice.value = { tax_regime: loaded.tax_regime, status: loaded.status, year: loaded.year }
+      Object.assign(form, formFromInvoice(loaded, nextKey))
     } catch (error) {
       loadError.value = errorMessage(error)
     } finally {
@@ -94,5 +98,5 @@ export function useInvoiceForm(editId: number | null, waitFor: () => Promise<voi
 
   onMounted(load)
 
-  return { form, errors, loading, loadError, saving, nextNumber, nextKey, onSubmit }
+  return { form, errors, loading, loadError, saving, nextNumber, savedInvoice, nextKey, onSubmit }
 }

@@ -11,6 +11,7 @@ use super::TaxRegime;
 #[serde(rename_all = "snake_case")]
 pub enum InvoiceRegime {
     Forfettario,
+    ForfettarioIvaOrdinaria,
     Ordinario,
 }
 
@@ -18,6 +19,7 @@ impl InvoiceRegime {
     pub fn as_str(&self) -> &'static str {
         match self {
             InvoiceRegime::Forfettario => "forfettario",
+            InvoiceRegime::ForfettarioIvaOrdinaria => "forfettario_iva_ordinaria",
             InvoiceRegime::Ordinario => "ordinario",
         }
     }
@@ -44,6 +46,7 @@ impl FromStr for InvoiceRegime {
     fn from_str(value: &str) -> Result<Self, Self::Err> {
         match value {
             "forfettario" => Ok(InvoiceRegime::Forfettario),
+            "forfettario_iva_ordinaria" => Ok(InvoiceRegime::ForfettarioIvaOrdinaria),
             "ordinario" => Ok(InvoiceRegime::Ordinario),
             other => Err(AppError::Invalid(format!(
                 "Regime fiscale della fattura non riconosciuto: {other}"

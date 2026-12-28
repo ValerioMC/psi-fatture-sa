@@ -133,9 +133,33 @@ fn ritenuta_rate_is_zero_for_forfettario() {
         0.0
     );
     assert_eq!(
+        ritenuta_rate_for_regime(InvoiceRegime::ForfettarioIvaOrdinaria, &fiscal),
+        0.0
+    );
+    assert_eq!(
         ritenuta_rate_for_regime(InvoiceRegime::Ordinario, &fiscal),
         fiscal.ritenuta_rate
     );
+}
+
+#[test]
+fn forfettario_iva_ordinaria_matches_forfettario_totals_without_withholding() {
+    let rules = rules_for(InvoiceRegime::ForfettarioIvaOrdinaria, true, 2027);
+    assert!(rules.enpap_includes_bollo);
+    assert_eq!(rules.ritenuta_rate, 0.0);
+
+    let exempt = calculate_invoice_totals(&[line(1, 100.0, 0.0)], &rules);
+    assert_eq!(exempt.marca_da_bollo, 2.0);
+    assert_eq!(exempt.contributo_enpap, 4.08);
+    assert_eq!(exempt.ritenuta_acconto, 0.0);
+    assert_eq!(exempt.total_due, 106.08);
+
+    let taxed = calculate_invoice_totals(&[line(1, 100.0, 22.0)], &rules);
+    assert_eq!(taxed.total_tax, 22.0);
+    assert_eq!(taxed.marca_da_bollo, 0.0);
+    assert_eq!(taxed.contributo_enpap, 4.0);
+    assert_eq!(taxed.ritenuta_acconto, 0.0);
+    assert_eq!(taxed.total_due, 126.0);
 }
 
 #[test]

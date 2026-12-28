@@ -7,7 +7,7 @@ use crate::app::entity::email_template::ActiveModel;
 use crate::app::model::email::{
     EmailPlaceholder, EmailPlaceholderInfo, EmailPreview, EmailTemplate,
 };
-use crate::app::repository::config_repository;
+use crate::app::repository::config::config_repository;
 use crate::app::repository::email::email_template_repository;
 use crate::app::service::support::italian_format;
 

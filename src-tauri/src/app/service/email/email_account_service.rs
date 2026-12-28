@@ -6,7 +6,7 @@ use crate::app::entity::professional_config;
 use crate::app::model::email::{
     EmailAccount, EmailProvider, EmailProviderPreset, EmailSecurity, UpdateEmailAccountInput,
 };
-use crate::app::repository::config_repository;
+use crate::app::repository::config::config_repository;
 use crate::app::repository::email::email_account_repository;
 use crate::app::service::support::validation as validate;
 

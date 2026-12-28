@@ -270,6 +270,27 @@ fn legal_notes_follow_the_invoice_regime_even_when_the_profile_changes() {
 }
 
 #[test]
+fn forfettario_iva_ordinaria_prints_enpap_and_exempt_without_forfettario_note() {
+    let mut doc = document(vec![line("Colloquio", 100.0)]);
+    doc.invoice.year = 2027;
+    doc.invoice.tax_regime = InvoiceRegime::ForfettarioIvaOrdinaria;
+    doc.invoice.enpap_rate = 4.0;
+    doc.invoice.contributo_enpap = 4.08;
+    doc.invoice.ritenuta_acconto = 0.0;
+
+    let notes = invoice_legal_notes::legal_notes(&doc);
+    assert_eq!(notes.len(), 2);
+    assert!(notes[0].contains("ENPAP 4% (4,08 €)"));
+    assert!(notes[1].contains("esente da IVA"));
+    assert!(notes.iter().all(|n| !n.contains("Regime Forfettario")));
+
+    doc.invoice.total_tax = 22.0;
+    let taxed_notes = invoice_legal_notes::legal_notes(&doc);
+    assert_eq!(taxed_notes.len(), 1);
+    assert!(taxed_notes[0].contains("ENPAP 4%"));
+}
+
+#[test]
 fn file_names_keep_only_safe_characters() {
     let mut doc = document(Vec::new());
     doc.invoice.invoice_number = "12/A bis".into();

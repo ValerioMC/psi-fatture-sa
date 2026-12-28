@@ -31,3 +31,8 @@ export interface ProfessionalConfig {
 }
 
 export type UpsertConfigInput = Omit<ProfessionalConfig, 'id' | 'created_at' | 'updated_at'>
+
+export interface VatYear {
+  year: number
+  ordinary_vat: boolean
+}

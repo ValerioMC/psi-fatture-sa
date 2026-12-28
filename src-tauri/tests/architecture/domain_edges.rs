@@ -9,8 +9,8 @@ const ALLOWED: [(&str, &[&str]); 17] = [
     ("appointment", &["support"]),
     ("backup", &[]),
     ("client", &["support"]),
-    ("config", &["support"]),
-    ("dashboard", &["invoice"]),
+    ("config", &["fiscal", "support"]),
+    ("dashboard", &["config", "fiscal", "invoice"]),
     (
         "email",
         &["client", "config", "invoice", "pdf", "secret", "support"],

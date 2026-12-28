@@ -11,3 +11,4 @@ pub mod service;
 pub mod terms_acceptance;
 pub mod ts_setting;
 pub mod ts_submission;
+pub mod vat_year;

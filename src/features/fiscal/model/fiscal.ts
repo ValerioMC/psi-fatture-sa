@@ -14,7 +14,9 @@ export interface FiscalYearRules {
   bollo_threshold: number
   bollo_threshold_includes_enpap: boolean
   forfettario_threshold: number
+  forfettario_income_threshold: number
   forfettario_hard_threshold: number
+  forfettario_ordinary_vat_allowed: boolean
   forfettario_note: string
   exempt_note: string
   inps_rate: number

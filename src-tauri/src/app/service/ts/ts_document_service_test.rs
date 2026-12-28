@@ -106,6 +106,20 @@ fn ordinario_exempt_service_uses_n4() {
 }
 
 #[test]
+fn forfettario_iva_ordinaria_exempt_service_uses_n4() {
+    let mut hybrid = invoice();
+    hybrid.year = 2027;
+    hybrid.issue_date = "2027-03-01".to_string();
+    hybrid.paid_date = Some("2027-03-02".to_string());
+    hybrid.tax_regime = InvoiceRegime::ForfettarioIvaOrdinaria;
+    let document = build(&hybrid, &client()).unwrap();
+    assert_eq!(
+        document.items[0].vat,
+        TsVatTreatment::Natura("N4".to_string())
+    );
+}
+
+#[test]
 fn opposition_drops_the_citizen_code() {
     let mut opposed = client();
     opposed.sts_authorization = false;

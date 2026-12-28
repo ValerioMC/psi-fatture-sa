@@ -640,3 +640,58 @@ async fn migration_backfills_invoice_regime_from_profile_or_defaults_to_forfetta
         assert_eq!(migrated.tax_regime, expected);
     }
 }
+
+#[tokio::test]
+async fn confirmed_ordinary_vat_year_issues_forfettario_iva_ordinaria_without_withholding() {
+    let db = test_db().await;
+    set_profile(&db, "forfettario").await;
+    vat_year_repository::upsert(&db, 2027, true).await.unwrap();
+
+    let mut input_2027 = invoice_input("2027-03-01");
+    input_2027.lines[0].unit_price = 100.0;
+    let inv_2027 = create(&db, &FixedClock::default(), input_2027)
+        .await
+        .unwrap();
+    assert_eq!(inv_2027.tax_regime, InvoiceRegime::ForfettarioIvaOrdinaria);
+    assert_eq!(inv_2027.ritenuta_acconto, 0.0);
+    assert!(inv_2027.marca_da_bollo);
+    assert_eq!(inv_2027.contributo_enpap, 4.08);
+
+    // An unconfirmed year stays plain forfettario.
+    let inv_2026 = create(&db, &FixedClock::default(), invoice_input("2026-03-01"))
+        .await
+        .unwrap();
+    assert_eq!(inv_2026.tax_regime, InvoiceRegime::Forfettario);
+
+    // Disabling 2027 keeps the already-issued invoice's regime, while a draft picks up the change.
+    let mut draft_input = invoice_input("2027-03-02");
+    draft_input.status = InvoiceStatus::Draft;
+    let draft_2027 = create(&db, &FixedClock::default(), draft_input)
+        .await
+        .unwrap();
+    assert_eq!(
+        draft_2027.tax_regime,
+        InvoiceRegime::ForfettarioIvaOrdinaria
+    );
+
+    vat_year_repository::upsert(&db, 2027, false).await.unwrap();
+
+    let updated_issued = save_update(
+        &db,
+        &FixedClock::default(),
+        update_input_from(&inv_2027, None),
+    )
+    .await
+    .unwrap();
+    assert_eq!(
+        updated_issued.tax_regime,
+        InvoiceRegime::ForfettarioIvaOrdinaria
+    );
+
+    let mut updated_draft_input = update_input_from(&draft_2027, None);
+    updated_draft_input.status = InvoiceStatus::Draft;
+    let updated_draft = save_update(&db, &FixedClock::default(), updated_draft_input)
+        .await
+        .unwrap();
+    assert_eq!(updated_draft.tax_regime, InvoiceRegime::Forfettario);
+}

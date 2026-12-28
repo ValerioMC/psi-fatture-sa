@@ -127,6 +127,7 @@ const PROFESSIONS: SegmentOption<Profession>[] = [
           <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-text-subtle">%</span>
         </div>
       </FormField>
+      <slot name="tax-extra" />
     </FormSection>
 
     <FormSection v-if="sections.includes('numbering')" title="Numerazione" description="Se usi l'app da metà anno, riparti dal numero successivo all'ultima fattura emessa.">

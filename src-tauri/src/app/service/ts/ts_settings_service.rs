@@ -3,7 +3,7 @@ use sea_orm::{ActiveValue::Set, ConnectionTrait};
 use crate::app::common::{AppError, Clock};
 use crate::app::entity::ts_setting::ActiveModel;
 use crate::app::model::ts::{TsEnvironment, TsSettings, UpdateTsSettingsInput};
-use crate::app::repository::config_repository;
+use crate::app::repository::config::config_repository;
 use crate::app::repository::ts::ts_settings_repository;
 use crate::app::service::support::validation as validate;
 

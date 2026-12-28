@@ -16,6 +16,30 @@ pub async fn net_revenue(db: &impl ConnectionTrait, year: i64) -> Result<f64, Ap
     query_f64(db, "SELECT CAST(COALESCE(SUM(total_net),0) AS REAL) AS val FROM invoices WHERE year=? AND status!='cancelled'", year).await
 }
 
+/// Compensi collected in `year`: paid invoices whose `paid_date` falls in `year`,
+/// summing `total_net` plus stamp duty when charged (excluding ENPAP and VAT).
+pub async fn collected_compensi(
+    db: &impl ConnectionTrait,
+    year: i64,
+    bollo_amount: f64,
+) -> Result<f64, AppError> {
+    #[derive(FromQueryResult)]
+    struct Row {
+        val: f64,
+    }
+    let row = Row::find_by_statement(Statement::from_sql_and_values(
+        sea_orm::DatabaseBackend::Sqlite,
+        "SELECT CAST(COALESCE(SUM(total_net + CASE WHEN marca_da_bollo != 0 THEN ? ELSE 0 END), 0) AS REAL) AS val
+         FROM invoices
+         WHERE status = 'paid' AND CAST(strftime('%Y', paid_date) AS INTEGER) = ?",
+        [bollo_amount.into(), year.into()],
+    ))
+    .one(db)
+    .await?;
+    let total = row.map(|r| r.val).unwrap_or(0.0);
+    Ok((total * 100.0).round() / 100.0)
+}
+
 pub async fn paid_revenue(db: &impl ConnectionTrait, year: i64) -> Result<f64, AppError> {
     query_f64(db, "SELECT CAST(COALESCE(SUM(total_due),0) AS REAL) AS val FROM invoices WHERE year=? AND status='paid'", year).await
 }

@@ -2,9 +2,9 @@
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { ArrowRight, BarChart3, Calculator, CalendarRange, CircleCheck, FilePen, FileText, Gauge, Hourglass, LayoutGrid, ListChecks, Receipt, TriangleAlert } from 'lucide-vue-next'
-import { getDashboard } from '@/features/dashboard/api/dashboardApi'
+import { getDashboard, getOrdinaryVatStatus } from '@/features/dashboard/api/dashboardApi'
 import { listInvoices, previewMonthlyInvoices } from '@/features/invoice/api/invoiceApi'
-import type { DashboardData } from '@/features/dashboard/model/dashboard'
+import type { DashboardData, OrdinaryVatStatus } from '@/features/dashboard/model/dashboard'
 import type { FiscalYearRules } from '@/features/fiscal/model/fiscal'
 import type { Invoice } from '@/features/invoice/model/invoice'
 import PageHeader from '@/components/ui/PageHeader.vue'
@@ -42,6 +42,8 @@ const currentMonth = now.getMonth() + 1
 const selectedYear = ref(currentYear)
 const data = ref<DashboardData | null>(null)
 const fiscalRules = ref<FiscalYearRules | null>(null)
+const ordinaryVat = ref<OrdinaryVatStatus | null>(null)
+const ordinaryVatRules = ref<FiscalYearRules | null>(null)
 const yearInvoices = ref<Invoice[]>([])
 const unbilled = ref<UnbilledMonth | null>(null)
 const loading = ref(true)
@@ -65,15 +67,18 @@ async function load(): Promise<void> {
   loading.value = true
   error.value = null
   try {
-    const [dashboard, invoices, rules] = await Promise.all([
+    const [dashboard, invoices, rules, vatStatus] = await Promise.all([
       getDashboard(selectedYear.value),
       listInvoices({ year: selectedYear.value }),
       fiscalStore.loadYear(selectedYear.value),
+      getOrdinaryVatStatus(),
       loadUnbilled(),
     ])
     data.value = dashboard
     yearInvoices.value = invoices
     fiscalRules.value = rules
+    ordinaryVat.value = vatStatus
+    ordinaryVatRules.value = vatStatus.should_propose ? await fiscalStore.loadYear(vatStatus.year) : null
   } catch (cause) {
     error.value = errorMessage(cause)
     data.value = null
@@ -162,6 +167,31 @@ onMounted(load)
       </EmptyState>
 
       <div v-else-if="data && fiscalRules" class="space-y-5">
+        <div
+          v-if="ordinaryVat?.should_propose && ordinaryVatRules"
+          class="flex flex-wrap items-center justify-between gap-4 rounded-card border border-warn-line bg-warn-soft px-5 py-4"
+          role="status"
+        >
+          <div class="flex min-w-0 items-start gap-3">
+            <span class="icon-chip shrink-0" style="--chip: var(--warn)" aria-hidden="true">
+              <TriangleAlert :size="16" :stroke-width="1.8" />
+            </span>
+            <div class="min-w-0">
+              <p class="text-base font-medium text-text">
+                IVA ordinaria per il {{ ordinaryVat.year }} da confermare
+              </p>
+              <p class="mt-0.5 text-sm text-text-muted">
+                Nel {{ ordinaryVat.year - 1 }} hai incassato
+                <span class="tabular font-medium text-text">{{ formatCurrency(ordinaryVat.previous_year_collected) }}</span>
+                di compensi, oltre la soglia IVA di {{ formatCurrencyCompact(ordinaryVatRules.forfettario_threshold) }} e entro {{ formatCurrencyCompact(ordinaryVatRules.forfettario_income_threshold) }}. Conferma nelle impostazioni se applicare l’IVA ordinaria.
+              </p>
+            </div>
+          </div>
+          <AppButton variant="secondary" size="sm" :icon-right="ArrowRight" to="/settings/invoicing">
+            Vai a Fatturazione
+          </AppButton>
+        </div>
+
         <!-- ── The year in one sheet: the hero figure and its months ─────────── -->
         <AppCard class="grid grid-cols-1 @min-[48rem]/pane:grid-cols-[20rem_1fr]" :padded="false">
           <div class="hero-figure relative flex flex-col overflow-hidden rounded-t-card p-6 @min-[48rem]/pane:rounded-l-card @min-[48rem]/pane:rounded-tr-none">

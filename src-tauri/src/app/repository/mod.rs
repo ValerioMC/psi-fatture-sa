@@ -1,7 +1,7 @@
 pub mod appointment;
 pub mod backup;
 pub mod client_repository;
-pub mod config_repository;
+pub mod config;
 pub mod dashboard_repository;
 pub mod email;
 pub mod invoice;

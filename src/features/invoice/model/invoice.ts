@@ -1,6 +1,6 @@
 export type InvoiceStatus = 'draft' | 'issued' | 'paid' | 'overdue' | 'cancelled'
 
-export type InvoiceRegime = 'forfettario' | 'ordinario'
+export type InvoiceRegime = 'forfettario' | 'forfettario_iva_ordinaria' | 'ordinario'
 
 export type PaymentMethod = 'bonifico' | 'contanti' | 'pos' | 'altro'
 

@@ -5,10 +5,12 @@ use sea_orm::ConnectionTrait;
 
 use crate::app::common::AppError;
 use crate::app::model::invoice::{Invoice, InvoicePdf};
+use crate::app::repository::client_repository;
+use crate::app::repository::config::config_repository;
 use crate::app::repository::invoice::invoice_repository;
 use crate::app::repository::pdf::document_file_repository;
-use crate::app::repository::{client_repository, config_repository};
-use crate::app::service::{client_service, config_service};
+use crate::app::service::client_service;
+use crate::app::service::config::config_service;
 
 use super::{layout, pdf_painter, InvoiceDocument, PdfFonts};
 

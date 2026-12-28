@@ -40,7 +40,7 @@ export function enpapLabel(rate: number): string {
  * compenso (Interpello AdE); in ordinario never.
  */
 export function enpapIncludesBollo(profile: TaxProfile): boolean {
-  return profile.tax_regime === 'forfettario'
+  return profile.tax_regime === 'forfettario' || profile.tax_regime === 'forfettario_iva_ordinaria'
 }
 
 /**

@@ -58,6 +58,25 @@ describe('legalNotes', () => {
     expect(notes[1]).toContain('esente da IVA')
   })
 
+  it('prints ENPAP and VAT exemption without the forfettario note for forfettario_iva_ordinaria', () => {
+    const hybrid = {
+      ...PLAIN,
+      tax_regime: 'forfettario_iva_ordinaria' as const,
+      apply_enpap: true,
+      contributo_enpap: 4.08,
+      enpap_rate: 4,
+    }
+    const notes = legalNotes(hybrid, RULES_2026)
+    expect(notes).toHaveLength(2)
+    expect(notes[0]).toContain('Contributo integrativo ENPAP 4%')
+    expect(notes[1]).toContain('esente da IVA')
+    expect(notes.every((line) => !line.includes('Regime Forfettario'))).toBe(true)
+
+    const taxed = legalNotes({ ...hybrid, total_tax: 22 }, RULES_2026)
+    expect(taxed).toHaveLength(1)
+    expect(taxed[0]).toContain('Contributo integrativo ENPAP 4%')
+  })
+
   it('omits ENPAP when it was not applied or amounts to nothing', () => {
     expect(legalNotes({ ...ORDINARIO, apply_enpap: true, contributo_enpap: 0, total_tax: 5 }, RULES_2026)).toEqual([])
     expect(legalNotes({ ...ORDINARIO, apply_enpap: false, contributo_enpap: 2, total_tax: 5 }, RULES_2026)).toEqual([])

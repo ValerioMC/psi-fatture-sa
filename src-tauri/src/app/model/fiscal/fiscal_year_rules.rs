@@ -39,10 +39,14 @@ pub struct FiscalYearRules {
     pub bollo_threshold: f64,
     /// Whether the ENPAP contribution (on net) counts toward `bollo_threshold`.
     pub bollo_threshold_includes_enpap: bool,
-    /// Annual compensi threshold for remaining in the forfettario regime.
+    /// Annual compensi threshold for remaining in the forfettario VAT franchise.
     pub forfettario_threshold: f64,
+    /// Annual compensi threshold for remaining in the forfettario income tax regime.
+    pub forfettario_income_threshold: f64,
     /// Immediate exit threshold for the forfettario regime.
     pub forfettario_hard_threshold: f64,
+    /// Whether forfettario taxpayers can confirm ordinary VAT for this year.
+    pub forfettario_ordinary_vat_allowed: bool,
     /// Legal sentence printed on forfettario invoices.
     pub forfettario_note: &'static str,
     /// Legal sentence printed on VAT-exempt invoices outside forfettario.
@@ -69,7 +73,9 @@ const RULES_2025: FiscalYearRules = FiscalYearRules {
     bollo_threshold: 77.47,
     bollo_threshold_includes_enpap: false,
     forfettario_threshold: 85_000.0,
+    forfettario_income_threshold: 85_000.0,
     forfettario_hard_threshold: 100_000.0,
+    forfettario_ordinary_vat_allowed: false,
     forfettario_note: FORFETTARIO_NOTE_UNTIL_2026,
     exempt_note: EXEMPT_NOTE_UNTIL_2026,
     inps_rate: 0.2607,
@@ -84,6 +90,8 @@ const RULES_2027: FiscalYearRules = FiscalYearRules {
     from_year: 2027,
     enpap_rate: 4.0,
     bollo_threshold_includes_enpap: true,
+    forfettario_income_threshold: 100_000.0,
+    forfettario_ordinary_vat_allowed: true,
     ..RULES_2025
 };
 

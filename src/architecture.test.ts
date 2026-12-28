@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest'
 const ALLOWED: Readonly<Record<string, readonly string[]>> = {
   appointment: ['client', 'service'],
   client: ['settings'],
-  dashboard: ['invoice'],
+  dashboard: ['fiscal', 'invoice', 'settings'],
   email: ['invoice'],
   fiscal: [],
   invoice: ['client', 'service', 'settings'],

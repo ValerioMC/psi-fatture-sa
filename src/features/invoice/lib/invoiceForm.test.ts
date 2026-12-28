@@ -90,6 +90,7 @@ describe('formFromInvoice', () => {
 describe('enpapDescription', () => {
   it('says whether the bollo enters the ENPAP base', () => {
     expect(enpapDescription({ tax_regime: 'forfettario' })).toContain('imponibile e marca da bollo')
+    expect(enpapDescription({ tax_regime: 'forfettario_iva_ordinaria' })).toContain('imponibile e marca da bollo')
     expect(enpapDescription({ tax_regime: 'ordinario' })).toContain('senza la marca da bollo')
   })
 })
@@ -106,6 +107,13 @@ describe('regimeHint', () => {
 
   it('mentions ENPAP in the bollo threshold when the year rules include it', () => {
     expect(regimeHint('forfettario', rules2027)).toMatch(/sopra i 77,47\s€ \(incluso il contributo ENPAP\)\./)
+  })
+
+  it('describes forfettario with ordinary VAT without withholding', () => {
+    const hint = regimeHint('forfettario_iva_ordinaria', rules2027)
+    expect(hint).toContain('Forfettario con IVA ordinaria')
+    expect(hint).toContain('nessuna ritenuta')
+    expect(hint).toMatch(/sopra i 77,47\s€ \(incluso il contributo ENPAP\)/)
   })
 
   it('describes the withholding rate for ordinario', () => {

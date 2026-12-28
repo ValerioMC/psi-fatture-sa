@@ -175,7 +175,7 @@ fn item(amount: f64, rate_key: i64, regime: InvoiceRegime) -> TsExpenseItem {
         TsVatTreatment::Natura(
             match regime {
                 InvoiceRegime::Forfettario => FORFETTARIO_NATURA,
-                InvoiceRegime::Ordinario => EXEMPT_NATURA,
+                InvoiceRegime::Ordinario | InvoiceRegime::ForfettarioIvaOrdinaria => EXEMPT_NATURA,
             }
             .to_string(),
         )

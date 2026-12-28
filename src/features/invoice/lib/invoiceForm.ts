@@ -146,11 +146,14 @@ export function regimeHint(
     'bollo_amount' | 'bollo_threshold' | 'bollo_threshold_includes_enpap' | 'ritenuta_rate'
   >,
 ): string {
+  const thresholdNote = rules.bollo_threshold_includes_enpap
+    ? `sopra i ${formatCurrency(rules.bollo_threshold)} (incluso il contributo ENPAP)`
+    : `sopra i ${formatCurrency(rules.bollo_threshold)}`
   if (regime === 'forfettario') {
-    const thresholdNote = rules.bollo_threshold_includes_enpap
-      ? `sopra i ${formatCurrency(rules.bollo_threshold)} (incluso il contributo ENPAP)`
-      : `sopra i ${formatCurrency(rules.bollo_threshold)}`
     return `Regime forfettario: niente IVA né ritenuta; bollo da ${formatCurrencyCompact(rules.bollo_amount)} ${thresholdNote}.`
+  }
+  if (regime === 'forfettario_iva_ordinaria') {
+    return `Forfettario con IVA ordinaria: nessuna ritenuta; prestazioni sanitarie esenti da IVA, bollo da ${formatCurrencyCompact(rules.bollo_amount)} ${thresholdNote} sulle fatture senza IVA.`
   }
   return `Regime ordinario: la ritenuta d’acconto del ${rules.ritenuta_rate}% è calcolata in automatico.`
 }

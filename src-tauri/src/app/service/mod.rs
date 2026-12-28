@@ -1,7 +1,7 @@
 pub mod appointment_service;
 pub mod backup;
 pub mod client_service;
-pub mod config_service;
+pub mod config;
 pub mod dashboard_service;
 pub mod email;
 pub mod invoice;
