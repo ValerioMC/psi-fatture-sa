@@ -121,6 +121,7 @@
       enpap_rate: 4,
       bollo_threshold_includes_enpap: true,
       forfettario_income_threshold: 100_000,
+      forfettario_hard_threshold: 115_000,
       forfettario_ordinary_vat_allowed: true,
       forfettario_threshold_on_collected: true,
       forfettario_note: "Operazione senza applicazione dell'IVA effettuata ai sensi dell'art. 157 del D.Lgs. 19 gennaio 2026, n. 10 e degli artt. da 232 a 243 del D.Lgs. 19 giugno 2026, n. 117 – Regime Forfettario. Imposta non dovuta.",

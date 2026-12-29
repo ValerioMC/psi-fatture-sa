@@ -97,6 +97,7 @@ const RULES_2027: FiscalYearRules = FiscalYearRules {
     enpap_rate: 4.0,
     bollo_threshold_includes_enpap: true,
     forfettario_income_threshold: 100_000.0,
+    forfettario_hard_threshold: 115_000.0,
     forfettario_ordinary_vat_allowed: true,
     forfettario_threshold_on_collected: true,
     forfettario_note: FORFETTARIO_NOTE_FROM_2027,

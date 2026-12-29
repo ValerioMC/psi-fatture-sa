@@ -313,10 +313,12 @@ confronti con l'anno altrove nel codice.
   quando l'IVA è zero e trasmettono natura `N4` al Sistema TS sulle righe esenti.
 - **Soglie del forfettario in Panoramica e barra laterale**: fino al 2026 il riquadro e la
   barra laterale misurano il fatturato netto dell'anno rispetto agli 85.000 €. Dal 2027
-  misurano invece i compensi incassati dell'anno (bollo compreso, esclusi ENPAP e IVA) su tre
-  fasce: fino a 85.000 €, oltre 85.000 € fino a 100.000 € (IVA ordinaria dall'anno successivo,
-  forfettario per le imposte) e oltre 100.000 € (IVA dovuta da subito). La stima fiscale resta
-  sul fatturato netto dell'anno.
+  misurano invece i compensi incassati dell'anno (bollo compreso, esclusi ENPAP e IVA) su
+  quattro fasce: fino a 85.000 €, oltre 85.000 € fino a 100.000 € (IVA ordinaria dall'anno
+  successivo, forfettario per le imposte), oltre 100.000 € fino a 115.000 € (IVA dovuta da
+  subito, forfettario per le imposte fino a fine anno) e oltre 115.000 € (fuori dal forfettario
+  per tutto l'anno). L'app segnala il superamento ma non cambia da sola il regime del profilo né
+  l'IVA delle fatture. La stima fiscale resta sul fatturato netto dell'anno.
 - **Importo a mano**: ogni riga ha un campo *Importo* che vale quantità × prezzo finché non
   lo si scrive a mano; da lì l'importo scritto sostituisce il prodotto in tutti i calcoli, e
   in fattura la riga non mostra il prezzo unitario. *Ricalcola* torna al prodotto.

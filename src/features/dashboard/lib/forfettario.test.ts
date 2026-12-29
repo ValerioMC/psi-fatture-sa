@@ -33,6 +33,7 @@ const RULES_2026 = {
 const RULES_2027 = {
   forfettario_threshold: 85_000,
   forfettario_income_threshold: 100_000,
+  forfettario_hard_threshold: 115_000,
   forfettario_threshold_on_collected: true,
 }
 
@@ -57,7 +58,7 @@ describe('readThreshold', () => {
     expect(reading.ratio).toBeGreaterThan(1)
   })
 
-  it('separates the three bands at 85.000 and 100.000 € when measured on collected compensi', () => {
+  it('separates the four bands at 85.000, 100.000 and 115.000 € when measured on collected compensi', () => {
     const today = new Date(2028, 1, 1)
 
     const atVatLimit = readThreshold(85_000, 2027, RULES_2027, today)
@@ -76,6 +77,9 @@ describe('readThreshold', () => {
     expect(aboveIncomeLimit.band).toBe('over_income')
     expect(aboveIncomeLimit.level).toBe('over')
     expect(aboveIncomeLimit.ratio).toBeGreaterThan(1)
+
+    expect(readThreshold(115_000, 2027, RULES_2027, today).band).toBe('over_income')
+    expect(readThreshold(115_000.01, 2027, RULES_2027, today).band).toBe('out_this_year')
   })
 })
 
@@ -98,7 +102,10 @@ describe('thresholdAmount, subtitle and sentences', () => {
     )
 
     const topBand = readThreshold(101_000, 2027, RULES_2027, new Date(2028, 1, 1))
-    expect(thresholdSentence(topBand, RULES_2027)).toBe('IVA dovuta da subito: senti il commercialista.')
+    expect(thresholdSentence(topBand, RULES_2027)).toBe('IVA dovuta da subito; per le imposte resti forfettario fino a fine anno.')
+
+    const pastExit = readThreshold(116_000, 2027, RULES_2027, new Date(2028, 1, 1))
+    expect(thresholdSentence(pastExit, RULES_2027)).toBe("Sei fuori dal forfettario per tutto l'anno: senti il commercialista.")
   })
 })
 

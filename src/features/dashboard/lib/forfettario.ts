@@ -3,9 +3,10 @@
  * - Up to 2026 (`forfettario_threshold_on_collected: false`): measured on invoiced net
  *   against the €85.000 threshold (immediate exit above €100.000).
  * - From 2027 (`forfettario_threshold_on_collected: true`): measured on collected compensi
- *   (paid invoices by `paid_date`, stamp duty included, excluding ENPAP and VAT) across three
+ *   (paid invoices by `paid_date`, stamp duty included, excluding ENPAP and VAT) across four
  *   bands: up to €85.000 (full forfettario), above €85.000 up to €100.000 (ordinary VAT from
- *   the next year while remaining forfettario for income tax), and above €100.000 (VAT due immediately).
+ *   the next year while remaining forfettario for income tax), above €100.000 up to €115.000
+ *   (VAT due immediately, forfettario until year end), and above €115.000 (out for the whole year).
  */
 
 import type { FiscalYearRules } from '@/features/fiscal/model/fiscal'
@@ -17,7 +18,15 @@ const NEAR_RATIO = 0.85
 
 export type ThresholdLevel = 'ok' | 'near' | 'over'
 
-export type ThresholdBand = 'within_vat' | 'ordinary_vat_next_year' | 'over_income'
+export type ThresholdBand = 'within_vat' | 'ordinary_vat_next_year' | 'over_income' | 'out_this_year'
+
+/** Short warning beside the compact meter, for years measured on collected compensi. */
+export const THRESHOLD_BAND_NOTE: Record<ThresholdBand, string | null> = {
+  within_vat: null,
+  ordinary_vat_next_year: "IVA dall'anno prossimo",
+  over_income: 'IVA dovuta da subito',
+  out_this_year: 'Fuori dal forfettario',
+}
 
 export type ThresholdRules = Pick<FiscalYearRules, 'forfettario_threshold'> &
   Partial<
@@ -102,7 +111,9 @@ export function readThreshold(
 
   const ratio = amountSoFar / incomeLimit
   if (amountSoFar > incomeLimit) {
-    return { amount: amountSoFar, projection, level: 'over', band: 'over_income', ratio }
+    const exitLimit = rules.forfettario_hard_threshold ?? Number.POSITIVE_INFINITY
+    const band: ThresholdBand = amountSoFar > exitLimit ? 'out_this_year' : 'over_income'
+    return { amount: amountSoFar, projection, level: 'over', band, ratio }
   }
   if (amountSoFar > vatLimit) {
     return { amount: amountSoFar, projection, level: 'near', band: 'ordinary_vat_next_year', ratio }
@@ -130,7 +141,8 @@ export function thresholdSentence(
     return `A questo ritmo chiuderai l'anno a circa ${formatCurrency(projection)}.`
   }
 
-  if (band === 'over_income') return 'IVA dovuta da subito: senti il commercialista.'
+  if (band === 'out_this_year') return "Sei fuori dal forfettario per tutto l'anno: senti il commercialista."
+  if (band === 'over_income') return 'IVA dovuta da subito; per le imposte resti forfettario fino a fine anno.'
   if (band === 'ordinary_vat_next_year') return "Dall'anno prossimo applichi l'IVA; resti forfettario per le imposte."
   if (projection === null) return `Margine residuo sulla soglia IVA: ${formatCurrency(vatLimit - amount)}.`
   if (projection > incomeLimit) {

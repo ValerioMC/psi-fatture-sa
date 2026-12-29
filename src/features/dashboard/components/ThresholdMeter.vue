@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * The forfettario ceiling as a meter up to the hard threshold, with the
- * ordinary threshold marked. The solid fill is where the year stands; a hatched
+ * VAT and income tax thresholds marked. The solid fill is where the year stands; a hatched
  * extension shows where the current pace leads by 31 December. The fill carries
  * severity (ink → warn → danger) and the track stays a lighter step of it.
  */
@@ -40,13 +40,20 @@ const projectionWidth = computed(() => {
   if (projection === null) return 0
   return Math.max(0, share(projection) - fillWidth.value)
 })
-const markerLeft = computed(() => share(vatThreshold.value))
-const markerLabel = computed(() =>
-  props.rules.forfettario_threshold_on_collected
-    ? `${Math.round(vatThreshold.value / 1000)}k`
-    : `soglia ${Math.round(vatThreshold.value / 1000)}k`,
-)
-const hardLabel = computed(() => `${Math.round(hardThreshold.value / 1000)}k`)
+
+function inThousands(value: number): string {
+  return `${Math.round(value / 1000)}k`
+}
+
+/** The threshold lines inside the track: VAT always, income tax only when it sits below the exit. */
+const markers = computed(() => {
+  const { forfettario_threshold_on_collected: onCollected, forfettario_income_threshold: incomeThreshold } = props.rules
+  const vatLabel = inThousands(vatThreshold.value)
+  const vat = { left: share(vatThreshold.value), label: onCollected ? vatLabel : `soglia ${vatLabel}` }
+  if (!onCollected || incomeThreshold >= hardThreshold.value) return [vat]
+  return [vat, { left: share(incomeThreshold), label: inThousands(incomeThreshold) }]
+})
+const hardLabel = computed(() => inThousands(hardThreshold.value))
 
 const TONE = {
   ok: { fill: 'bg-accent', track: 'bg-accent/12', text: 'text-accent' },
@@ -95,12 +102,12 @@ const facts = computed(() => {
           :style="{ left: `calc(${fillWidth}% + 2px)`, width: `calc(${projectionWidth}% - 2px)` }"
         />
       </div>
-      <!-- The threshold line, taller than the track so it reads as a limit, not a segment. -->
-      <div class="absolute -top-1 -bottom-1 w-0.5 rounded-full bg-text" :style="{ left: `${markerLeft}%` }" aria-hidden="true" />
+      <!-- The threshold lines, taller than the track so they read as limits, not segments. -->
+      <div v-for="marker in markers" :key="marker.label" class="absolute -top-1 -bottom-1 w-0.5 rounded-full bg-text" :style="{ left: `${marker.left}%` }" aria-hidden="true" />
     </div>
     <div class="relative mt-1.5 h-4 text-2xs text-text-subtle tabular" aria-hidden="true">
       <span class="absolute left-0">0</span>
-      <span class="absolute -translate-x-1/2 whitespace-nowrap font-medium text-text-muted" :style="{ left: `${markerLeft}%` }">{{ markerLabel }}</span>
+      <span v-for="marker in markers" :key="marker.label" class="absolute -translate-x-1/2 whitespace-nowrap font-medium text-text-muted" :style="{ left: `${marker.left}%` }">{{ marker.label }}</span>
       <span v-if="rules.forfettario_threshold_on_collected" class="absolute right-0">{{ hardLabel }}</span>
     </div>
 

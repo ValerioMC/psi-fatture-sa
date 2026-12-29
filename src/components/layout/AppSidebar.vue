@@ -22,7 +22,7 @@ import { useConfigStore } from '@/features/settings/store/config'
 import { useFiscalStore } from '@/features/fiscal/store/fiscal'
 import { useStsStore } from '@/features/sts/store/sts'
 import { summariseAttention } from '@/features/invoice/lib/attention'
-import { readThreshold, thresholdAmount } from '@/features/dashboard/lib/forfettario'
+import { readThreshold, THRESHOLD_BAND_NOTE, thresholdAmount } from '@/features/dashboard/lib/forfettario'
 import { formatCurrencyCompact, todayIso } from '@/common/lib/format'
 import { TAX_REGIME_LABEL } from '@/common/lib/labels'
 import { shortcutLabel } from '@/common/lib/platform'
@@ -176,13 +176,7 @@ const ceiling = computed(() => {
   const title = rules.forfettario_threshold_on_collected
     ? `Compensi incassati ${year} rispetto alle soglie di ${formatCurrencyCompact(vatThreshold)} (IVA) e ${formatCurrencyCompact(threshold)}`
     : `Compensi ${year} rispetto alla soglia di ${formatCurrencyCompact(threshold)}`
-  const note = rules.forfettario_threshold_on_collected
-    ? reading.band === 'over_income'
-      ? 'IVA dovuta da subito'
-      : reading.band === 'ordinary_vat_next_year'
-        ? "IVA dall'anno prossimo"
-        : null
-    : null
+  const note = rules.forfettario_threshold_on_collected ? THRESHOLD_BAND_NOTE[reading.band] : null
   return {
     amount: reading.amount,
     threshold,
